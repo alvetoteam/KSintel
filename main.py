@@ -122,6 +122,7 @@ class Panel(discord.ui.View):
         if i.user.id!=self.uid or (not allowed(i) and not admin(i)):
             await i.response.send_message("Not authorized in this channel.",ephemeral=True)
             return False
+        last_activity[i.guild_id]=time.monotonic()
         return True
     async def health(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
@@ -344,6 +345,48 @@ async def health_report(g):
     lines.append(f"**Admins:** {len(json.loads(config(g)[1]))} additional")
     return "\n".join(lines),ok
 
+IDLE_SECONDS=600
+last_activity={}
+activation_locks={}
+INTRO_FRAMES=(
+"""██╗  ██╗███████╗ █████╗
+██║ ██╔╝██╔════╝██╔══██╗
+█████╔╝ ███████╗███████║
+██╔═██╗ ╚════██║██╔══██║
+██║  ██╗███████║██║  ██║
+╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝""",
+"""   ████    ████
+ ███████  ███████
+ ████████████████
+  ██████████████
+    ██████████
+      ██████
+        ██""",
+"""███╗  ██╗██╗██╗ ██╗██╗ ██╗██╗
+████╗ ██║██║██║██╔╝██║██╔╝██║
+██╔██╗██║██║████╔╝ ████╔╝ ██║
+██║╚████║██║██╔██╗ ██╔██╗ ██║
+██║ ╚███║██║██║ ██╗██║ ██╗██║
+╚═╝  ╚══╝╚═╝╚═╝ ╚═╝╚═╝ ╚═╝╚═╝"""
+)
+BOOT_LOGO="""       ▄█▄   ▄█▄   ▄█▄
+       ███████████████
+        ▀███████████▀
+
+██╗  ██╗███████╗
+██║ ██╔╝██╔════╝
+█████╔╝ ███████╗
+██╔═██╗ ╚════██║
+██║  ██╗███████║
+╚═╝  ╚═╝╚══════╝
+  I N T E L L I G E N C E
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Royal Intelligence
+        KSA & Nikki
+━━━━━━━━━━━━━━━━━━━━━━━━━━"""
+def terminal(body):
+    return discord.Embed(description="\x60\x60\x60text\n"+body+"\n\x60\x60\x60",color=0xD4AF37)
+
 startup_done=False
 @bot.event
 async def on_ready():
@@ -351,18 +394,49 @@ async def on_ready():
     if startup_done:return
     startup_done=True
     synced=await bot.tree.sync()
-    log.info("========== KSintel Startup ==========")
-    log.info("Welcome, KSA & Nikki! Your intelligence center is coming online.")
-    log.info("Discord connected as %s | Slash commands: %s | Servers: %s",bot.user,len(synced),len(bot.guilds))
-    for guild in bot.guilds:
-        report,ok=await health_report(guild.id)
-        log.info("Guild %s | %s\n%s",guild.id,"HEALTHY" if ok else "ATTENTION NEEDED",report.replace("**",""))
-    log.info("========== KSintel online ==========")
+    log.info("KSintel standby | Discord: %s | Slash commands: %s",bot.user,len(synced))
+
 @bot.tree.command(name="ksintel",description="Open KSintel")
 @discord.app_commands.guild_only()
 async def menu(i:discord.Interaction):
     if not allowed(i) and not (admin(i) and config(i.guild_id)[0] is None):
         return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
-    await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
+    g=i.guild_id
+    if time.monotonic()-last_activity.get(g,-IDLE_SECONDS)>IDLE_SECONDS:
+        await i.response.send_message(embed=terminal(INTRO_FRAMES[0]),ephemeral=True)
+        async with activation_locks.setdefault(g,asyncio.Lock()):
+            if time.monotonic()-last_activity.get(g,-IDLE_SECONDS)>IDLE_SECONDS:
+                for frame in INTRO_FRAMES[1:]:
+                    await asyncio.sleep(1)
+                    await i.edit_original_response(embed=terminal(frame))
+                await asyncio.sleep(1)
+                lines=["> System started [OK]"]
+                async def stage(percent):
+                    bar="█"*(percent//10)+"░"*(10-percent//10)
+                    await i.edit_original_response(embed=terminal(BOOT_LOGO+"\n\n"+"\n".join(lines)+f"\n\n[{bar}] {percent}%"))
+                await stage(20)
+                try:
+                    good=db.execute("PRAGMA quick_check").fetchone()[0]=="ok"
+                except Exception:
+                    good=False
+                lines.append("> Database ["+("OK" if good else "FAILED")+"]")
+                await stage(40)
+                lines.append("> Checking API...")
+                await stage(60)
+                try:
+                    await request(g,"/kingdoms/217")
+                    verified.add(g);failed.discard(g)
+                    lines[-1]="> API connected [OK]"
+                except Exception:
+                    verified.discard(g);failed.add(g)
+                    lines[-1]="> API unavailable [CHECK SETTINGS]"
+                lines.append("> System online" if good and g in verified else "> System online - attention needed")
+                await stage(100)
+                await asyncio.sleep(1)
+            last_activity[g]=time.monotonic()
+        await i.edit_original_response(embed=summary(i),view=Panel(i))
+    else:
+        last_activity[g]=time.monotonic()
+        await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
 
 bot.run(os.environ["DISCORD_TOKEN"])
