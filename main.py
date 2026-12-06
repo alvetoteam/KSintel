@@ -34,6 +34,8 @@ ACTIVITY_LIMIT=100
 RESOURCE={"memory":None,"cpu":None,"storage":None,"level":"Normal","blocked":False}
 RESOURCE_LIMITS={"memory":(180,220),"cpu":(35,45),"storage":(700,850)}
 resource_task=None
+MANUAL_STOP=False
+RESPONSE_LIMIT=2*1024*1024
 request_slots=asyncio.Semaphore(3)
 map_slots=asyncio.Semaphore(1)
 
@@ -68,8 +70,8 @@ def allowed(i):
     return i.guild_id and config(i.guild_id)[0] == i.channel_id
 
 async def request(g, path, params=None, *, timeout=75):
-    if RESOURCE['blocked']:
-        raise RuntimeError('Resource protection active. Check Bot Health and try again later.')
+    if MANUAL_STOP or RESOURCE["blocked"]:
+        raise RuntimeError("KSintel is in standby or resource protection. Check Bot Management.")
     token = tokens.get(g) or os.getenv("MIGHTPULSE_API_KEY")
     if not token:
         raise ValueError("Set API token first.")
@@ -80,7 +82,12 @@ async def request(g, path, params=None, *, timeout=75):
                 log.info("API response: HTTP %s",r.status)
                 if r.status != 200:
                     raise ValueError(f"API HTTP {r.status}")
-                return await r.json()
+                data=bytearray()
+                async for chunk in r.content.iter_chunked(65536):
+                    data.extend(chunk)
+                    if len(data)>RESPONSE_LIMIT:
+                        raise ValueError("API response exceeds the safe 2 MiB limit.")
+                return json.loads(data)
 
 def unwrap(d):
     if isinstance(d,dict) and isinstance(d.get("data"),dict):
@@ -165,12 +172,10 @@ def readable(value,depth=0):
         return "\n".join(lines)[:900] or "Not Available"
     return discord.utils.escape_markdown(str(value))[:300]
 
-def category_embed(i,p,raw,category):
+def category_values(p,raw,category):
     raw=unwrap(raw) if isinstance(raw,dict) else {}
     if not isinstance(raw,dict): raw={}
     sources={**p,**raw}
-    name=str(val(p,"name","nickname","nick_name") or p.get("id") or "Player")[:100]
-    e=royal(i,category,name)
     if category=="Overview":
         keys=("id","player_id","governor_id","kingdom","kid","alliance","alliance_tag","power","kills","level","coordinates","location")
         values={k:sources[k] for k in keys if k in sources}
@@ -179,18 +184,25 @@ def category_embed(i,p,raw,category):
         values=sources
     else:
         values={k:sources[k] for k in CATEGORY_KEYS[category] if k in sources}
-    if not values:
-        e.add_field(name="Data",value="Not Available from the current API response.",inline=False)
-    total=len(e)
-    for k,v in values.items():
-        if len(e.fields)>=21 or total>4500: break
-        label=field_name(k)[:256] or "Data"
-        value=readable(v)[:900] or "Not Available"
-        e.add_field(name=label,value=value,inline=False)
-        total+=len(label)+len(value)
-    if len(values)>len(e.fields)-1:
-        e.description=(e.description or "")+"\nAdditional fields omitted to fit Discord limits."
-    return e
+    return values or {"data":"Not Available from the current API response."}
+
+def flatten(value,path="",depth=0):
+    if depth<12 and isinstance(value,(dict,list)) and value:
+        items=value.items() if isinstance(value,dict) else enumerate(value,1)
+        for key,item in items:
+            label=field_name(key) if isinstance(value,dict) else str(key)
+            yield from flatten(item,(path+" / "+label if path else label)[:240],depth+1)
+    else:
+        yield path or "Data",readable(value)
+
+def category_embed(i,p,raw,category,page=0):
+    from itertools import islice
+    name=str(val(p,"name","nickname","nick_name") or p.get("id") or "Player")[:100]
+    e=royal(i,category,name+f" | Page {page+1}")
+    rows=list(islice(flatten(category_values(p,raw,category)),page*8,page*8+9))
+    for label,value in rows[:8]:
+        e.add_field(name=label[:200] or "Data",value=value[:400] or "Not Available",inline=False)
+    return e,len(rows)>8
 
 class Input(discord.ui.Modal):
     def __init__(self,title,label,callback):
@@ -208,7 +220,7 @@ class Panel(discord.ui.View):
         self.p=p
         self.zoom=zoom
         self.raw=raw if raw is not None else p
-        if p and allowed(i) and i.guild_id in verified:
+        if p and allowed(i) and i.guild_id in verified and not MANUAL_STOP and not RESOURCE["blocked"]:
             for category in CATEGORY_KEYS:
                 async def show(j,c=category): await self.result(j,c)
                 self.button(category,show,discord.ButtonStyle.secondary)
@@ -220,7 +232,7 @@ class Panel(discord.ui.View):
         if allowed(i):
             self.button("Search by Kingdom",self.byalliance,discord.ButtonStyle.primary)
             self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
-            for item in self.children: item.disabled=i.guild_id not in verified
+            for item in self.children: item.disabled=i.guild_id not in verified or MANUAL_STOP or RESOURCE["blocked"]
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
         if admin(i):
@@ -252,14 +264,17 @@ class Panel(discord.ui.View):
         await self.result(i,"All API Data")
 
     async def result(self,i,category):
+        if MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Service in standby or resource protection.",ephemeral=True)
         if not allowed(i) or not self.p:
             return await i.response.send_message("Select a valid player first.",ephemeral=True)
         note(i,"[✓] "+category)
         await i.response.edit_message(embed=royal(i,"Selected Player",str(val(self.p,"name","nickname","nick_name") or self.p.get("id"))),view=Panel(i,self.p,self.zoom,self.raw),content=None,attachments=[])
-        v=self.result_view(i,category)
-        await i.followup.send(embed=category_embed(i,self.p,self.raw,category),view=v,ephemeral=True)
+        e,more=category_embed(i,self.p,self.raw,category)
+        v=self.result_view(i,category,0,more)
+        await i.followup.send(embed=e,view=v,ephemeral=True)
 
-    def result_view(self,i,category):
+    def result_view(self,i,category,page=0,more=False):
         v=Panel(i);v.clear_items()
         async def back(j):
             await j.response.defer()
@@ -272,10 +287,18 @@ class Panel(discord.ui.View):
                 p=player(raw);p.setdefault("id",pid)
                 fresh=Panel(j,p,self.zoom,raw)
                 note(j,"[✓] Refreshed "+category)
-                await j.edit_original_response(embed=category_embed(j,p,raw,category),view=fresh.result_view(j,category))
+                e,has_more=category_embed(j,p,raw,category)
+                await j.edit_original_response(content=None,embed=e,view=fresh.result_view(j,category,0,has_more))
             except Exception as exc:
                 note(j,"[!] Refresh failed")
                 await j.edit_original_response(content=str(exc)[:500])
+        async def change(j,target):
+            e,has_more=category_embed(j,self.p,self.raw,category,target)
+            await j.response.edit_message(content=None,embed=e,view=self.result_view(j,category,target,has_more))
+        async def prev(j): await change(j,page-1)
+        async def nxt(j): await change(j,page+1)
+        if page: v.button("Previous",prev)
+        if more: v.button("Next",nxt,discord.ButtonStyle.primary)
         v.button("Refresh",refresh,discord.ButtonStyle.primary)
         v.button("Back to Menu",back)
         return v
@@ -318,12 +341,47 @@ class Panel(discord.ui.View):
         v=Panel(i);v.clear_items()
         v.button("API Settings",self.api,discord.ButtonStyle.success if i.guild_id in verified else discord.ButtonStyle.danger)
         v.button("Bot Health Check",self.health,discord.ButtonStyle.primary)
+        v.button("Bot Management",self.management,discord.ButtonStyle.primary)
         v.button("Set Current Channel",self.channel,discord.ButtonStyle.success if config(i.guild_id)[0] else discord.ButtonStyle.danger)
         v.button("Add Admin",self.addadmin,discord.ButtonStyle.success)
         v.button("Remove Admin",self.removeadmin,discord.ButtonStyle.danger)
         v.button("Admin List",self.adminlist,discord.ButtonStyle.primary)
         v.button("Back",self.home)
-        await i.response.edit_message(content="Bot Settings | Channel: "+str(config(i.guild_id)[0] or "Not configured"),view=v,embed=None,attachments=[])
+        await i.response.edit_message(content=None,view=v,embed=royal(i,"Bot Settings","Channel: "+str(config(i.guild_id)[0] or "Not configured")),attachments=[])
+    async def management(self,i):
+        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        v=Panel(i);v.clear_items()
+        async def action(j,kind):
+            global MANUAL_STOP
+            if not admin(j) or j.user.id != (OWNER or j.guild.owner_id):
+                return await j.response.send_message("Only the bot or server owner can manage global runtime.",ephemeral=True)
+            if kind=="Stop": MANUAL_STOP=True
+            elif kind=="Start":
+                if RESOURCE["blocked"]: return await j.response.send_message("Protection is active; resources must recover first.",ephemeral=True)
+                MANUAL_STOP=False
+            elif kind=="Restart":
+                if RESOURCE["blocked"]: return await j.response.send_message("Protection is active; resources must recover first.",ephemeral=True)
+                MANUAL_STOP=False
+                verified.clear();failed.clear()
+                last_activity.clear()
+            if kind in ("Restart","Clean Cache"):
+                ACTIVITY.clear()
+            note(j,"[✓] "+kind+" completed")
+            log.info("Management action %s by authorized owner",kind)
+            await self.management(j)
+        for label,style in (("Start",discord.ButtonStyle.success),("Stop",discord.ButtonStyle.danger),("Restart",discord.ButtonStyle.primary),("Clean Cache",discord.ButtonStyle.secondary)):
+            async def call(j,k=label): await action(j,k)
+            v.button(label,call,style)
+        v.button("Health",self.health,discord.ButtonStyle.primary)
+        v.button("Back",self.settings)
+        state="Protected" if RESOURCE["blocked"] else "Standby" if MANUAL_STOP else "Online"
+        e=royal(i,"Bot Management",f"**Service:** {state}\n**Resource status:** {RESOURCE['level']}\nStart/Stop/Restart control the intelligence service; Discord stays connected. Restart resets transient API state.\nCache cleaning does not delete the database or credentials.")
+        for key,(warning,critical) in RESOURCE_LIMITS.items():
+            unit="%" if key=="cpu" else " MiB"
+            current=RESOURCE[key]
+            e.add_field(name=key.title(),value=f"{current if current is not None else 'Unavailable'}{unit}\nWarn {warning}{unit} | Protect {critical}{unit}",inline=True)
+        await i.response.edit_message(content=None,embed=e,view=v,attachments=[])
+
     async def channel(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
         db.execute("UPDATE settings SET channel=? WHERE guild=?",(i.channel_id,i.guild_id));db.commit()
@@ -448,8 +506,8 @@ class Panel(discord.ui.View):
     async def location(self,i):
         if not allowed(i) or i.guild_id not in verified or not self.p or not coords(self.p):
             return await i.response.send_message("Select a valid player first.",ephemeral=True)
-        if RESOURCE["blocked"]:
-            return await i.response.send_message("Resource protection active.",ephemeral=True)
+        if MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Service in standby or resource protection.",ephemeral=True)
         note(i,"[✓] Player location")
         await i.response.edit_message(embed=royal(i,"Selected Player",str(val(self.p,"name","nickname","nick_name") or self.p.get("id"))),view=Panel(i,self.p,self.zoom,self.raw),content=None,attachments=[])
         async with map_slots:
@@ -467,7 +525,7 @@ class Panel(discord.ui.View):
     def map_view(self,i,zoom):
         v=Panel(i);v.clear_items()
         async def change(j,new):
-            if RESOURCE["blocked"]: return await j.response.send_message("Resource protection active.",ephemeral=True)
+            if MANUAL_STOP or RESOURCE["blocked"]: return await j.response.send_message("Service in standby or resource protection.",ephemeral=True)
             await j.response.defer()
             async with map_slots:
                 file=await asyncio.to_thread(render,self.p,new)
@@ -488,7 +546,10 @@ def summary(i):
     connected=i.guild_id in verified
     status="🟢 Connected" if connected else "🔴 Not Connected"
     description="Welcome to KSintel!\nYour Kingshot Intelligence Center.\n\n**API Status:** "+status+"\n**System Status:** 🟢 Online\n\n"
-    description+= "Select a search method below." if connected else "Please configure and test your API connection.\nSettings → API Settings → Test Connection"
+    if MANUAL_STOP or RESOURCE["blocked"]:
+        description=description.replace("🟢 Online","🟠 Standby / Protected")+"Intelligence requests are paused. See Bot Management."
+    else:
+        description+= "Select a search method below." if connected else "Please configure and test your API connection.\nSettings → API Settings → Test Connection"
     e=royal(i,"Royal Intelligence",description)
     return e
 
@@ -541,9 +602,9 @@ def resource_read():
         memory=int(pathlib.Path("/sys/fs/cgroup/memory.current").read_text())/1048576
     except (OSError,ValueError):
         try:
-            import resource
-            memory=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
-        except (ImportError,OSError): pass
+            line=next(x for x in pathlib.Path("/proc/self/status").read_text().splitlines() if x.startswith("VmRSS:"))
+            memory=int(line.split()[1])/1024
+        except (OSError,ValueError,StopIteration): pass
     try:
         stat=dict(line.split() for line in pathlib.Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines())
         cpu_usage=int(stat["usage_usec"])/1_000_000
@@ -562,6 +623,18 @@ def resource_read():
             except OSError: pass
     return memory,cpu_usage,capacity,size/1048576
 
+async def resource_alert(level):
+    for guild in bot.guilds:
+        channel_id=config(guild.id)[0]
+        channel=guild.get_channel(channel_id) if channel_id else None
+        if channel is None: continue
+        try:
+            await channel.send(
+                f"KSintel Resource Protection: **{level}** | RAM {RESOURCE['memory']} MiB | CPU {RESOURCE['cpu']}% | Storage {RESOURCE['storage']} MiB",
+                allowed_mentions=discord.AllowedMentions.none())
+        except (discord.Forbidden,discord.HTTPException):
+            log.warning("Could not deliver resource alert in guild %s",guild.id)
+
 async def resource_watch():
     previous=None; critical_since=None
     while not bot.is_closed():
@@ -577,9 +650,11 @@ async def resource_watch():
             critical_since=(critical_since or now) if critical else None
             blocked=critical_since is not None and now-critical_since>=120
             level="Protected" if blocked else "Critical (grace period)" if critical else "Warning" if warning else "Normal"
-            if level!=RESOURCE["level"]:
-                log.warning("Resource state: %s | memory=%s CPU=%s storage=%s",level,RESOURCE["memory"],RESOURCE["cpu"],RESOURCE["storage"])
+            changed=level!=RESOURCE["level"]
             RESOURCE.update(level=level,blocked=blocked)
+            if changed:
+                log.warning("Resource state: %s | memory=%s CPU=%s storage=%s",level,RESOURCE["memory"],RESOURCE["cpu"],RESOURCE["storage"])
+                await resource_alert(level)
             for key,(stamp,_) in list(ACTIVITY.items()):
                 if now-stamp>IDLE_SECONDS or blocked: ACTIVITY.pop(key,None)
             for g,stamp in list(last_activity.items()):
@@ -649,6 +724,8 @@ async def menu(i:discord.Interaction):
         return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
     g=i.guild_id
     note(i,"[✓] KSintel opened")
+    if MANUAL_STOP or RESOURCE["blocked"]:
+        return await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
     if g not in last_activity or time.monotonic()-last_activity[g]>IDLE_SECONDS:
         await i.response.send_message(embed=terminal(INTRO_FRAMES[0]),ephemeral=True)
         async with activation_locks.setdefault(g,asyncio.Lock()):
