@@ -6,6 +6,9 @@ import discord
 from discord.ext import commands
 from PIL import Image, ImageDraw, ImageFont
 from collections import OrderedDict, deque
+from datetime import datetime, timezone, timedelta
+from html.parser import HTMLParser
+import re
 
 STARTED=time.monotonic()
 logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
@@ -35,6 +38,7 @@ RESOURCE={"memory":None,"cpu":None,"storage":None,"level":"Normal","blocked":Fal
 RESOURCE_LIMITS={"memory":(180,220),"cpu":(35,45),"storage":(700,850)}
 resource_task=None
 idle_task=None
+timeline_task=None
 MANUAL_STOP=False
 RESPONSE_LIMIT=2*1024*1024
 request_slots=asyncio.Semaphore(3)
@@ -70,7 +74,7 @@ def admin(i):
 def allowed(i):
     return i.guild_id and config(i.guild_id)[0] == i.channel_id
 
-async def request(g, path, params=None, *, timeout=75):
+async def request(g, path, params=None, *, timeout=75, track_activity=True):
     if MANUAL_STOP or RESOURCE["blocked"]:
         raise RuntimeError("KSintel is in standby or resource protection. Check Bot Management.")
     token = tokens.get(g) or os.getenv("MIGHTPULSE_API_KEY")
@@ -78,7 +82,7 @@ async def request(g, path, params=None, *, timeout=75):
         raise ValueError("Set API token first.")
     log.info("API request: %s",path)
     active_requests[g]=active_requests.get(g,0)+1
-    touch(g)
+    if track_activity: touch(g)
     try:
         async with request_slots:
             if MANUAL_STOP or RESOURCE["blocked"]:
@@ -98,7 +102,7 @@ async def request(g, path, params=None, *, timeout=75):
         count=active_requests.get(g,1)-1
         if count: active_requests[g]=count
         else: active_requests.pop(g,None)
-        touch(g)
+        if track_activity: touch(g)
 
 
 def unwrap(d):
@@ -250,6 +254,8 @@ class Panel(discord.ui.View):
             self.button("Search by Kingdom",self.byalliance,discord.ButtonStyle.primary)
             self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
             for item in self.children: item.disabled=i.guild_id not in verified or MANUAL_STOP or RESOURCE["blocked"]
+            self.button("Kingdom Timeline",self.timeline,discord.ButtonStyle.primary)
+            self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
         if admin(i):
@@ -267,6 +273,10 @@ class Panel(discord.ui.View):
             return False
         touch(i.guild_id)
         return True
+    async def timeline(self,i):
+        if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Timeline is unavailable in this channel or service state.",ephemeral=True)
+        await timeline_home(i)
     async def health(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
         await i.response.edit_message(content="Running health checks...",embed=None,attachments=[],view=None)
@@ -712,7 +722,7 @@ def expire_idle(now):
 
 async def update_presence(force=False):
     global presence_state
-    active=bool(last_activity or active_requests or any(lock.locked() for lock in activation_locks.values()))
+    active=bool(last_activity or any(lock.locked() for lock in activation_locks.values()))
     state="Protected" if RESOURCE["blocked"] else "Standby" if MANUAL_STOP or not active else "Online"
     if force or state!=presence_state:
         status=discord.Status.online if state=="Online" else discord.Status.idle
@@ -767,15 +777,308 @@ BOOT_LOGO="""       ▄█▄   ▄█▄   ▄█▄
 def terminal(body):
     return discord.Embed(description="\x60\x60\x60text\n"+body+"\n\x60\x60\x60",color=0xD4AF37)
 
+
+# Kingdom Timeline: separate persistent settings; no changes to existing tables.
+db.execute("""CREATE TABLE IF NOT EXISTS timeline_subscriptions(
+    guild INTEGER NOT NULL, kid INTEGER NOT NULL, channel INTEGER NOT NULL,
+    interval_hours INTEGER NOT NULL, next_run REAL NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1, last_sent REAL, last_error TEXT,
+    PRIMARY KEY(guild,kid))""")
+db.commit()
+TIMELINE_RETRY=3600
+TIMELINE_MAX_PER_GUILD=10
+TIMELINE_LINK="https://kingshot.net/kingdom-timeline/"
+timeline_busy=set()
+
+def timeline_rows(g):
+    return db.execute("SELECT kid,channel,interval_hours,next_run,enabled,last_sent,last_error FROM timeline_subscriptions WHERE guild=? ORDER BY kid",(g,)).fetchall()
+
+def timeline_channel_ok(guild,channel):
+    if not isinstance(channel,(discord.TextChannel,discord.Thread)): return False
+    if channel.guild.id!=guild.id or guild.me is None: return False
+    perms=channel.permissions_for(guild.me)
+    if isinstance(channel,discord.Thread):
+        return not channel.archived and not channel.locked and perms.view_channel and perms.send_messages_in_threads and perms.embed_links
+    return perms.view_channel and perms.send_messages and perms.embed_links
+
+class UnlockParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts=None
+        self.rows=set()
+    def handle_starttag(self,tag,attrs):
+        if tag=="a": self.parts=[]
+    def handle_data(self,data):
+        if self.parts is not None: self.parts.append(data)
+    def handle_endtag(self,tag):
+        if tag!="a" or self.parts is None: return
+        text=" ".join(" ".join(self.parts).split())
+        self.parts=None
+        match=re.match(r"^(\d{1,2}/\d{1,2}/\d{4})\s*·\s*(.+)$",text)
+        if not match: return
+        try: date=datetime.strptime(match.group(1),"%m/%d/%Y").date()
+        except ValueError: return
+        label=match.group(2)
+        label=re.split(r"\s+\d{1,2}/\d{1,2}/\d{4}\s+",label,maxsplit=1)[0].strip()
+        if label and len(label)<=300: self.rows.add((date,label))
+
+async def unlock_dates(kid):
+    # Public reference page; never send the MightPulse key to a third-party site.
+    async with request_slots:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as session:
+            async with session.get(TIMELINE_LINK+str(kid),allow_redirects=False) as response:
+                if response.status!=200: raise ValueError("Unlock source HTTP "+str(response.status))
+                body=bytearray()
+                async for chunk in response.content.iter_chunked(65536):
+                    body.extend(chunk)
+                    if len(body)>RESPONSE_LIMIT: raise ValueError("Unlock source exceeds response limit")
+    parser=UnlockParser()
+    parser.feed(body.decode("utf-8",errors="replace"))
+    if not parser.rows: raise ValueError("No dated milestones returned")
+    return sorted(parser.rows)
+
+def timeline_format_interval(hours):
+    if hours==168: return "Weekly (7 days)"
+    if hours%24==0: return f"Every {hours//24} day(s)"
+    return f"Every {hours} hour(s)"
+
+async def timeline_report(g,kid,hours=168,scheduled=False):
+    now=datetime.now(timezone.utc)
+    limit=now+timedelta(hours=hours)
+    raw=unwrap(await request(g,f"/kingdoms/{kid}",timeout=25,track_activity=not scheduled))
+    if not isinstance(raw,dict): raise ValueError("Unexpected kingdom response")
+    k=raw.get("kingdom",raw)
+    if not isinstance(k,dict) or not any(key in k for key in ("kid","age_days","opened_on")):
+        raise ValueError("Kingdom information unavailable")
+    if k.get("kid") is not None and str(k["kid"])!=str(kid): raise ValueError("Kingdom ID mismatch")
+    age=k.get("age_days")
+    opened=k.get("opened_on")
+    e=discord.Embed(title=f"◆ KSintel | Kingdom {kid} Timeline",color=GOLD,
+        description=f"**Kingdom age:** {age if age is not None else 'Unavailable'} days\n"
+                    f"**Opened:** {opened or 'Unavailable'}\n"
+                    f"**Report window:** {timeline_format_interval(hours)}\n"
+                    f"**Updated:** <t:{int(now.timestamp())}:f>")
+    try:
+        milestones=await unlock_dates(kid)
+        past=[(d,n) for d,n in milestones if d<now.date()]
+        upcoming=[(d,n) for d,n in milestones if d>=now.date()]
+        def fmt(rows):
+            return "\n".join(f"**{d:%d %b %Y}** — {discord.utils.escape_markdown(n)[:200]}" for d,n in rows)[:1000]
+        e.add_field(name="Recent unlocks (reference)",value=fmt(past[-3:]) or "No earlier milestone listed.",inline=False)
+        window=[(d,n) for d,n in upcoming if d<=limit.date()]
+        next_rows=window[:4] or upcoming[:1]
+        e.add_field(name="Upcoming unlocks" if window else "Next listed unlock",value=fmt(next_rows) or "No upcoming milestone listed.",inline=False)
+    except Exception:
+        log.warning("Timeline unlock source unavailable for K%s",kid)
+        e.add_field(name="Unlock milestones",value="Live milestone data unavailable; use the reference link below.",inline=False)
+    try:
+        calendar=unwrap(await request(g,f"/kingdoms/{kid}/events",timeout=25,track_activity=not scheduled))
+        if not isinstance(calendar,dict) or not isinstance(calendar.get("categories"),list): raise ValueError("Calendar response unavailable")
+        events={}
+        for category in calendar["categories"]:
+            if not isinstance(category,dict): continue
+            for event in category.get("events",[]):
+                if not isinstance(event,dict): continue
+                try: begin=int(event["begin_ts"]);end=int(event["end_ts"])
+                except (ValueError,TypeError,KeyError): continue
+                if end>=now.timestamp() and begin<=limit.timestamp():
+                    name=str(event.get("name") or "Event")[:100]
+                    events[(begin,end,name)]=None
+        lines=[f"**{discord.utils.escape_markdown(name)}**\n<t:{begin}:f> → <t:{end}:f>" for begin,end,name in sorted(events)[:6]]
+        e.add_field(name="Current & upcoming events (MightPulse)",value="\n".join(lines)[:1000] or "No events returned for this window.",inline=False)
+    except Exception as exc:
+        msg="Mighty API access required." if "403" in str(exc) else "Calendar temporarily unavailable."
+        e.add_field(name="Live events",value=msg,inline=False)
+    e.add_field(name="Timeline reference",value=f"[Full Kingdom {kid} timeline]({TIMELINE_LINK}{kid})\nUnlock dates are estimates and may change after kingdom optimization.",inline=False)
+    e.set_footer(text="KSintel • Royal Intelligence | KSA & Nikki")
+    return e
+
+class TimelineModal(discord.ui.Modal):
+    def __init__(self,title,label,callback):
+        super().__init__(title=title,timeout=300)
+        self.field=discord.ui.TextInput(label=label,max_length=12)
+        self.add_item(self.field);self.callback_fn=callback
+    async def on_submit(self,i):
+        if not i.guild_id or not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Timeline unavailable.",ephemeral=True)
+        touch(i.guild_id)
+        await self.callback_fn(i,str(self.field.value).strip())
+
+class TimelineView(discord.ui.View):
+    def __init__(self,i):
+        super().__init__(timeout=600)
+        self.uid=i.user.id;self.gid=i.guild_id
+    async def interaction_check(self,i):
+        if i.user.id!=self.uid or i.guild_id!=self.gid or not allowed(i):
+            await i.response.send_message("Not authorized.",ephemeral=True)
+            return False
+        if MANUAL_STOP or RESOURCE["blocked"]:
+            await i.response.send_message("Service paused.",ephemeral=True)
+            return False
+        touch(i.guild_id)
+        return True
+    def button(self,label,callback,style=discord.ButtonStyle.secondary):
+        item=discord.ui.Button(label=label,style=style)
+        item.callback=callback;self.add_item(item)
+
+async def timeline_home(i,edited=False):
+    e=royal(i,"Kingdom Timeline","Enter a kingdom to view its unlocks, live events and reporting options.")
+    rows=timeline_rows(i.guild_id) if admin(i) else []
+    if rows:
+        e.add_field(name="Saved schedules",value="\n".join(
+            f"**K{kid}** • {timeline_format_interval(hours)} • <#{channel}> • "
+            +(f"<t:{int(due)}:R>" if enabled else "Paused") for kid,channel,hours,due,enabled,*_ in rows)[:1000],inline=False)
+    v=TimelineView(i)
+    async def enter(j):
+        async def submitted(h,value):
+            if not value.isascii() or not value.isdigit() or not 1<=int(value)<=999999:
+                return await h.response.send_message("Enter a valid kingdom ID.",ephemeral=True)
+            await timeline_open(h,int(value))
+        await j.response.send_modal(TimelineModal("Kingdom Timeline","Kingdom ID",submitted))
+    async def saved(j):
+        if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+        await timeline_manage(j)
+    async def home(j):
+        await j.response.edit_message(content=None,embed=summary(j),view=Panel(j),attachments=[])
+    v.button("Enter Kingdom",enter,discord.ButtonStyle.primary)
+    if admin(i): v.button("Saved Schedules",saved)
+    v.button("Main Menu",home)
+    if edited: await i.edit_original_response(content=None,embed=e,view=v,attachments=[])
+    else: await i.response.edit_message(content=None,embed=e,view=v,attachments=[])
+
+async def timeline_open(i,kid):
+    await i.response.edit_message(content=None,embed=royal(i,"Kingdom Timeline",f"Loading Kingdom {kid}..."),view=None,attachments=[])
+    try: e=await timeline_report(i.guild_id,kid)
+    except Exception as exc:
+        log.warning("Timeline K%s failed: %s",kid,type(exc).__name__)
+        await timeline_home(i,edited=True)
+        return await i.followup.send("Could not load that kingdom. Check API access and kingdom ID.",ephemeral=True)
+    v=TimelineView(i)
+    async def weekly(j): await timeline_pick_channel(j,kid,168)
+    async def custom(j):
+        if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+        async def submitted(h,value):
+            if not value.isascii() or not value.isdigit() or not 24<=int(value)<=720:
+                return await h.response.send_message("Enter 24–720 hours (1–30 days).",ephemeral=True)
+            await timeline_pick_channel(h,kid,int(value))
+        await j.response.send_modal(TimelineModal("Custom Report Interval","Hours (24–720)",submitted))
+    async def back(j): await timeline_home(j)
+    if admin(i):
+        v.button("Weekly Report",weekly,discord.ButtonStyle.success)
+        v.button("Custom Interval",custom,discord.ButtonStyle.primary)
+    v.button("Back",back)
+    await i.edit_original_response(content=None,embed=e,view=v)
+
+async def timeline_pick_channel(i,kid,hours):
+    if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+    v=TimelineView(i)
+    select=discord.ui.ChannelSelect(placeholder="Choose the report channel",min_values=1,max_values=1,
+        channel_types=[discord.ChannelType.text,discord.ChannelType.news,discord.ChannelType.public_thread,discord.ChannelType.private_thread,discord.ChannelType.news_thread])
+    async def chosen(j):
+        if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+        channel=j.guild.get_channel_or_thread(select.values[0].id)
+        if not timeline_channel_ok(j.guild,channel):
+            return await j.response.send_message("Bot cannot send embeds to this channel or thread.",ephemeral=True)
+        if len(timeline_rows(j.guild_id))>=TIMELINE_MAX_PER_GUILD and not any(r[0]==kid for r in timeline_rows(j.guild_id)):
+            return await j.response.send_message("Schedule limit reached (10 kingdoms).",ephemeral=True)
+        await j.response.edit_message(content=None,embed=royal(j,"Kingdom Timeline","Sending the first report..."),view=None)
+        try:
+            report=await timeline_report(j.guild_id,kid,hours)
+            await channel.send(embed=report,allowed_mentions=discord.AllowedMentions.none())
+        except Exception as exc:
+            log.warning("First timeline report failed: %s",type(exc).__name__)
+            await timeline_home(j,edited=True)
+            return await j.followup.send("Report delivery failed; no new schedule was saved.",ephemeral=True)
+        now=time.time();due=now+hours*3600
+        db.execute("""INSERT INTO timeline_subscriptions(guild,kid,channel,interval_hours,next_run,enabled,last_sent,last_error)
+            VALUES(?,?,?,?,?,1,?,NULL) ON CONFLICT(guild,kid) DO UPDATE SET
+            channel=excluded.channel,interval_hours=excluded.interval_hours,next_run=excluded.next_run,
+            enabled=1,last_sent=excluded.last_sent,last_error=NULL""",(j.guild_id,kid,channel.id,hours,due,now))
+        db.commit()
+        done=TimelineView(j)
+        async def back(h): await timeline_home(h)
+        done.button("Back to Timeline",back)
+        await j.edit_original_response(embed=royal(j,"Schedule Saved",f"**K{kid}** • {timeline_format_interval(hours)}\n**Channel:** <#{channel.id}>\n**Next report:** <t:{int(due)}:F>\nFirst report sent."),view=done)
+    select.callback=chosen;v.add_item(select)
+    async def back(j): await timeline_open(j,kid)
+    v.button("Back",back)
+    await i.response.edit_message(content=None,embed=royal(i,"Report Channel",f"**Kingdom:** {kid}\n**Frequency:** {timeline_format_interval(hours)}\nChoose where the report should be sent."),view=v)
+
+async def timeline_manage(i):
+    rows=timeline_rows(i.guild_id)
+    v=TimelineView(i)
+    if rows:
+        select=discord.ui.Select(placeholder="Choose a saved kingdom",options=[discord.SelectOption(label=f"Kingdom {r[0]}",value=str(r[0]),description=("Active" if r[4] else "Paused")+" • "+timeline_format_interval(r[2])) for r in rows])
+        async def selected(j):
+            if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+            await timeline_manage_one(j,int(select.values[0]))
+        select.callback=selected;v.add_item(select)
+    async def back(j): await timeline_home(j)
+    v.button("Back",back)
+    await i.response.edit_message(content=None,embed=royal(i,"Saved Schedules",f"{len(rows)} saved kingdom(s). Select one to edit, pause or remove."),view=v)
+
+async def timeline_manage_one(i,kid):
+    row=next((r for r in timeline_rows(i.guild_id) if r[0]==kid),None)
+    if row is None: return await timeline_manage(i)
+    _,channel,hours,due,enabled,last_sent,error=row
+    v=TimelineView(i)
+    async def toggle(j):
+        if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+        db.execute("UPDATE timeline_subscriptions SET enabled=?,next_run=? WHERE guild=? AND kid=?",(int(not enabled),time.time()+hours*3600,j.guild_id,kid));db.commit()
+        await timeline_manage_one(j,kid)
+    async def remove(j):
+        if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+        db.execute("DELETE FROM timeline_subscriptions WHERE guild=? AND kid=?",(j.guild_id,kid));db.commit()
+        await timeline_manage(j)
+    async def edit(j): await timeline_open(j,kid)
+    async def back(j): await timeline_manage(j)
+    v.button("Edit Schedule",edit,discord.ButtonStyle.primary)
+    v.button("Pause" if enabled else "Resume",toggle,discord.ButtonStyle.secondary if enabled else discord.ButtonStyle.success)
+    v.button("Remove Schedule",remove,discord.ButtonStyle.danger)
+    v.button("Back",back)
+    await i.response.edit_message(content=None,embed=royal(i,f"Kingdom {kid} Schedule",f"**Channel:** <#{channel}>\n**Interval:** {timeline_format_interval(hours)}\n**Status:** {'Active' if enabled else 'Paused'}\n**Next report:** <t:{int(due)}:F>\n**Last error:** {error or 'None'}"),view=v)
+
+async def timeline_watch():
+    await bot.wait_until_ready()
+    while not bot.is_closed():
+        try:
+            if bot.is_ready() and not MANUAL_STOP and not RESOURCE["blocked"]:
+                row=db.execute("SELECT guild,kid,channel,interval_hours FROM timeline_subscriptions WHERE enabled=1 AND next_run<=? ORDER BY next_run LIMIT 1",(time.time(),)).fetchone()
+                if row:
+                    g,kid,ch,hours=row
+                    key=(g,kid)
+                    if key not in timeline_busy:
+                        timeline_busy.add(key)
+                        try:
+                            guild=bot.get_guild(g)
+                            channel=guild.get_channel_or_thread(ch) if guild else None
+                            if not guild or not timeline_channel_ok(guild,channel): raise ValueError("Report channel unavailable")
+                            report=await timeline_report(g,kid,hours,scheduled=True)
+                            current=db.execute("SELECT channel,interval_hours,enabled FROM timeline_subscriptions WHERE guild=? AND kid=?",(g,kid)).fetchone()
+                            if current==(ch,hours,1) and not MANUAL_STOP and not RESOURCE["blocked"]:
+                                await channel.send(embed=report,allowed_mentions=discord.AllowedMentions.none())
+                                sent=time.time()
+                                db.execute("UPDATE timeline_subscriptions SET last_sent=?,next_run=?,last_error=NULL WHERE guild=? AND kid=? AND channel=? AND interval_hours=? AND enabled=1",(sent,sent+hours*3600,g,kid,ch,hours));db.commit()
+                                log.info("Scheduled timeline report sent for K%s",kid)
+                        except Exception as exc:
+                            log.warning("Scheduled timeline report failed for K%s: %s",kid,type(exc).__name__)
+                            db.execute("UPDATE timeline_subscriptions SET next_run=?,last_error=? WHERE guild=? AND kid=? AND channel=? AND interval_hours=? AND enabled=1",(time.time()+TIMELINE_RETRY,"Delivery or API error; retry in 1 hour",g,kid,ch,hours));db.commit()
+                        finally: timeline_busy.discard(key)
+        except Exception:
+            log.exception("Timeline scheduler failed")
+        await asyncio.sleep(60)
+
+
 startup_done=False
 @bot.event
 async def on_ready():
-    global startup_done,resource_task,idle_task
+    global startup_done,resource_task,idle_task,timeline_task
     if not startup_done:
         synced=await bot.tree.sync()
         startup_done=True
         resource_task=asyncio.create_task(resource_watch())
         idle_task=asyncio.create_task(idle_watch())
+        timeline_task=asyncio.create_task(timeline_watch())
         log.info("KSintel ready | Discord: %s | Slash commands: %s",bot.user,len(synced))
     await update_presence(force=True)
 
