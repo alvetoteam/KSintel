@@ -1,0 +1,5 @@
+/.env
+/ksintel-go
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
