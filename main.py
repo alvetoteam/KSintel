@@ -1346,10 +1346,10 @@ class TruegoldView(discord.ui.View):
             if self.stock is not None:
                 lines.extend(["### Remaining Materials",f"**TG missing:** {max(0,tg-self.stock[0]):,}\n**TTG missing:** {max(0,ttg-self.stock[1]):,}"])
             lines.extend(["\u200b","## 🏰 Building Breakdown",
-                          "\n".join(f"**{name}** — {row[0]:,} TG · {row[1]:,} TTG" for name,row in rows.items()),
+                          "\n\n".join(f"**{name}** — {row[0]:,} TG · {row[1]:,} TTG\n⏱️ **Original Upgrade Time:** {tg_time(row[6])}" for name,row in rows.items()),
                           "\u200b","## 📦 Other Resources (approx.)",
                           f"**Bread:** {tg_amount(bread)}\n**Wood:** {tg_amount(wood)}\n**Stone:** {tg_amount(stone)}\n**Iron:** {tg_amount(iron)}",
-                          f"**Base build time:** {tg_time(minutes)} (sum, before buffs or parallel queues)",
+                          f"**Total Original Upgrade Time:** {tg_time(minutes)}\n*Combined base duration before speedups, buffs, construction bonuses or parallel queues.*",
                           "\u200b","## 📋 Prerequisites"])
             if "Town Center" in self.buildings:
                 lines.append("\n".join(f"**TC TG{tier}:** {TG_PREREQUISITES[tier]}" for tier in range(self.current+1,self.target+1)))
