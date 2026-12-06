@@ -145,19 +145,39 @@ class Panel(discord.ui.View):
         db.execute("UPDATE settings SET channel=? WHERE guild=?",(i.channel_id,i.guild_id));db.commit()
         await i.response.edit_message(content=summary(i),view=Panel(i))
     async def changeadmin(self,i,remove=False):
-        async def save(j,t):
-            if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
-            if not t.isdigit(): return await j.response.send_message("Invalid user ID.",ephemeral=True)
+        if not admin(i):
+            return await i.response.send_message("Admin only.",ephemeral=True)
+        v=Panel(i); v.clear_items()
+        if remove:
+            ids=json.loads(config(i.guild_id)[1])
+            if not ids:
+                return await i.response.send_message("No additional admins.",ephemeral=True)
+            sel=discord.ui.Select(placeholder="Select admin to remove",options=[
+                discord.SelectOption(label=str(i.guild.get_member(uid) or uid)[:100],value=str(uid))
+                for uid in ids[:25]])
+        else:
+            sel=discord.ui.UserSelect(placeholder="Select server members",min_values=1,max_values=10)
+        async def save(j):
+            if not admin(j):
+                return await j.response.send_message("Admin only.",ephemeral=True)
             a=set(json.loads(config(j.guild_id)[1]))
-            if remove:a.discard(int(t))
-            else:a.add(int(t))
-            db.execute("UPDATE settings SET admins=? WHERE guild=?",(json.dumps(list(a)),j.guild_id));db.commit()
-            await j.response.send_message("Admin list updated.",ephemeral=True)
-        await i.response.send_modal(Input("Manage Admin","Discord User ID",save))
+            if remove:
+                a.difference_update(int(x) for x in sel.values)
+            else:
+                a.update(x.id for x in sel.values if not x.bot)
+            db.execute("UPDATE settings SET admins=? WHERE guild=?",(json.dumps(sorted(a)),j.guild_id));db.commit()
+            await self.settings(j)
+        sel.callback=save
+        v.add_item(sel)
+        v.button("Back",self.settings)
+        await i.response.edit_message(content="Remove Admin" if remove else "Add Admin | Select server members",view=v)
     async def addadmin(self,i): await self.changeadmin(i)
     async def removeadmin(self,i): await self.changeadmin(i,True)
     async def adminlist(self,i):
-        await i.response.send_message("Admins: "+(", ".join(map(str,json.loads(config(i.guild_id)[1]))) or "None"),ephemeral=True)
+        if not admin(i):
+            return await i.response.send_message("Admin only.",ephemeral=True)
+        names=", ".join(f"<@{uid}>" for uid in json.loads(config(i.guild_id)[1]))
+        await i.response.send_message("Admins: "+(names or "None"),ephemeral=True,allowed_mentions=discord.AllowedMentions.none())
     async def lookup(self,i,pid):
         if not allowed(i): return await i.response.send_message("Wrong channel.",ephemeral=True)
         if not pid.isdigit(): return await i.response.send_message("Invalid player ID.",ephemeral=True)
