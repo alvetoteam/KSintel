@@ -120,6 +120,42 @@ def player(d):
 def val(p,*keys):
     return next((p[k] for k in keys if p.get(k) is not None),None)
 
+def alliance_power_options(rows):
+    """Sort by numeric power when supplied; otherwise preserve the power board's rank."""
+    def number(value):
+        if isinstance(value,bool) or value is None: return None
+        try:
+            text=str(value).strip().replace(",","")
+            if not text.isascii() or not text.isdigit(): return None
+            return int(text)
+        except (ValueError,TypeError):
+            return None
+    entries={}
+    for row in rows:
+        if isinstance(row,str):
+            tag=row.strip()
+            if tag: entries.setdefault(tag,(tag,None,None))
+        elif isinstance(row,dict):
+            tag=val(row,"tag","alliance_tag","abbr","abbreviation")
+            if not tag: continue
+            tag=str(tag)
+            name=str(val(row,"name","alliance_name") or tag)
+            power=number(val(row,"alliance_power","power","total_power","score","value"))
+            rank=number(val(row,"rank","position","ranking"))
+            entries.setdefault(tag,(name,power,rank))
+    ordered=list(entries.items())
+    if ordered and all(v[1] is not None for _,v in ordered):
+        ordered.sort(key=lambda item: -item[1][1])
+    elif ordered and all(v[2] is not None and v[2]>0 for _,v in ordered):
+        ordered.sort(key=lambda item: item[1][2])
+    results=[]
+    for index,(tag,(name,power,rank)) in enumerate(ordered,1):
+        suffix=f" | {power:,}" if power is not None else ""
+        prefix=f"#{index} [{tag}] "
+        label=prefix+name[:max(0,100-len(prefix)-len(suffix))]+suffix
+        results.append((label[:100],tag))
+    return results
+
 def coords(p):
     c=p.get("coordinates") or p.get("location") or p
     if not isinstance(c,dict): return None
@@ -512,12 +548,7 @@ class Panel(discord.ui.View):
                 rows=d.get("rows") or (boards[0].get("rows") if isinstance(boards,list) and boards and isinstance(boards[0],dict) else None)
                 if not isinstance(rows,list):
                     raise ValueError("API did not return an alliance list for this kingdom.")
-                options={}
-                for row in rows:
-                    if isinstance(row,str): options[row]=row
-                    elif isinstance(row,dict):
-                        tag=val(row,"tag","alliance_tag","abbr","abbreviation")
-                        if tag: options[str(tag)]=str(val(row,"name","alliance_name") or tag)
+                options=alliance_power_options(rows)
                 if not options: raise ValueError("No alliance tags returned by API.")
                 async def alliance(h,tag):
                     note(h,"[...] Loading "+tag)
@@ -540,7 +571,7 @@ class Panel(discord.ui.View):
                         note(h,"[!] Alliance search failed")
                         await h.edit_original_response(content=None,embed=royal(h,"Search Failed",str(e)[:500]),view=Panel(h))
                 note(j,f"[✓] {len(options)} alliances found")
-                await self.choose(j,f"Select Alliance | Kingdom {kid}",[(f"[{tag}] {name}",tag) for tag,name in sorted(options.items())],alliance,initial=True)
+                await self.choose(j,f"Alliance Power | Kingdom {kid}",options,alliance,initial=True)
             except Exception as e:
                 log.exception("Kingdom search failed")
                 note(j,"[!] Kingdom search failed")
