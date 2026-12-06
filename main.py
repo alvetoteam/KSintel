@@ -256,6 +256,8 @@ class Panel(discord.ui.View):
             for item in self.children: item.disabled=i.guild_id not in verified or MANUAL_STOP or RESOURCE["blocked"]
             self.button("Kingdom Timeline",self.timeline,discord.ButtonStyle.primary)
             self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
+            self.button("Truegold Planner",self.truegold,discord.ButtonStyle.success)
+            self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
         if admin(i):
@@ -273,6 +275,12 @@ class Panel(discord.ui.View):
             return False
         touch(i.guild_id)
         return True
+    async def truegold(self,i):
+        if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Planner unavailable.",ephemeral=True)
+        note(i,"[✓] Truegold Planner opened")
+        v=TruegoldView(i)
+        await i.response.edit_message(content=None,embed=v.embed(i),view=v,attachments=[])
     async def timeline(self,i):
         if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
             return await i.response.send_message("Timeline is unavailable in this channel or service state.",ephemeral=True)
@@ -1162,6 +1170,198 @@ async def timeline_watch():
         except Exception:
             log.exception("Timeline scheduler failed")
         await asyncio.sleep(60)
+
+
+
+# Truegold Planner (whole completed tiers).
+# Community building tables checked 2026-12-06:
+# https://kingshotguide.org/data-center/kingshot-truegold-requirements
+# https://kingshotguide.org/buildings/war-academy
+# https://kingshotguide.org/buildings/embassy
+# Per-tier costs: Truegold, Tempered, bread, wood, stone, iron (100k units),
+# and summed base construction minutes. Resource columns are rounded in source.
+# Includes all five upgrade steps, not only the final step.
+TG_TROOP={
+    8:(486,54,2300,2300,465,115,21600),
+    9:(567,79,2500,2500,500,125,14040),
+    10:(706,187,2950,2950,550,145,21600),
+}
+TG_COSTS={
+    "Town Center":{
+        8:(1080,120,6500,6500,1300,330,144000),
+        9:(1260,180,7000,7000,1450,360,93600),
+        10:(1575,420,8000,8000,1650,420,144000),
+    },
+    "Embassy":{
+        8:(270,30,1300,1300,265,65,95040),
+        9:(315,43,1450,1450,290,70,61775),
+        10:(391,103,1650,1650,335,80,95040),
+    },
+    "Command Center":{
+        8:(216,24,1950,1950,395,95,17280),
+        9:(252,36,2150,2150,435,105,11230),
+        10:(315,84,2500,2500,500,125,17280),
+    },
+    "Infirmary":{
+        8:(216,24,1650,1650,330,80,20160),
+        9:(252,36,1800,1800,360,90,13100),
+        10:(315,84,2100,2100,420,105,20160),
+    },
+    "Barracks":TG_TROOP,"Stable":TG_TROOP,"Range":TG_TROOP,
+    "War Academy":{
+        8:(486,54,3300,3300,650,165,28800),
+        9:(567,79,3600,3600,700,180,18720),
+        10:(706,187,4200,4200,800,360,28800),
+    },
+}
+TG_SOURCE="https://kingshotguide.org/data-center/kingshot-truegold-requirements"
+TG_PREREQUISITES={
+    8:"Embassy TG7 + Stable TG7",
+    9:"Embassy TG8 + Barracks TG8",
+    10:"Embassy TG9 + Range TG9",
+}
+
+def tg_totals(buildings,current,target):
+    if not 7<=current<target<=10 or not buildings:
+        raise ValueError("Choose buildings and a higher target level.")
+    if any(name not in TG_COSTS for name in buildings):
+        raise ValueError("Unknown building.")
+    rows={}
+    for name in dict.fromkeys(buildings):
+        rows[name]=tuple(sum(TG_COSTS[name][tier][col] for tier in range(current+1,target+1)) for col in range(7))
+    total=tuple(sum(row[col] for row in rows.values()) for col in range(7))
+    return rows,total
+
+def tg_time(minutes):
+    days,rest=divmod(minutes,1440)
+    hours,mins=divmod(rest,60)
+    return f"{days}d {hours}h {mins}m"
+
+def tg_amount(units):
+    value=units*100000
+    return f"{value:,}"
+
+class TruegoldStock(discord.ui.Modal):
+    def __init__(self,planner):
+        super().__init__(title="Your Truegold Stock",timeout=300)
+        self.planner=planner
+        self.tg=discord.ui.TextInput(label="Truegold owned",max_length=12,default=str(planner.stock[0]) if planner.stock else "")
+        self.ttg=discord.ui.TextInput(label="Tempered Truegold owned",max_length=12,default=str(planner.stock[1]) if planner.stock else "")
+        self.add_item(self.tg);self.add_item(self.ttg)
+    async def on_submit(self,i):
+        if not await self.planner.permitted(i): return
+        vals=[str(x.value).strip().replace(",","") for x in (self.tg,self.ttg)]
+        if any(not x.isascii() or not x.isdigit() for x in vals):
+            return await i.response.send_message("Enter non-negative whole numbers only.",ephemeral=True)
+        self.planner.stock=tuple(map(int,vals))
+        await self.planner.draw(i)
+
+class TruegoldView(discord.ui.View):
+    def __init__(self,i):
+        super().__init__(timeout=600)
+        self.uid=i.user.id
+        self.gid=i.guild_id
+        self.buildings=list(TG_COSTS)
+        self.current=8
+        self.target=10
+        self.stock=None
+        self.result=False
+        self.rebuild()
+
+    async def permitted(self,i):
+        if i.user.id!=self.uid or i.guild_id!=self.gid or not allowed(i):
+            await i.response.send_message("Not authorized.",ephemeral=True)
+            return False
+        if MANUAL_STOP or RESOURCE["blocked"]:
+            await i.response.send_message("Service paused.",ephemeral=True)
+            return False
+        touch(i.guild_id)
+        return True
+
+    async def interaction_check(self,i):
+        return await self.permitted(i)
+
+    def rebuild(self):
+        self.clear_items()
+        buildings=discord.ui.Select(row=0,placeholder=f"Buildings selected: {len(self.buildings)} / 8",
+            min_values=1,max_values=len(TG_COSTS),
+            options=[discord.SelectOption(label=name,value=name,default=name in self.buildings) for name in TG_COSTS])
+        async def choose_buildings(i):
+            self.buildings=list(buildings.values)
+            self.result=False
+            await self.draw(i)
+        buildings.callback=choose_buildings
+        self.add_item(buildings)
+        current=discord.ui.Select(row=1,placeholder=f"Current level: TG{self.current}",
+            options=[discord.SelectOption(label=f"TG{n} completed",value=str(n),default=n==self.current) for n in (7,8,9)])
+        async def choose_current(i):
+            self.current=int(current.values[0])
+            if self.target<=self.current: self.target=self.current+1
+            self.result=False
+            await self.draw(i)
+        current.callback=choose_current
+        self.add_item(current)
+        target=discord.ui.Select(row=2,placeholder=f"Target level: TG{self.target}",
+            options=[discord.SelectOption(label=f"TG{n}",value=str(n),default=n==self.target) for n in range(self.current+1,11)])
+        async def choose_target(i):
+            self.target=int(target.values[0])
+            self.result=False
+            await self.draw(i)
+        target.callback=choose_target
+        self.add_item(target)
+        def button(label,style,callback):
+            b=discord.ui.Button(label=label,style=style,row=3)
+            b.callback=callback;self.add_item(b)
+        async def calculate(i):
+            self.result=True
+            note(i,f"[✓] TG{self.current} → TG{self.target} calculated")
+            await self.draw(i)
+        async def stock(i):
+            await i.response.send_modal(TruegoldStock(self))
+        async def reset(i):
+            self.buildings=list(TG_COSTS);self.current=8;self.target=10;self.stock=None;self.result=False
+            await self.draw(i)
+        async def home(i):
+            await i.response.edit_message(content=None,embed=summary(i),view=Panel(i),attachments=[])
+        button("Calculate",discord.ButtonStyle.success,calculate)
+        button("Set Stock",discord.ButtonStyle.primary,stock)
+        button("Reset",discord.ButtonStyle.secondary,reset)
+        button("Main Menu",discord.ButtonStyle.secondary,home)
+
+    async def draw(self,i):
+        self.rebuild()
+        await i.response.edit_message(content=None,embed=self.embed(i),view=self,attachments=[])
+
+    def embed(self,i):
+        lines=["# 👑 Truegold Planner",f"## TG{self.current} → TG{self.target}",
+               f"**Selected buildings ({len(self.buildings)}/8):** "+", ".join(self.buildings),
+               "Choose the completed current level and target for the selected buildings."]
+        if self.stock is not None:
+            lines.append(f"**Your stock:** {self.stock[0]:,} TG • {self.stock[1]:,} TTG")
+        if self.result:
+            rows,total=tg_totals(self.buildings,self.current,self.target)
+            tg,ttg,bread,wood,stone,iron,minutes=total
+            lines.extend(["\u200b","## 🔥 Total Required",
+                          f"**Truegold:** {tg:,}\n**Tempered Truegold:** {ttg:,}"])
+            if self.stock is not None:
+                lines.extend(["### Remaining Materials",f"**TG missing:** {max(0,tg-self.stock[0]):,}\n**TTG missing:** {max(0,ttg-self.stock[1]):,}"])
+            lines.extend(["\u200b","## 🏰 Building Breakdown",
+                          "\n".join(f"**{name}** — {row[0]:,} TG · {row[1]:,} TTG" for name,row in rows.items()),
+                          "\u200b","## 📦 Other Resources (approx.)",
+                          f"**Bread:** {tg_amount(bread)}\n**Wood:** {tg_amount(wood)}\n**Stone:** {tg_amount(stone)}\n**Iron:** {tg_amount(iron)}",
+                          f"**Base build time:** {tg_time(minutes)} (sum, before buffs or parallel queues)",
+                          "\u200b","## 📋 Prerequisites"])
+            if "Town Center" in self.buildings:
+                lines.append("\n".join(f"**TC TG{tier}:** {TG_PREREQUISITES[tier]}" for tier in range(self.current+1,self.target+1)))
+            if any(name!="Town Center" for name in self.buildings):
+                lines.append("Other buildings require Town Center at their target tier. Command Center also requires Embassy at that tier.")
+            lines.append("Prerequisite upgrades are not added automatically. Refining costs are excluded.")
+        if self.target>=9:
+            lines.extend(["\u200b","⚠️ **TG9–TG10: estimated community data.** Verify with the live game when released."])
+        lines.append("Full completed tiers only; partially completed substeps are not deducted.")
+        e=discord.Embed(color=GOLD,description="\n\n".join(lines))
+        e.set_footer(text="Community building tables • 2026-12-06 • KSintel | KSA & Nikki")
+        return e
 
 
 startup_done=False
