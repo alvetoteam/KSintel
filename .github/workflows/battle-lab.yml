@@ -1,0 +1,27 @@
+name: Battle Lab data and checks
+on:
+  push:
+    branches: [battle-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest battle_lab.test_report
+      - run: python -m compileall -q battle_lab
+      - name: Collect open data
+        id: collect
+        continue-on-error: true
+        run: python -m battle_lab.catalog
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: battle-lab-catalog
+          path: battle_lab/data/
+          retention-days: 30

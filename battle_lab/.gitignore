@@ -1,0 +1,5 @@
+data/raw/
+*.ocr.json
+__pycache__/
+.env
+private_reports/

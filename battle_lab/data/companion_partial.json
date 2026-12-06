@@ -1,0 +1,324 @@
+{
+  "source": "https://github.com/blackillzone/kingshot-companion/blob/main/src/lib/heroes.ts",
+  "license": "MIT",
+  "source_blob_sha": "527d55df86677b8d4b8dfd80cac18953b7ef7e08",
+  "warning": "Facts extracted from a Bear-oriented community model; zeros or nulls may be unmodeled. Do not use leader values or missing skills as verified PvP effects.",
+  "heroes": [
+    {
+      "name": "Amadeus",
+      "troop_type": "inf",
+      "source_generation": "1",
+      "bear_model_leader_attack_percent": 165.3,
+      "bear_model_leader_lethality_percent": 131.1,
+      "modeled_joiner": {
+        "effect": "let_all",
+        "levels": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "modeled_widget": "rally_atk",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Zoe",
+      "troop_type": "inf",
+      "source_generation": "2",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 150,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Hilde",
+      "troop_type": "cav",
+      "source_generation": "2",
+      "bear_model_leader_attack_percent": 120,
+      "bear_model_leader_lethality_percent": 120,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Eric",
+      "troop_type": "inf",
+      "source_generation": "3",
+      "bear_model_leader_attack_percent": 100,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Alcar",
+      "troop_type": "inf",
+      "source_generation": "4",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 180,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Margot",
+      "troop_type": "cav",
+      "source_generation": "4",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 160,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Rosa",
+      "troop_type": "arc",
+      "source_generation": "4",
+      "bear_model_leader_attack_percent": 140,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": "rally_let",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Howard",
+      "troop_type": "inf",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 80,
+      "bear_model_leader_lethality_percent": 80,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Long Fei",
+      "troop_type": "inf",
+      "source_generation": "5",
+      "bear_model_leader_attack_percent": 100,
+      "bear_model_leader_lethality_percent": 100,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Thrud",
+      "troop_type": "cav",
+      "source_generation": "5",
+      "bear_model_leader_attack_percent": 90,
+      "bear_model_leader_lethality_percent": 110,
+      "modeled_joiner": null,
+      "modeled_widget": "rally_let",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Jabel",
+      "troop_type": "cav",
+      "source_generation": "1",
+      "bear_model_leader_attack_percent": 200.16,
+      "bear_model_leader_lethality_percent": 125,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Petra",
+      "troop_type": "cav",
+      "source_generation": "3",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 200,
+      "modeled_joiner": null,
+      "modeled_widget": "rally_atk",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Saul",
+      "troop_type": "arc",
+      "source_generation": "1",
+      "bear_model_leader_attack_percent": 150,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Gordon",
+      "troop_type": "cav",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 120,
+      "bear_model_leader_lethality_percent": 120,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Helga",
+      "troop_type": "inf",
+      "source_generation": "1",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 160,
+      "modeled_joiner": null,
+      "modeled_widget": "rally_let",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Edwin",
+      "troop_type": "cav",
+      "source_generation": "rare",
+      "bear_model_leader_attack_percent": 130,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Jaeger",
+      "troop_type": "arc",
+      "source_generation": "3",
+      "bear_model_leader_attack_percent": 100,
+      "bear_model_leader_lethality_percent": 100,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Fahd",
+      "troop_type": "cav",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Marlin",
+      "troop_type": "arc",
+      "source_generation": "2",
+      "bear_model_leader_attack_percent": 199.02,
+      "bear_model_leader_lethality_percent": 159,
+      "modeled_joiner": null,
+      "modeled_widget": "rally_let",
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Quinn",
+      "troop_type": "arc",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 150,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Vivian",
+      "troop_type": "arc",
+      "source_generation": "5",
+      "bear_model_leader_attack_percent": 100,
+      "bear_model_leader_lethality_percent": 150,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Amane",
+      "troop_type": "arc",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": {
+        "effect": "atk_all",
+        "levels": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Chenko",
+      "troop_type": "cav",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": {
+        "effect": "let_all",
+        "levels": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Yeonwoo",
+      "troop_type": "arc",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": {
+        "effect": "let_all",
+        "levels": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Diana",
+      "troop_type": "arc",
+      "source_generation": "epic",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Forrest",
+      "troop_type": "inf",
+      "source_generation": "rare",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Seth",
+      "troop_type": "inf",
+      "source_generation": "rare",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    },
+    {
+      "name": "Olive",
+      "troop_type": "arc",
+      "source_generation": "rare",
+      "bear_model_leader_attack_percent": 0,
+      "bear_model_leader_lethality_percent": 0,
+      "modeled_joiner": null,
+      "modeled_widget": null,
+      "status": "partial_bear_model_not_pvp_verified"
+    }
+  ]
+}

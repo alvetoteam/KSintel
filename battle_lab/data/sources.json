@@ -1,0 +1,37 @@
+{
+  "licensed_source": {
+    "name": "KingshotPro",
+    "url": "https://kingshotpro.com/data/",
+    "license": "CC-BY-4.0",
+    "datasets": [
+      "heroes",
+      "gear",
+      "pets",
+      "masters",
+      "buildings",
+      "troops",
+      "truegold",
+      "war-academy",
+      "vip",
+      "charm",
+      "hero-xp",
+      "shards"
+    ]
+  },
+  "reference_only": {
+    "hero_skills": "https://ks-toolkit.com/data/heroes/",
+    "hero_gear": "https://ks-toolkit.com/data/gear/hero-gear/",
+    "troops": "https://ks-toolkit.com/data/troops/",
+    "research": "https://kingshotdata.com/",
+    "combat": "https://kingshotsim.com/damage-formula",
+    "skill_stacking": "https://kingshotsim.com/skillmod",
+    "icons": "https://github.com/blackillzone/kingshot-companion/tree/main/public/heroes"
+  },
+  "missing": [
+    "full expedition skills and widgets",
+    "troop damage mechanics",
+    "complete icon library (reuse rights unverified)",
+    "temporary buffs and cosmetic bonuses",
+    "validated PvP formula"
+  ]
+}
