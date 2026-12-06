@@ -1,0 +1,218 @@
+import os, json, sqlite3, asyncio, io
+from urllib.parse import quote
+import aiohttp
+import discord
+from discord.ext import commands
+from PIL import Image, ImageDraw
+
+OWNER = int(os.getenv("OWNER_ID", "0"))
+os.makedirs("data", exist_ok=True)
+db = sqlite3.connect("data/ksintel.sqlite")
+db.execute("CREATE TABLE IF NOT EXISTS settings (guild INTEGER PRIMARY KEY, channel INTEGER, admins TEXT DEFAULT '[]', provider TEXT DEFAULT 'MightPulse')")
+db.commit()
+PROVIDERS = {"MightPulse": "https://api.mightpulse.com/v1"}
+tokens = {}
+verified = set()
+
+def config(g):
+    db.execute("INSERT OR IGNORE INTO settings(guild) VALUES (?)", (g,))
+    db.commit()
+    return db.execute("SELECT channel,admins,provider FROM settings WHERE guild=?", (g,)).fetchone()
+
+def admin(i):
+    return i.user.id == OWNER or i.user.id == i.guild.owner_id or i.user.id in json.loads(config(i.guild_id)[1])
+
+def allowed(i):
+    return i.guild_id and config(i.guild_id)[0] == i.channel_id
+
+async def request(g, path, params=None):
+    token = tokens.get(g) or os.getenv("MIGHTPULSE_API_KEY")
+    if not token:
+        raise ValueError("Set API token first.")
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
+        async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
+            if r.status != 200:
+                raise ValueError(f"API HTTP {r.status}")
+            return await r.json()
+
+def unwrap(d):
+    if isinstance(d,dict) and isinstance(d.get("data"),dict):
+        return d["data"]
+    return d
+
+def player(d):
+    d=unwrap(d)
+    p=d.get("player",d.get("base",d))
+    if not isinstance(p,dict):
+        raise ValueError("Unexpected player response")
+    return p
+
+def val(p,*keys):
+    return next((p[k] for k in keys if p.get(k) is not None),None)
+
+def coords(p):
+    c=p.get("coordinates") or p.get("location") or p
+    if not isinstance(c,dict): return None
+    try: return int(val(c,"x","X")),int(val(c,"y","Y"))
+    except (ValueError,TypeError): return None
+
+def render(p,zoom=1):
+    x,y=coords(p)
+    im=Image.new("RGB",(900,650),"#17232d")
+    d=ImageDraw.Draw(im)
+    step=max(1,100//zoom)
+    for a in range(-4,5):
+        px=450+a*90
+        d.line((px,70,px,580),fill="#40515b")
+        d.text((px,585),str(x+a*step),fill="white")
+    for a in range(-3,4):
+        py=325+a*80
+        d.line((80,py,820,py),fill="#40515b")
+        d.text((15,py),str(y+a*step),fill="white")
+    d.ellipse((437,312,463,338),fill="#ff5555")
+    d.text((465,290),f"X: {x} | Y: {y}",fill="white")
+    d.text((20,20),"KSintel - schematic coordinate map",fill="white")
+    b=io.BytesIO(); im.save(b,"PNG"); b.seek(0)
+    return discord.File(b,filename="map.png")
+
+class Input(discord.ui.Modal):
+    def __init__(self,title,label,callback):
+        super().__init__(title=title)
+        self.field=discord.ui.TextInput(label=label,max_length=200)
+        self.add_item(self.field)
+        self.callback_fn=callback
+    async def on_submit(self,i):
+        await self.callback_fn(i,str(self.field.value).strip())
+
+class Panel(discord.ui.View):
+    def __init__(self,i,p=None,zoom=1):
+        super().__init__(timeout=600)
+        self.uid=i.user.id
+        self.p=p
+        self.zoom=zoom
+        if admin(i):
+            self.button("API Settings",self.api)
+            self.button("Bot Settings",self.settings)
+        if allowed(i):
+            self.button("Search by Player ID",self.byid)
+            self.button("Kingdom & Alliance",self.byalliance)
+            if p and coords(p) and i.guild_id in verified:
+                self.button("Get Player Location",self.location,discord.ButtonStyle.success)
+    def button(self,label,fn,style=discord.ButtonStyle.secondary):
+        b=discord.ui.Button(label=label,style=style)
+        b.callback=fn
+        self.add_item(b)
+    async def interaction_check(self,i):
+        if i.user.id!=self.uid or (not allowed(i) and not admin(i)):
+            await i.response.send_message("Not authorized in this channel.",ephemeral=True)
+            return False
+        return True
+    async def home(self,i):
+        await i.response.edit_message(content=summary(i),embed=None,attachments=[],view=Panel(i))
+    async def api(self,i):
+        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        v=Panel(i); v.clear_items()
+        v.button("Set API Token",self.token)
+        v.button("Test Connection",self.test)
+        v.button("Back",self.home)
+        await i.response.edit_message(content="API Settings | MightPulse",view=v)
+    async def token(self,i):
+        async def save(j,t):
+            if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+            tokens[j.guild_id]=t; verified.discard(j.guild_id)
+            await j.response.send_message("Token saved for this runtime. Test connection next.",ephemeral=True)
+        await i.response.send_modal(Input("API Token","MightPulse token",save))
+    async def test(self,i):
+        await i.response.defer(ephemeral=True)
+        try:
+            await request(i.guild_id,"/kingdoms/217")
+            verified.add(i.guild_id)
+            await i.followup.send("Connection successful.",ephemeral=True)
+        except Exception as e:
+            verified.discard(i.guild_id)
+            await i.followup.send(str(e),ephemeral=True)
+    async def settings(self,i):
+        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        v=Panel(i);v.clear_items()
+        v.button("Set Current Channel",self.channel)
+        v.button("Add Admin",self.addadmin)
+        v.button("Remove Admin",self.removeadmin)
+        v.button("Admin List",self.adminlist)
+        v.button("Back",self.home)
+        await i.response.edit_message(content="Bot Settings",view=v)
+    async def channel(self,i):
+        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        db.execute("UPDATE settings SET channel=? WHERE guild=?",(i.channel_id,i.guild_id));db.commit()
+        await i.response.edit_message(content=summary(i),view=Panel(i))
+    async def changeadmin(self,i,remove=False):
+        async def save(j,t):
+            if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
+            if not t.isdigit(): return await j.response.send_message("Invalid user ID.",ephemeral=True)
+            a=set(json.loads(config(j.guild_id)[1]))
+            if remove:a.discard(int(t))
+            else:a.add(int(t))
+            db.execute("UPDATE settings SET admins=? WHERE guild=?",(json.dumps(list(a)),j.guild_id));db.commit()
+            await j.response.send_message("Admin list updated.",ephemeral=True)
+        await i.response.send_modal(Input("Manage Admin","Discord User ID",save))
+    async def addadmin(self,i): await self.changeadmin(i)
+    async def removeadmin(self,i): await self.changeadmin(i,True)
+    async def adminlist(self,i):
+        await i.response.send_message("Admins: "+(", ".join(map(str,json.loads(config(i.guild_id)[1]))) or "None"),ephemeral=True)
+    async def lookup(self,i,pid):
+        if not allowed(i): return await i.response.send_message("Wrong channel.",ephemeral=True)
+        if not pid.isdigit(): return await i.response.send_message("Invalid player ID.",ephemeral=True)
+        await i.response.defer(ephemeral=True)
+        try:
+            raw=await request(i.guild_id,"/players/"+pid,{"include":"base,heroes,ranks,gov_gear"})
+            p=player(raw);p.setdefault("id",pid)
+            verified.add(i.guild_id)
+            await i.followup.send("Selected: "+str(val(p,"name","nickname") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p),ephemeral=True)
+        except Exception as e: await i.followup.send(str(e),ephemeral=True)
+    async def byid(self,i):
+        await i.response.send_modal(Input("Player Search","Player ID",self.lookup))
+    async def byalliance(self,i):
+        async def search(j,t):
+            parts=t.split(maxsplit=2)
+            if len(parts)<2 or not parts[0].isdigit():
+                return await j.response.send_message("Enter kingdom and alliance tag.",ephemeral=True)
+            await j.response.defer(ephemeral=True)
+            try:
+                d=unwrap(await request(j.guild_id,f"/alliances/{parts[0]}/{quote(parts[1],safe='')}",{"include":"info,roster"}))
+                rows=d.get("roster",[])
+                if not isinstance(rows,list): raise ValueError("Roster unavailable")
+                q=parts[2].casefold() if len(parts)>2 else ""
+                rows=[p for p in rows if isinstance(p,dict) and q in str(val(p,"name","nickname") or "").casefold() and val(p,"id","player_id","governor_id")]
+                if not rows: raise ValueError("No matching players.")
+                v=Panel(j);v.clear_items()
+                sel=discord.ui.Select(placeholder="Select player",options=[discord.SelectOption(label=str(val(p,"name","nickname") or "Player")[:100],value=str(val(p,"id","player_id","governor_id"))) for p in rows[:25]])
+                async def chosen(k): await self.lookup(k,sel.values[0])
+                sel.callback=chosen;v.add_item(sel);v.button("Back",self.home)
+                await j.followup.send(f"Matches: {len(rows)} (showing up to 25; refine name if needed)",view=v,ephemeral=True)
+            except Exception as e: await j.followup.send(str(e),ephemeral=True)
+        await i.response.send_modal(Input("Alliance Search","Kingdom Alliance OptionalName",search))
+    async def location(self,i):
+        if not allowed(i) or i.guild_id not in verified or not self.p or not coords(self.p):
+            return await i.response.send_message("Select a valid player first.",ephemeral=True)
+        p=self.p;x,y=coords(p)
+        e=discord.Embed(title=str(val(p,"name","nickname") or "Player"),description=f"X: {x} | Y: {y}")
+        for k in ("id","kingdom","kid","alliance","power","kills","level"):
+            if p.get(k) is not None:e.add_field(name=k.title(),value=str(p[k])[:1024])
+        e.set_image(url="attachment://map.png")
+        await i.response.edit_message(content=None,embed=e,attachments=[render(p,self.zoom)],view=Panel(i,p,self.zoom))
+
+def summary(i):
+    return "KSintel | API: "+("Connected" if i.guild_id in verified else "Not verified")+" | Channel: "+str(config(i.guild_id)[0] or "Not configured")
+
+bot=commands.Bot(command_prefix="!",intents=discord.Intents.default())
+@bot.event
+async def on_ready():
+    await bot.tree.sync()
+    print("KSintel online",flush=True)
+@bot.tree.command(name="ksintel",description="Open KSintel")
+@discord.app_commands.guild_only()
+async def menu(i:discord.Interaction):
+    if not allowed(i) and not (admin(i) and config(i.guild_id)[0] is None):
+        return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
+    await i.response.send_message(summary(i),view=Panel(i),ephemeral=True)
+
+bot.run(os.environ["DISCORD_TOKEN"])
