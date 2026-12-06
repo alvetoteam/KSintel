@@ -853,7 +853,8 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
     if k.get("kid") is not None and str(k["kid"])!=str(kid): raise ValueError("Kingdom ID mismatch")
     age=k.get("age_days")
     opened=k.get("opened_on")
-    e=discord.Embed(title=f"◆ KSintel | Kingdom {kid} Timeline",color=GOLD,
+    age_label=f"Day {age}" if age is not None else "Age unavailable"
+    e=discord.Embed(title=f"📅 Kingdom {kid} Timeline • {age_label}",color=GOLD,
         description=f"**Kingdom age:** {age if age is not None else 'Unavailable'} days\n"
                     f"**Opened:** {opened or 'Unavailable'}\n"
                     f"**Report window:** {timeline_format_interval(hours)}\n"
@@ -862,15 +863,47 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
         milestones=await unlock_dates(kid)
         past=[(d,n) for d,n in milestones if d<now.date()]
         upcoming=[(d,n) for d,n in milestones if d>=now.date()]
-        def fmt(rows):
-            return "\n".join(f"**{d:%d %b %Y}** — {discord.utils.escape_markdown(n)[:200]}" for d,n in rows)[:1000]
-        e.add_field(name="Recent unlocks (reference)",value=fmt(past[-3:]) or "No earlier milestone listed.",inline=False)
-        window=[(d,n) for d,n in upcoming if d<=limit.date()]
-        next_rows=window[:4] or upcoming[:1]
-        e.add_field(name="Upcoming unlocks" if window else "Next listed unlock",value=fmt(next_rows) or "No upcoming milestone listed.",inline=False)
+        try:
+            opened_date=datetime.fromisoformat(str(opened).replace("Z","+00:00")).date()
+        except (ValueError,TypeError):
+            opened_date=None
+        def icon_for(label):
+            label=label.lower()
+            if "hero" in label: return "🛡️"
+            if "truegold" in label: return "🔥"
+            if "pet" in label: return "🐾"
+            if "master" in label: return "🎓"
+            if "gear" in label or "charm" in label: return "⚙️"
+            return "◆"
+        def fmt(rows,empty):
+            lines=[]
+            for d,n in rows:
+                offset=(d-now.date()).days
+                try: day=int(age)+offset
+                except (TypeError,ValueError):
+                    day=(d-opened_date).days+1 if opened_date else None
+                day_label=f" · ~Day {day}" if day is not None else ""
+                timestamp=int(datetime(d.year,d.month,d.day,tzinfo=timezone.utc).timestamp())
+                text=f"{icon_for(n)} **{discord.utils.escape_markdown(n)[:180]}**\n{d:%d %b %Y}{day_label} · <t:{timestamp}:R>"
+                if len("\n\n".join(lines+[text]))>1000: break
+                lines.append(text)
+            return "\n\n".join(lines) or empty
+        nearest=upcoming[0][0] if upcoming else None
+        next_rows=[r for r in upcoming if r[0]==nearest]
+        later=[r for r in upcoming if r[0]!=nearest]
+        e.add_field(name="⏩ Next Up",value=fmt(next_rows,"No upcoming unlock listed."),inline=False)
+        # Split long forecasts into Discord-safe fields, never cut a timestamp in half.
+        if later:
+            for index in range(0,min(len(later),12),4):
+                e.add_field(name="🗓️ Coming Later" if index==0 else "Coming Later (continued)",value=fmt(later[index:index+4],"No further unlock listed."),inline=False)
+        else:
+            e.add_field(name="🗓️ Coming Later",value="No further dated unlock listed.",inline=False)
+        e.add_field(name="✅ Recently Released (estimated)",value=fmt(list(reversed(past[-3:])),"No earlier milestone listed."),inline=False)
     except Exception:
         log.warning("Timeline unlock source unavailable for K%s",kid)
-        e.add_field(name="Unlock milestones",value="Live milestone data unavailable; use the reference link below.",inline=False)
+        e.add_field(name="⏩ Next Up",value="Milestone data unavailable from the reference source.",inline=False)
+        e.add_field(name="🗓️ Coming Later",value="See the full timeline link below.",inline=False)
+        e.add_field(name="✅ Recently Released",value="Milestone data unavailable.",inline=False)
     try:
         calendar=unwrap(await request(g,f"/kingdoms/{kid}/events",timeout=25,track_activity=not scheduled))
         if not isinstance(calendar,dict) or not isinstance(calendar.get("categories"),list): raise ValueError("Calendar response unavailable")
@@ -890,7 +923,7 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
         msg="Mighty API access required." if "403" in str(exc) else "Calendar temporarily unavailable."
         e.add_field(name="Live events",value=msg,inline=False)
     e.add_field(name="Timeline reference",value=f"[Full Kingdom {kid} timeline]({TIMELINE_LINK}{kid})\nUnlock dates are estimates and may change after kingdom optimization.",inline=False)
-    e.set_footer(text="KSintel • Royal Intelligence | KSA & Nikki")
+    e.set_footer(text="Estimated dates (UTC) • Schedules may change • KSintel | KSA & Nikki")
     return e
 
 class TimelineModal(discord.ui.Modal):
