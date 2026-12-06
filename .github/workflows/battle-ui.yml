@@ -1,0 +1,29 @@
+name: Battle Lab upload checks
+on:
+  push:
+    branches: [battle-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q main.py battle_lab
+      - run: python -m unittest battle_lab.test_report battle_lab.test_interpret
+      - name: Verify modal supports eight uploads
+        run: |
+          python - <<'PY'
+          import asyncio
+          from battle_lab.discord_ui import UploadReport
+          async def check():
+              view=UploadReport(None)
+              assert view.upload.max_values == 8
+              assert view.upload.min_values == 1
+          asyncio.run(check())
+          PY

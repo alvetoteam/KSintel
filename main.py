@@ -258,6 +258,8 @@ class Panel(discord.ui.View):
             self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
             self.button("Truegold Planner",self.truegold,discord.ButtonStyle.success)
             self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
+            self.button("Battle Analyzer",self.battle,discord.ButtonStyle.primary)
+            self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
         if admin(i):
@@ -275,6 +277,28 @@ class Panel(discord.ui.View):
             return False
         touch(i.guild_id)
         return True
+    async def battle(self,i):
+        if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("Battle Lab unavailable.",ephemeral=True)
+        if not os.getenv("BATTLE_OCR_URL") or not os.getenv("BATTLE_OCR_TOKEN"):
+            return await i.response.send_message("Battle Lab OCR is not configured. Ask an admin to set the host OCR secrets.",ephemeral=True)
+        if not hasattr(discord.ui,"FileUpload"):
+            return await i.response.send_message("Battle Lab requires discord.py 2.7 or later.",ephemeral=True)
+        from battle_lab.discord_ui import UploadReport, analyze_upload
+        async def run(j,attachments):
+            if j.user.id!=self.uid or not allowed(j) or MANUAL_STOP or RESOURCE["blocked"]:
+                return await j.response.send_message("Battle Lab unavailable or unauthorized.",ephemeral=True)
+            g=j.guild_id
+            touch(g)
+            active_requests[g]=active_requests.get(g,0)+1
+            try:
+                await analyze_upload(j,attachments,lambda: not MANUAL_STOP and not RESOURCE["blocked"])
+            finally:
+                count=active_requests.get(g,1)-1
+                if count: active_requests[g]=count
+                else: active_requests.pop(g,None)
+                touch(g)
+        await i.response.send_modal(UploadReport(run))
     async def truegold(self,i):
         if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
             return await i.response.send_message("Planner unavailable.",ephemeral=True)
