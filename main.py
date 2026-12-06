@@ -20,7 +20,10 @@ db = sqlite3.connect("data/ksintel.sqlite")
 db.execute("CREATE TABLE IF NOT EXISTS settings (guild INTEGER PRIMARY KEY, channel INTEGER, admins TEXT DEFAULT '[]', provider TEXT DEFAULT 'MightPulse')")
 db.commit()
 PROVIDERS = {"MightPulse": "https://api.mightpulse.com/v1"}
-tokens = {}
+db.execute('CREATE TABLE IF NOT EXISTS api_credentials (guild INTEGER PRIMARY KEY, token TEXT NOT NULL)')
+db.commit()
+os.chmod('data/ksintel.sqlite',0o600)
+tokens = dict(db.execute('SELECT guild, token FROM api_credentials'))
 verified = set()
 failed = set()
 
@@ -141,8 +144,12 @@ class Panel(discord.ui.View):
     async def token(self,i):
         async def save(j,t):
             if not admin(j): return await j.response.edit_message(content="Admin only.",view=None)
+            if not t:
+                return await j.response.edit_message(content='Token cannot be empty.',view=self.api_view(j))
+            db.execute('INSERT INTO api_credentials(guild,token) VALUES (?,?) ON CONFLICT(guild) DO UPDATE SET token=excluded.token',(j.guild_id,t))
+            db.commit()
             tokens[j.guild_id]=t; verified.discard(j.guild_id); failed.discard(j.guild_id)
-            await j.response.edit_message(content="API token saved for this runtime. Test connection next.",view=self.api_view(j))
+            await j.response.edit_message(content="API token saved permanently. Test connection next.",view=self.api_view(j))
         await i.response.send_modal(Input("API Token","MightPulse token",save))
     async def test(self,i):
         if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
