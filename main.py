@@ -1262,8 +1262,8 @@ class TruegoldView(discord.ui.View):
         self.uid=i.user.id
         self.gid=i.guild_id
         self.buildings=list(TG_COSTS)
-        self.current=8
-        self.target=10
+        self.current=None
+        self.target=None
         self.stock=None
         self.result=False
         self.rebuild()
@@ -1283,59 +1283,63 @@ class TruegoldView(discord.ui.View):
 
     def rebuild(self):
         self.clear_items()
-        buildings=discord.ui.Select(row=0,placeholder=f"Buildings selected: {len(self.buildings)} / 8",
+        def button(label,style,callback,row,disabled=False):
+            b=discord.ui.Button(label=label,style=style,row=row,disabled=disabled)
+            b.callback=callback;self.add_item(b)
+        def level_callback(level):
+            async def select_level(i):
+                self.target=level
+                self.current=level-1
+                self.buildings=list(TG_COSTS)
+                self.result=True
+                note(i,f"[✓] TG{level} requirements opened")
+                await self.draw(i)
+            return select_level
+        for level in (8,9,10):
+            button(f"TG{level}",discord.ButtonStyle.success if self.target==level else discord.ButtonStyle.primary,level_callback(level),0)
+        async def home(i):
+            await i.response.edit_message(content=None,embed=summary(i),view=Panel(i),attachments=[])
+        if self.target is None:
+            button("Main Menu",discord.ButtonStyle.secondary,home,1)
+            return
+        buildings=discord.ui.Select(row=1,placeholder=f"Buildings selected: {len(self.buildings)} / 8",
             min_values=1,max_values=len(TG_COSTS),
             options=[discord.SelectOption(label=name,value=name,default=name in self.buildings) for name in TG_COSTS])
         async def choose_buildings(i):
             self.buildings=list(buildings.values)
-            self.result=False
+            self.result=True
             await self.draw(i)
         buildings.callback=choose_buildings
         self.add_item(buildings)
-        current=discord.ui.Select(row=1,placeholder=f"Current level: TG{self.current}",
-            options=[discord.SelectOption(label=f"TG{n} completed",value=str(n),default=n==self.current) for n in (7,8,9)])
+        current=discord.ui.Select(row=2,placeholder=f"Current level: TG{self.current}",
+            options=[discord.SelectOption(label=f"TG{n} completed",value=str(n),default=n==self.current) for n in range(7,self.target)])
         async def choose_current(i):
             self.current=int(current.values[0])
-            if self.target<=self.current: self.target=self.current+1
-            self.result=False
+            self.result=True
             await self.draw(i)
         current.callback=choose_current
         self.add_item(current)
-        target=discord.ui.Select(row=2,placeholder=f"Target level: TG{self.target}",
-            options=[discord.SelectOption(label=f"TG{n}",value=str(n),default=n==self.target) for n in range(self.current+1,11)])
-        async def choose_target(i):
-            self.target=int(target.values[0])
-            self.result=False
-            await self.draw(i)
-        target.callback=choose_target
-        self.add_item(target)
-        def button(label,style,callback):
-            b=discord.ui.Button(label=label,style=style,row=3)
-            b.callback=callback;self.add_item(b)
-        async def calculate(i):
-            self.result=True
-            note(i,f"[✓] TG{self.current} → TG{self.target} calculated")
-            await self.draw(i)
         async def stock(i):
             await i.response.send_modal(TruegoldStock(self))
         async def reset(i):
-            self.buildings=list(TG_COSTS);self.current=8;self.target=10;self.stock=None;self.result=False
+            self.buildings=list(TG_COSTS);self.current=None;self.target=None;self.stock=None;self.result=False
             await self.draw(i)
-        async def home(i):
-            await i.response.edit_message(content=None,embed=summary(i),view=Panel(i),attachments=[])
-        button("Calculate",discord.ButtonStyle.success,calculate)
-        button("Set Stock",discord.ButtonStyle.primary,stock)
-        button("Reset",discord.ButtonStyle.secondary,reset)
-        button("Main Menu",discord.ButtonStyle.secondary,home)
+        button("Set Stock",discord.ButtonStyle.primary,stock,3)
+        button("Reset",discord.ButtonStyle.secondary,reset,3)
+        button("Main Menu",discord.ButtonStyle.secondary,home,3)
 
     async def draw(self,i):
         self.rebuild()
         await i.response.edit_message(content=None,embed=self.embed(i),view=self,attachments=[])
 
     def embed(self,i):
+        if self.target is None:
+            e=discord.Embed(color=GOLD,description="# 👑 Truegold Planner\n\n## Select a Truegold level\n\n**TG8** • TG7 → TG8\n\n**TG9** • TG8 → TG9\n\n**TG10** • TG9 → TG10\n\nAll building requirements and original upgrade times will appear automatically.\n\n⚠️ TG9–TG10 use estimated community data.")
+            e.set_footer(text="KSintel | KSA & Nikki")
+            return e
         lines=["# 👑 Truegold Planner",f"## TG{self.current} → TG{self.target}",
                f"**Selected buildings ({len(self.buildings)}/8):** "+", ".join(self.buildings),
-               "Choose the completed current level and target for the selected buildings."]
+               "All requirements are shown automatically. Adjust the building selection or completed current level to recalculate."]
         if self.stock is not None:
             lines.append(f"**Your stock:** {self.stock[0]:,} TG • {self.stock[1]:,} TTG")
         if self.result:
@@ -1346,7 +1350,7 @@ class TruegoldView(discord.ui.View):
             if self.stock is not None:
                 lines.extend(["### Remaining Materials",f"**TG missing:** {max(0,tg-self.stock[0]):,}\n**TTG missing:** {max(0,ttg-self.stock[1]):,}"])
             lines.extend(["\u200b","## 🏰 Building Breakdown",
-                          "\n\n".join(f"**{name}** — {row[0]:,} TG · {row[1]:,} TTG\n⏱️ **Original Upgrade Time:** {tg_time(row[6])}" for name,row in rows.items()),
+                          "\n\n".join(f"### {name}\n**Truegold:** {row[0]:,} · **Tempered:** {row[1]:,}\n**Bread / Wood:** {tg_amount(row[2])} / {tg_amount(row[3])}\n**Stone / Iron:** {tg_amount(row[4])} / {tg_amount(row[5])}\n⏱️ **Original Upgrade Time:** {tg_time(row[6])}" for name,row in rows.items()),
                           "\u200b","## 📦 Other Resources (approx.)",
                           f"**Bread:** {tg_amount(bread)}\n**Wood:** {tg_amount(wood)}\n**Stone:** {tg_amount(stone)}\n**Iron:** {tg_amount(iron)}",
                           f"**Total Original Upgrade Time:** {tg_time(minutes)}\n*Combined base duration before speedups, buffs, construction bonuses or parallel queues.*",
