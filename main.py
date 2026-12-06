@@ -854,7 +854,7 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
     opened=k.get("opened_on")
     age_label=f"Day {age}" if age is not None else "Age unavailable"
     header=f"# 📅 Kingdom {kid} Timeline\n## {age_label}\n\n**Opened:** {opened or 'Unavailable'}\n**Report interval:** {timeline_format_interval(hours)}\n**Updated:** <t:{int(now.timestamp())}:f>"
-    reference=f"[Full Kingdom {kid} timeline]({TIMELINE_LINK}{kid})\nUnlock dates are estimates and may change after kingdom optimization."
+    reference="Unlock dates are estimates and may change after kingdom optimization."
     e=discord.Embed(color=GOLD)
     try:
         milestones=await unlock_dates(kid)
@@ -899,7 +899,7 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
             for (title,rows,empty),count in zip(groups,limits):
                 body="\n\n".join(format_row(row) for row in rows[:count]) or empty
                 if count<len(rows):
-                    body+="\n\n*More milestones in the full timeline.*"
+                    body+="\n\n*Additional milestones omitted to fit this report.*"
                 sections.append(f"## {title}\n\n{body}")
             sections.append(reference)
             return "\n\n\u200b\n\n".join(sections)
@@ -916,7 +916,7 @@ async def timeline_report(g,kid,hours=168,scheduled=False):
         e.description="\n\n\u200b\n\n".join([
             header,
             "## ⏩ Next Up\n\nMilestone data unavailable from the reference source.",
-            "## 🗓️ Coming Later\n\nSee the full timeline link below.",
+            "## 🗓️ Coming Later\n\nFuture milestone data is temporarily unavailable.",
             "## ✅ Recently Released (estimated)\n\nMilestone data unavailable.",
             reference,
         ])
