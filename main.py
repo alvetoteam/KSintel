@@ -106,15 +106,14 @@ class Panel(discord.ui.View):
         self.uid=i.user.id
         self.p=p
         self.zoom=zoom
-        if admin(i):
-            self.button("API Settings",self.api)
-            self.button("Bot Settings",self.settings)
-            self.button("Bot Health Check",self.health,discord.ButtonStyle.primary)
         if allowed(i):
+            self.button("Search by Kingdom",self.byalliance,discord.ButtonStyle.primary)
             self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
-            self.button("Kingdom & Alliance",self.byalliance,discord.ButtonStyle.primary)
+            for item in self.children: item.disabled=i.guild_id not in verified
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
+        if admin(i):
+            self.button("Settings",self.settings)
     def button(self,label,fn,style=discord.ButtonStyle.secondary):
         b=discord.ui.Button(label=label,style=style)
         b.callback=fn
@@ -131,12 +130,12 @@ class Panel(discord.ui.View):
         v=Panel(i);v.clear_items();v.button("Refresh",self.health,discord.ButtonStyle.primary);v.button("Back",self.home)
         await i.edit_original_response(content=None,embed=discord.Embed(title="Bot Health | "+("Healthy" if ok else "Attention Needed"),description=report,color=discord.Color.green() if ok else discord.Color.orange()),view=v)
     async def home(self,i):
-        await i.response.edit_message(content=summary(i),embed=None,attachments=[],view=Panel(i))
+        await i.response.edit_message(content=None,embed=summary(i),attachments=[],view=Panel(i))
     def api_view(self,i):
         v=Panel(i); v.clear_items()
         v.button("Set API Token",self.token,discord.ButtonStyle.success if tokens.get(i.guild_id) or os.getenv("MIGHTPULSE_API_KEY") else discord.ButtonStyle.danger)
         v.button("Test Connection",self.test,discord.ButtonStyle.success if i.guild_id in verified else discord.ButtonStyle.danger if i.guild_id in failed else discord.ButtonStyle.secondary)
-        v.button("Back",self.home)
+        v.button("Back",self.settings)
         return v
     async def api(self,i):
         if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
@@ -169,6 +168,8 @@ class Panel(discord.ui.View):
     async def settings(self,i):
         if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
         v=Panel(i);v.clear_items()
+        v.button("API Settings",self.api,discord.ButtonStyle.success if i.guild_id in verified else discord.ButtonStyle.danger)
+        v.button("Bot Health Check",self.health,discord.ButtonStyle.primary)
         v.button("Set Current Channel",self.channel,discord.ButtonStyle.success if config(i.guild_id)[0] else discord.ButtonStyle.danger)
         v.button("Add Admin",self.addadmin,discord.ButtonStyle.success)
         v.button("Remove Admin",self.removeadmin,discord.ButtonStyle.danger)
@@ -178,7 +179,7 @@ class Panel(discord.ui.View):
     async def channel(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
         db.execute("UPDATE settings SET channel=? WHERE guild=?",(i.channel_id,i.guild_id));db.commit()
-        await i.response.edit_message(content=summary(i),view=Panel(i))
+        await i.response.edit_message(content=None,embed=summary(i),view=Panel(i))
     async def changeadmin(self,i,remove=False):
         if not admin(i):
             return await i.response.send_message("Admin only.",ephemeral=True)
@@ -222,30 +223,67 @@ class Panel(discord.ui.View):
             raw=await request(i.guild_id,"/players/"+pid,{"include":"base,heroes,ranks,gov_gear"})
             p=player(raw);p.setdefault("id",pid)
             verified.add(i.guild_id)
-            await i.edit_original_response(content="Selected: "+str(val(p,"name","nickname") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p))
+            await i.edit_original_response(content="Selected: "+str(val(p,"name","nickname","nick_name") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p))
         except Exception as e: await i.edit_original_response(content=str(e),view=Panel(i))
     async def byid(self,i):
         await i.response.send_modal(Input("Player Search","Player ID",self.lookup))
+    async def choose(self,i,title,rows,callback,page=0,initial=False):
+        v=Panel(i);v.clear_items()
+        chunk=rows[page*25:(page+1)*25]
+        sel=discord.ui.Select(placeholder="Select an option",options=[discord.SelectOption(label=name[:100],value=str(n)) for n,(name,key) in enumerate(chunk)])
+        async def picked(j): await callback(j,chunk[int(sel.values[0])][1])
+        sel.callback=picked;v.add_item(sel)
+        if page:
+            async def prev(j): await self.choose(j,title,rows,callback,page-1)
+            v.button("Previous",prev)
+        if (page+1)*25<len(rows):
+            async def nxt(j): await self.choose(j,title,rows,callback,page+1)
+            v.button("Next",nxt,discord.ButtonStyle.primary)
+        v.button("Main Menu",self.home)
+        e=discord.Embed(title=title,description=f"{len(rows)} results | Page {page+1}/{(len(rows)+24)//25}",color=0xD4AF37)
+        if initial: await i.edit_original_response(content=None,embed=e,view=v)
+        else: await i.response.edit_message(content=None,embed=e,view=v)
     async def byalliance(self,i):
-        async def search(j,t):
-            parts=t.split(maxsplit=2)
-            if len(parts)<2 or not parts[0].isdigit():
-                return await j.response.edit_message(content="Enter kingdom and alliance tag.",view=Panel(j))
-            await j.response.edit_message(content="Searching alliance...",view=None,embed=None,attachments=[])
+        async def search(j,kid):
+            if not allowed(j) or j.guild_id not in verified or not kid.isdigit():
+                return await j.response.edit_message(content="Enter a valid kingdom ID and check API connection.",embed=None,view=Panel(j))
+            await j.response.edit_message(content="Loading kingdom alliances...",embed=None,view=None,attachments=[])
             try:
-                d=unwrap(await request(j.guild_id,f"/alliances/{parts[0]}/{quote(parts[1],safe='')}",{"include":"info,roster"}))
-                rows=d.get("roster",[])
-                if not isinstance(rows,list): raise ValueError("Roster unavailable")
-                q=parts[2].casefold() if len(parts)>2 else ""
-                rows=[p for p in rows if isinstance(p,dict) and q in str(val(p,"name","nickname") or "").casefold() and val(p,"id","player_id","governor_id")]
-                if not rows: raise ValueError("No matching players.")
-                v=Panel(j);v.clear_items()
-                sel=discord.ui.Select(placeholder="Select player",options=[discord.SelectOption(label=str(val(p,"name","nickname") or "Player")[:100],value=str(val(p,"id","player_id","governor_id"))) for p in rows[:25]])
-                async def chosen(k): await self.lookup(k,sel.values[0])
-                sel.callback=chosen;v.add_item(sel);v.button("Back",self.home)
-                await j.edit_original_response(content=f"Matches: {len(rows)} (showing up to 25; refine name if needed)",view=v)
-            except Exception as e: await j.edit_original_response(content=str(e),view=Panel(j))
-        await i.response.send_modal(Input("Alliance Search","Kingdom Alliance OptionalName",search))
+                d=unwrap(await request(j.guild_id,"/kingdoms/"+kid))
+                k=d.get("kingdom",{})
+                rows=d.get("alliances") or (k.get("alliances") if isinstance(k,dict) else None)
+                if isinstance(rows,dict): rows=rows.get("items") or rows.get("entries")
+                if not isinstance(rows,list):
+                    raise ValueError("API did not return an alliance list for this kingdom.")
+                options={}
+                for row in rows:
+                    if isinstance(row,str): options[row]=row
+                    elif isinstance(row,dict):
+                        tag=val(row,"tag","alliance_tag","abbr","abbreviation")
+                        if tag: options[str(tag)]=str(val(row,"name","alliance_name") or tag)
+                if not options: raise ValueError("No alliance tags returned by API.")
+                async def alliance(h,tag):
+                    await h.response.edit_message(content="Loading alliance players...",embed=None,view=None)
+                    try:
+                        data=unwrap(await request(h.guild_id,f"/alliances/{kid}/{quote(tag,safe='')}",{"include":"info,roster"}))
+                        roster=data.get("roster")
+                        if isinstance(roster,dict): roster=roster.get("members") or roster.get("items")
+                        if not isinstance(roster,list): raise ValueError("API roster unavailable.")
+                        players={}
+                        for p in roster:
+                            if isinstance(p,dict):
+                                pid=val(p,"governor_id","player_id","id")
+                                if pid: players[str(pid)]=str(val(p,"nick_name","nickname","name") or pid)
+                        if not players: raise ValueError("No players returned.")
+                        await self.choose(h,f"Select Player | {tag}",[(name,pid) for pid,name in sorted(players.items(),key=lambda x:x[1].casefold())],self.lookup,initial=True)
+                    except Exception as e:
+                        log.exception("Roster search failed")
+                        await h.edit_original_response(content=str(e),embed=None,view=Panel(h))
+                await self.choose(j,f"Select Alliance | Kingdom {kid}",[(f"[{tag}] {name}",tag) for tag,name in sorted(options.items())],alliance,initial=True)
+            except Exception as e:
+                log.exception("Kingdom search failed")
+                await j.edit_original_response(content=str(e),embed=None,view=Panel(j))
+        await i.response.send_modal(Input("Search by Kingdom","Kingdom ID",search))
     async def location(self,i):
         if not allowed(i) or i.guild_id not in verified or not self.p or not coords(self.p):
             return await i.response.send_message("Select a valid player first.",ephemeral=True)
@@ -257,7 +295,13 @@ class Panel(discord.ui.View):
         await i.response.edit_message(content=None,embed=e,attachments=[render(p,self.zoom)],view=Panel(i,p,self.zoom))
 
 def summary(i):
-    return "KSintel | API: "+("Connected" if i.guild_id in verified else "Not verified")+" | Channel: "+str(config(i.guild_id)[0] or "Not configured")
+    connected=i.guild_id in verified
+    status="🟢 Connected" if connected else "🔴 Not Connected"
+    description="Welcome to KSintel!\nYour Kingshot Intelligence Center.\n\n**API Status:** "+status+"\n**System Status:** 🟢 Online\n\n"
+    description+= "Select a search method below." if connected else "Please configure and test your API connection.\nSettings → API Settings → Test Connection"
+    e=discord.Embed(title="👑 KSintel | Royal Intelligence",description=description,color=0xD4AF37)
+    e.set_footer(text="Developed by KSA & Nikki ❤️")
+    return e
 
 bot=commands.Bot(command_prefix="!",intents=discord.Intents.default())
 async def health_report(g):
@@ -309,6 +353,7 @@ async def on_ready():
     startup_done=True
     synced=await bot.tree.sync()
     log.info("========== KSintel Startup ==========")
+    log.info("Welcome, KSA & Nikki! Your intelligence center is coming online.")
     log.info("Discord connected as %s | Slash commands: %s | Servers: %s",bot.user,len(synced),len(bot.guilds))
     for guild in bot.guilds:
         report,ok=await health_report(guild.id)
@@ -319,6 +364,6 @@ async def on_ready():
 async def menu(i:discord.Interaction):
     if not allowed(i) and not (admin(i) and config(i.guild_id)[0] is None):
         return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
-    await i.response.send_message(summary(i),view=Panel(i),ephemeral=True)
+    await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
 
 bot.run(os.environ["DISCORD_TOKEN"])
