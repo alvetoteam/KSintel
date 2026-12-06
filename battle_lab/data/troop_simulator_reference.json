@@ -1,0 +1,223 @@
+{
+  "source": "https://kingshotsim.com/rally-and-troops",
+  "status": "third_party_model_not_independently_validated",
+  "warning": "Tier labels are source-specific; do not map decimal labels to TG tiers without validation. T11 and T11 archer health uncertain. No extrapolation.",
+  "rows": [
+    {
+      "tier": "T6",
+      "type": "infantry",
+      "attack": 243,
+      "health": 730,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T6",
+      "type": "cavalry",
+      "attack": 730,
+      "health": 243,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T6",
+      "type": "archer",
+      "attack": 974,
+      "health": 183,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T9",
+      "type": "infantry",
+      "attack": 400,
+      "health": 1200,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T9",
+      "type": "cavalry",
+      "attack": 1200,
+      "health": 400,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T9",
+      "type": "archer",
+      "attack": 1600,
+      "health": 300,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10",
+      "type": "infantry",
+      "attack": 472,
+      "health": 1416,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10",
+      "type": "cavalry",
+      "attack": 1416,
+      "health": 472,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10",
+      "type": "archer",
+      "attack": 1888,
+      "health": 354,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.1",
+      "type": "infantry",
+      "attack": 491,
+      "health": 1473,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.1",
+      "type": "cavalry",
+      "attack": 1473,
+      "health": 491,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.1",
+      "type": "archer",
+      "attack": 1964,
+      "health": 368,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.2",
+      "type": "infantry",
+      "attack": 515,
+      "health": 1546,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.2",
+      "type": "cavalry",
+      "attack": 1546,
+      "health": 515,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.2",
+      "type": "archer",
+      "attack": 2062,
+      "health": 387,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.3",
+      "type": "infantry",
+      "attack": 541,
+      "health": 1624,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.3",
+      "type": "cavalry",
+      "attack": 1624,
+      "health": 541,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.3",
+      "type": "archer",
+      "attack": 2165,
+      "health": 406,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.4",
+      "type": "infantry",
+      "attack": 568,
+      "health": 1705,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.4",
+      "type": "cavalry",
+      "attack": 1705,
+      "health": 568,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.4",
+      "type": "archer",
+      "attack": 2273,
+      "health": 426,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.5",
+      "type": "infantry",
+      "attack": 597,
+      "health": 1790,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.5",
+      "type": "cavalry",
+      "attack": 1790,
+      "health": 597,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T10.5",
+      "type": "archer",
+      "attack": 2387,
+      "health": 448,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T11",
+      "type": "infantry",
+      "attack": 566,
+      "health": 1699,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T11",
+      "type": "cavalry",
+      "attack": 1699,
+      "health": 566,
+      "defense": 10,
+      "lethality": 10
+    },
+    {
+      "tier": "T11",
+      "type": "archer",
+      "attack": 2266,
+      "health": 390,
+      "defense": 10,
+      "lethality": 10
+    }
+  ]
+}

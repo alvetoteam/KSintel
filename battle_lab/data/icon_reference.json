@@ -1,0 +1,131 @@
+{
+  "status": "reference_urls_only_no_image_files_downloaded",
+  "source": "https://github.com/blackillzone/kingshot-companion/tree/main/public/heroes",
+  "rights": "Original game artwork rights not verified; do not redistribute or automatically download for redistribution.",
+  "heroes": [
+    {
+      "id": "alcar",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/alcar.webp"
+    },
+    {
+      "id": "amadeus",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/amadeus.webp"
+    },
+    {
+      "id": "amane",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/amane.webp"
+    },
+    {
+      "id": "chenko",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/chenko.webp"
+    },
+    {
+      "id": "diana",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/diana.webp"
+    },
+    {
+      "id": "edwin",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/edwin.webp"
+    },
+    {
+      "id": "eric",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/eric.webp"
+    },
+    {
+      "id": "fahd",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/fahd.webp"
+    },
+    {
+      "id": "forrest",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/forrest.webp"
+    },
+    {
+      "id": "gordon",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/gordon.webp"
+    },
+    {
+      "id": "helga",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/helga.webp"
+    },
+    {
+      "id": "hilde",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/hilde.webp"
+    },
+    {
+      "id": "howard",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/howard.webp"
+    },
+    {
+      "id": "jabel",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/jabel.webp"
+    },
+    {
+      "id": "jaeger",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/jaeger.webp"
+    },
+    {
+      "id": "longfei",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/longfei.webp"
+    },
+    {
+      "id": "margot",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/margot.webp"
+    },
+    {
+      "id": "marlin",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/marlin.webp"
+    },
+    {
+      "id": "olive",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/olive.webp"
+    },
+    {
+      "id": "petra",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/petra.webp"
+    },
+    {
+      "id": "quinn",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/quinn.webp"
+    },
+    {
+      "id": "rosa",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/rosa.webp"
+    },
+    {
+      "id": "saul",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/saul.webp"
+    },
+    {
+      "id": "seth",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/seth.webp"
+    },
+    {
+      "id": "thrud",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/thrud.webp"
+    },
+    {
+      "id": "vivian",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/vivian.webp"
+    },
+    {
+      "id": "yeonwoo",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/yeonwoo.webp"
+    },
+    {
+      "id": "zoe",
+      "url": "https://raw.githubusercontent.com/blackillzone/kingshot-companion/main/public/heroes/zoe.webp"
+    }
+  ],
+  "other_reference_pages": {
+    "governor_gear": "https://ks-toolkit.com/data/gear/governor-gear/",
+    "hero_gear": "https://ks-toolkit.com/data/gear/hero-gear/",
+    "exclusive_gear": "https://ks-toolkit.com/data/gear/exclusive-gear/",
+    "charms": "https://kingshot.net/database/governor-charm",
+    "troops": "https://ks-toolkit.com/data/troops/"
+  },
+  "missing": [
+    "local image templates and labels",
+    "confirmed usage rights for game icons",
+    "buffs and masters icon matching"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "snapshot_source_run": 47709841033,
+  "snapshot_source_artifact": 16012203180,
+  "source_counts": {
+    "heroes": 31,
+    "companion_partial_heroes": 28,
+    "governor_gear_steps": 58,
+    "charm_levels": 22,
+    "pets": 13,
+    "masters": 4,
+    "war_academy_technologies": 30,
+    "troop_training_tiers_per_class": 5,
+    "display_troop_rows": 33,
+    "community_simulator_rows": 27,
+    "hero_icon_urls": 28
+  },
+  "missing": [
+    "complete hero expedition effects by level, including generations 7–8 and later",
+    "complete hero gear stats and widgets by level",
+    "verified TG combat stats and T12",
+    "temporary buffs, cosmetic and research effects",
+    "local icon templates for gear, heroes, charms and troops",
+    "validated battle report and scout parser",
+    "calibrated combat engine"
+  ],
+  "warning": "Counts describe source records, not complete or validated game coverage."
+}

@@ -1,0 +1,57 @@
+name: Persist Battle Lab reference data
+on:
+  push:
+    branches: [battle-lab]
+    paths:
+      - '.github/workflows/battle-snapshot.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/battle-lab'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: battle-lab
+      - uses: actions/download-artifact@v4
+        with:
+          name: battle-lab-catalog
+          run-id: '47709841033'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/battle-source
+      - name: Verify and save reference snapshot
+        env:
+          SOURCE: ${{ runner.temp }}/battle-source
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          src=Path(os.environ["SOURCE"])/"raw"
+          dst=Path("battle_lab/data/snapshot")
+          dst.mkdir(parents=True,exist_ok=True)
+          report=json.loads((src/"import_report.json").read_text())
+          names=set("heroes gear pets masters buildings troops truegold war-academy vip charm hero-xp shards".split())
+          assert {r["name"] for r in report["datasets"]} == names
+          for row in report["datasets"]:
+              assert row["status"]=="downloaded"
+              name=row["name"]
+              payload=(src/f"{name}.json").read_bytes()
+              assert hashlib.sha256(payload).hexdigest()==row["sha256"]
+              obj=json.loads(payload)
+              assert "CC-BY-4.0" in str(obj["_meta"]["license"])
+              (dst/f"{name}.json").write_bytes(payload)
+          shutil.copyfile(src/"import_report.json",dst/"import_report.json")
+          print("Verified and saved all 12 source datasets")
+          PY
+      - name: Commit snapshot only to battle-lab
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add battle_lab/data/snapshot
+          if ! git diff --cached --quiet; then
+            git commit -m 'Store verified KingshotPro reference data snapshot'
+            git push origin HEAD:refs/heads/battle-lab
+          fi
