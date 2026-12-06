@@ -4,7 +4,8 @@ from urllib.parse import quote
 import aiohttp
 import discord
 from discord.ext import commands
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
+from collections import OrderedDict, deque
 
 STARTED=time.monotonic()
 logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
@@ -26,6 +27,33 @@ os.chmod('data/ksintel.sqlite',0o600)
 tokens = dict(db.execute('SELECT guild, token FROM api_credentials'))
 verified = set()
 failed = set()
+GOLD=0xD4AF37
+NAVY="#17232d"
+ACTIVITY=OrderedDict()
+ACTIVITY_LIMIT=100
+RESOURCE={"memory":None,"cpu":None,"storage":None,"level":"Normal","blocked":False}
+RESOURCE_LIMITS={"memory":(180,220),"cpu":(35,45),"storage":(700,850)}
+resource_task=None
+request_slots=asyncio.Semaphore(3)
+map_slots=asyncio.Semaphore(1)
+
+def note(i,message):
+    key=(i.guild_id,i.user.id)
+    _,entries=ACTIVITY.pop(key,(0,deque(maxlen=5)))
+    entries.append(str(message)[:150])
+    ACTIVITY[key]=(time.monotonic(),entries)
+    while len(ACTIVITY)>ACTIVITY_LIMIT: ACTIVITY.popitem(last=False)
+
+def activity_text(i):
+    entries=ACTIVITY.get((i.guild_id,i.user.id),(0,()))[1]
+    return "\n".join(entries) or "Ready for your next search."
+
+def royal(i,title,description=""):
+    e=discord.Embed(title="◆ KSintel | "+title,description=description,color=GOLD)
+    e.add_field(name="Royal Intelligence • Activity",value=activity_text(i)[:1024],inline=False)
+    e.set_footer(text="Welcome to KSintel! • Developed by KSA & Nikki ❤️")
+    return e
+
 
 
 def config(g):
@@ -39,17 +67,20 @@ def admin(i):
 def allowed(i):
     return i.guild_id and config(i.guild_id)[0] == i.channel_id
 
-async def request(g, path, params=None):
+async def request(g, path, params=None, *, timeout=75):
+    if RESOURCE['blocked']:
+        raise RuntimeError('Resource protection active. Check Bot Health and try again later.')
     token = tokens.get(g) or os.getenv("MIGHTPULSE_API_KEY")
     if not token:
         raise ValueError("Set API token first.")
     log.info("API request: %s",path)
-    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=75), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
-        async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
-            log.info("API response: HTTP %s",r.status)
-            if r.status != 200:
-                raise ValueError(f"API HTTP {r.status}")
-            return await r.json()
+    async with request_slots:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
+            async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
+                log.info("API response: HTTP %s",r.status)
+                if r.status != 200:
+                    raise ValueError(f"API HTTP {r.status}")
+                return await r.json()
 
 def unwrap(d):
     if isinstance(d,dict) and isinstance(d.get("data"),dict):
@@ -72,6 +103,12 @@ def coords(p):
     try: return int(val(c,"x","X")),int(val(c,"y","Y"))
     except (ValueError,TypeError): return None
 
+def map_font(size):
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf","DejaVuSans-Bold.ttf"):
+        try: return ImageFont.truetype(path,size)
+        except OSError: pass
+    return ImageFont.load_default(size=size)
+
 def render(p,zoom=1):
     x,y=coords(p)
     im=Image.new("RGB",(900,650),"#17232d")
@@ -86,10 +123,74 @@ def render(p,zoom=1):
         d.line((80,py,820,py),fill="#40515b")
         d.text((15,py),str(y+a*step),fill="white")
     d.ellipse((437,312,463,338),fill="#ff5555")
-    d.text((465,290),f"X: {x} | Y: {y}",fill="white")
-    d.text((20,20),"KSintel - schematic coordinate map",fill="white")
-    b=io.BytesIO(); im.save(b,"PNG"); b.seek(0)
+    title=str(val(p,"name","nickname","nick_name") or "Player").replace("\n"," ")[:30]
+    name_font=map_font(25)
+    coord_font=map_font(34)
+    label=f"X: {x} | Y: {y}"
+    d.rounded_rectangle((165,200,735,302),radius=14,fill="#101923",outline="#D4AF37",width=2)
+    d.text((450,225),title,font=name_font,anchor="mm",fill="#F7E7B5")
+    d.text((450,269),label,font=coord_font,anchor="mm",fill="white")
+    d.text((20,20),"KSintel - schematic coordinate map",font=map_font(17),fill="#D4AF37")
+    b=io.BytesIO(); im.save(b,"PNG"); im.close(); b.seek(0)
     return discord.File(b,filename="map.png")
+
+CATEGORY_KEYS={
+    "Overview":("base","player","info"),
+    "Heroes":("heroes","hero"),
+    "Hero Gear":("hero_gear","hero_equipment"),
+    "Governor Gear":("gov_gear","governor_gear"),
+    "Governor Charms":("gov_charms","governor_charms","charms"),
+    "Power & Rankings":("ranks","rankings","power","kills"),
+    "Troops":("troops","troop"),
+    "Pets":("pets","pet"),
+    "Exclusive Gear":("exclusive_gear","exclusive_equipment"),
+    "Event Scores":("event_scores","events"),
+}
+def field_name(key):
+    return str(key).replace("_"," ").title()
+
+def readable(value,depth=0):
+    if value is None or value=="": return "Not Available"
+    if isinstance(value,bool): return "Yes" if value else "No"
+    if isinstance(value,(int,float)): return f"{value:,}"
+    if isinstance(value,(dict,list)):
+        if depth>=3: return "Additional details"
+        items=value.items() if isinstance(value,dict) else enumerate(value,1)
+        lines=[]
+        for key,item in items:
+            if len(lines)>=20:
+                lines.append("… more entries"); break
+            prefix=field_name(key) if isinstance(value,dict) else str(key)
+            lines.append(f"**{prefix}:** {readable(item,depth+1)}")
+        return "\n".join(lines)[:900] or "Not Available"
+    return discord.utils.escape_markdown(str(value))[:300]
+
+def category_embed(i,p,raw,category):
+    raw=unwrap(raw) if isinstance(raw,dict) else {}
+    if not isinstance(raw,dict): raw={}
+    sources={**p,**raw}
+    name=str(val(p,"name","nickname","nick_name") or p.get("id") or "Player")[:100]
+    e=royal(i,category,name)
+    if category=="Overview":
+        keys=("id","player_id","governor_id","kingdom","kid","alliance","alliance_tag","power","kills","level","coordinates","location")
+        values={k:sources[k] for k in keys if k in sources}
+        if not values: values={k:p.get(k) for k in ("id","power","level")}
+    elif category=="All API Data":
+        values=sources
+    else:
+        values={k:sources[k] for k in CATEGORY_KEYS[category] if k in sources}
+    if not values:
+        e.add_field(name="Data",value="Not Available from the current API response.",inline=False)
+    total=len(e)
+    for k,v in values.items():
+        if len(e.fields)>=21 or total>4500: break
+        label=field_name(k)[:256] or "Data"
+        value=readable(v)[:900] or "Not Available"
+        e.add_field(name=label,value=value,inline=False)
+        total+=len(label)+len(value)
+    if len(values)>len(e.fields)-1:
+        e.description=(e.description or "")+"\nAdditional fields omitted to fit Discord limits."
+    return e
 
 class Input(discord.ui.Modal):
     def __init__(self,title,label,callback):
@@ -101,11 +202,21 @@ class Input(discord.ui.Modal):
         await self.callback_fn(i,str(self.field.value).strip())
 
 class Panel(discord.ui.View):
-    def __init__(self,i,p=None,zoom=1):
+    def __init__(self,i,p=None,zoom=1,raw=None):
         super().__init__(timeout=600)
         self.uid=i.user.id
         self.p=p
         self.zoom=zoom
+        self.raw=raw if raw is not None else p
+        if p and allowed(i) and i.guild_id in verified:
+            for category in CATEGORY_KEYS:
+                async def show(j,c=category): await self.result(j,c)
+                self.button(category,show,discord.ButtonStyle.secondary)
+            self.button("All API Data",self.all_data,discord.ButtonStyle.primary)
+            if coords(p): self.button("Player Location",self.location,discord.ButtonStyle.success)
+            self.button("Refresh",self.refresh,discord.ButtonStyle.primary)
+            self.button("Main Menu",self.home)
+            return
         if allowed(i):
             self.button("Search by Kingdom",self.byalliance,discord.ButtonStyle.primary)
             self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
@@ -131,7 +242,43 @@ class Panel(discord.ui.View):
         v=Panel(i);v.clear_items();v.button("Refresh",self.health,discord.ButtonStyle.primary);v.button("Back",self.home)
         await i.edit_original_response(content=None,embed=discord.Embed(title="Bot Health | "+("Healthy" if ok else "Attention Needed"),description=report,color=discord.Color.green() if ok else discord.Color.orange()),view=v)
     async def home(self,i):
+        note(i,"[✓] Main menu")
         await i.response.edit_message(content=None,embed=summary(i),attachments=[],view=Panel(i))
+
+    async def refresh(self,i):
+        await self.lookup(i,str(val(self.p or {},"id","player_id","governor_id") or ""))
+
+    async def all_data(self,i):
+        await self.result(i,"All API Data")
+
+    async def result(self,i,category):
+        if not allowed(i) or not self.p:
+            return await i.response.send_message("Select a valid player first.",ephemeral=True)
+        note(i,"[✓] "+category)
+        await i.response.edit_message(embed=royal(i,"Selected Player",str(val(self.p,"name","nickname","nick_name") or self.p.get("id"))),view=Panel(i,self.p,self.zoom,self.raw),content=None,attachments=[])
+        v=self.result_view(i,category)
+        await i.followup.send(embed=category_embed(i,self.p,self.raw,category),view=v,ephemeral=True)
+
+    def result_view(self,i,category):
+        v=Panel(i);v.clear_items()
+        async def back(j):
+            await j.response.defer()
+            await j.delete_original_response()
+        async def refresh(j):
+            await j.response.defer()
+            try:
+                pid=str(val(self.p,"id","player_id","governor_id"))
+                raw=await request(j.guild_id,"/players/"+pid,{"include":"base,heroes,ranks,gov_gear"})
+                p=player(raw);p.setdefault("id",pid)
+                fresh=Panel(j,p,self.zoom,raw)
+                note(j,"[✓] Refreshed "+category)
+                await j.edit_original_response(embed=category_embed(j,p,raw,category),view=fresh.result_view(j,category))
+            except Exception as exc:
+                note(j,"[!] Refresh failed")
+                await j.edit_original_response(content=str(exc)[:500])
+        v.button("Refresh",refresh,discord.ButtonStyle.primary)
+        v.button("Back to Menu",back)
+        return v
     def api_view(self,i):
         v=Panel(i); v.clear_items()
         v.button("Set API Token",self.token,discord.ButtonStyle.success if tokens.get(i.guild_id) or os.getenv("MIGHTPULSE_API_KEY") else discord.ButtonStyle.danger)
@@ -219,20 +366,28 @@ class Panel(discord.ui.View):
     async def lookup(self,i,pid):
         if not allowed(i): return await i.response.send_message("Wrong channel.",ephemeral=True)
         if not pid.isdigit(): return await i.response.edit_message(content="Invalid player ID.",view=Panel(i))
-        await i.response.edit_message(content="Searching player...",view=None,embed=None,attachments=[])
+        note(i,"[...] Searching player "+pid)
+        await i.response.edit_message(content=None,view=None,embed=royal(i,"Player Search","Searching player…"),attachments=[])
         try:
             raw=await request(i.guild_id,"/players/"+pid,{"include":"base,heroes,ranks,gov_gear"})
             p=player(raw);p.setdefault("id",pid)
             verified.add(i.guild_id)
-            await i.edit_original_response(content="Selected: "+str(val(p,"name","nickname","nick_name") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p))
-        except Exception as e: await i.edit_original_response(content=str(e),view=Panel(i))
+            name=str(val(p,"name","nickname","nick_name") or pid)
+            note(i,"[✓] Player selected: "+name)
+            await i.edit_original_response(content=None,embed=royal(i,"Selected Player",name+(" | Coordinates available" if coords(p) else " | Coordinates unavailable")),view=Panel(i,p,raw=raw))
+        except Exception as e:
+            note(i,"[!] Player search failed")
+            await i.edit_original_response(content=None,embed=royal(i,"Search Failed",str(e)[:500]),view=Panel(i))
     async def byid(self,i):
         await i.response.send_modal(Input("Player Search","Player ID",self.lookup))
     async def choose(self,i,title,rows,callback,page=0,initial=False):
         v=Panel(i);v.clear_items()
         chunk=rows[page*25:(page+1)*25]
         sel=discord.ui.Select(placeholder="Select an option",options=[discord.SelectOption(label=name[:100],value=str(n)) for n,(name,key) in enumerate(chunk)])
-        async def picked(j): await callback(j,chunk[int(sel.values[0])][1])
+        async def picked(j):
+            name,key=chunk[int(sel.values[0])]
+            note(j,"[✓] Selected: "+name)
+            await callback(j,key)
         sel.callback=picked;v.add_item(sel)
         if page:
             async def prev(j): await self.choose(j,title,rows,callback,page-1)
@@ -241,14 +396,15 @@ class Panel(discord.ui.View):
             async def nxt(j): await self.choose(j,title,rows,callback,page+1)
             v.button("Next",nxt,discord.ButtonStyle.primary)
         v.button("Main Menu",self.home)
-        e=discord.Embed(title=title,description=f"{len(rows)} results | Page {page+1}/{(len(rows)+24)//25}",color=0xD4AF37)
+        e=royal(i,title,f"{len(rows)} results | Page {page+1}/{(len(rows)+24)//25}")
         if initial: await i.edit_original_response(content=None,embed=e,view=v)
         else: await i.response.edit_message(content=None,embed=e,view=v)
     async def byalliance(self,i):
         async def search(j,kid):
             if not allowed(j) or j.guild_id not in verified or not kid.isdigit():
                 return await j.response.edit_message(content="Enter a valid kingdom ID and check API connection.",embed=None,view=Panel(j))
-            await j.response.edit_message(content="Loading kingdom alliances...",embed=None,view=None,attachments=[])
+            note(j,"[...] Kingdom "+kid)
+            await j.response.edit_message(content=None,embed=royal(j,"Kingdom Search","Loading kingdom alliances…"),view=None,attachments=[])
             try:
                 d=unwrap(await request(j.guild_id,"/kingdoms/"+kid+"/ranks",{"board":"alliance_power","limit":100}))
                 boards=d.get("boards")
@@ -263,7 +419,8 @@ class Panel(discord.ui.View):
                         if tag: options[str(tag)]=str(val(row,"name","alliance_name") or tag)
                 if not options: raise ValueError("No alliance tags returned by API.")
                 async def alliance(h,tag):
-                    await h.response.edit_message(content="Loading alliance players...",embed=None,view=None)
+                    note(h,"[...] Loading "+tag)
+                    await h.response.edit_message(content=None,embed=royal(h,"Alliance Search","Loading alliance players…"),view=None)
                     try:
                         data=unwrap(await request(h.guild_id,f"/alliances/{kid}/{quote(tag,safe='')}",{"include":"info,roster","wait":30}))
                         roster=data.get("members") or data.get("roster")
@@ -275,32 +432,64 @@ class Panel(discord.ui.View):
                                 pid=val(p,"governor_id","player_id","id","fid")
                                 if pid: players[str(pid)]=str(val(p,"nick_name","nickname","name") or pid)
                         if not players: raise ValueError("No players returned.")
+                        note(h,f"[✓] {tag}: {len(players)} players")
                         await self.choose(h,f"Select Player | {tag}",[(name,pid) for pid,name in sorted(players.items(),key=lambda x:x[1].casefold())],self.lookup,initial=True)
                     except Exception as e:
                         log.exception("Roster search failed")
-                        await h.edit_original_response(content=str(e),embed=None,view=Panel(h))
+                        note(h,"[!] Alliance search failed")
+                        await h.edit_original_response(content=None,embed=royal(h,"Search Failed",str(e)[:500]),view=Panel(h))
+                note(j,f"[✓] {len(options)} alliances found")
                 await self.choose(j,f"Select Alliance | Kingdom {kid}",[(f"[{tag}] {name}",tag) for tag,name in sorted(options.items())],alliance,initial=True)
             except Exception as e:
                 log.exception("Kingdom search failed")
-                await j.edit_original_response(content=str(e),embed=None,view=Panel(j))
+                note(j,"[!] Kingdom search failed")
+                await j.edit_original_response(content=None,embed=royal(j,"Search Failed",str(e)[:500]),view=Panel(j))
         await i.response.send_modal(Input("Search by Kingdom","Kingdom ID",search))
     async def location(self,i):
         if not allowed(i) or i.guild_id not in verified or not self.p or not coords(self.p):
             return await i.response.send_message("Select a valid player first.",ephemeral=True)
+        if RESOURCE["blocked"]:
+            return await i.response.send_message("Resource protection active.",ephemeral=True)
+        note(i,"[✓] Player location")
+        await i.response.edit_message(embed=royal(i,"Selected Player",str(val(self.p,"name","nickname","nick_name") or self.p.get("id"))),view=Panel(i,self.p,self.zoom,self.raw),content=None,attachments=[])
+        async with map_slots:
+            file=await asyncio.to_thread(render,self.p,self.zoom)
+        await i.followup.send(embed=self.map_embed(i,self.zoom),file=file,view=self.map_view(i,self.zoom),ephemeral=True)
+
+    def map_embed(self,i,zoom):
         p=self.p;x,y=coords(p)
-        e=discord.Embed(title=str(val(p,"name","nickname") or "Player"),description=f"X: {x} | Y: {y}")
+        e=royal(i,"Player Location",f"**{val(p,'name','nickname','nick_name') or 'Player'}**\n**X: {x} | Y: {y}** • Zoom {zoom}×")
         for k in ("id","kingdom","kid","alliance","power","kills","level"):
-            if p.get(k) is not None:e.add_field(name=k.title(),value=str(p[k])[:1024])
+            if p.get(k) is not None:e.add_field(name=field_name(k),value=readable(p[k])[:1024])
         e.set_image(url="attachment://map.png")
-        await i.response.edit_message(content=None,embed=e,attachments=[render(p,self.zoom)],view=Panel(i,p,self.zoom))
+        return e
+
+    def map_view(self,i,zoom):
+        v=Panel(i);v.clear_items()
+        async def change(j,new):
+            if RESOURCE["blocked"]: return await j.response.send_message("Resource protection active.",ephemeral=True)
+            await j.response.defer()
+            async with map_slots:
+                file=await asyncio.to_thread(render,self.p,new)
+            await j.edit_original_response(embed=self.map_embed(j,new),attachments=[file],view=self.map_view(j,new))
+        async def zoom_in(j): await change(j,min(8,zoom*2))
+        async def zoom_out(j): await change(j,max(1,zoom//2))
+        async def back(j):
+            await j.response.defer()
+            await j.delete_original_response()
+        v.button("Zoom In",zoom_in,discord.ButtonStyle.primary)
+        v.children[-1].disabled=zoom>=8
+        v.button("Zoom Out",zoom_out,discord.ButtonStyle.secondary)
+        v.children[-1].disabled=zoom<=1
+        v.button("Back to Menu",back)
+        return v
 
 def summary(i):
     connected=i.guild_id in verified
     status="🟢 Connected" if connected else "🔴 Not Connected"
     description="Welcome to KSintel!\nYour Kingshot Intelligence Center.\n\n**API Status:** "+status+"\n**System Status:** 🟢 Online\n\n"
     description+= "Select a search method below." if connected else "Please configure and test your API connection.\nSettings → API Settings → Test Connection"
-    e=discord.Embed(title="👑 KSintel | Royal Intelligence",description=description,color=0xD4AF37)
-    e.set_footer(text="Developed by KSA & Nikki ❤️")
+    e=royal(i,"Royal Intelligence",description)
     return e
 
 bot=commands.Bot(command_prefix="!",intents=discord.Intents.default())
@@ -334,6 +523,7 @@ async def health_report(g):
         lines.append(f"**Memory:** {used//1048576} MiB / "+("Unlimited" if limit=="max" else f"{int(limit)//1048576} MiB"))
     except (OSError,ValueError): lines.append("**Memory:** Unavailable")
     lines.append(f"**Database size:** {os.path.getsize('data/ksintel.sqlite')//1024} KiB")
+    lines.append(f"**Resource protection:** {RESOURCE['level']} | CPU: {RESOURCE['cpu']}% | Project storage: {RESOURCE['storage']} MiB")
     check("Bot channel",bool(config(g)[0]),str(config(g)[0] or "Not configured"))
     try:
         await request(g,"/kingdoms/217")
@@ -344,6 +534,61 @@ async def health_report(g):
         check("MightPulse API",False,str(e))
     lines.append(f"**Admins:** {len(json.loads(config(g)[1]))} additional")
     return "\n".join(lines),ok
+
+def resource_read():
+    memory=None; cpu_usage=None; capacity=1.0
+    try:
+        memory=int(pathlib.Path("/sys/fs/cgroup/memory.current").read_text())/1048576
+    except (OSError,ValueError):
+        try:
+            import resource
+            memory=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
+        except (ImportError,OSError): pass
+    try:
+        stat=dict(line.split() for line in pathlib.Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines())
+        cpu_usage=int(stat["usage_usec"])/1_000_000
+        quota,period=pathlib.Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        capacity=float(quota)/float(period) if quota!="max" else float(os.cpu_count() or 1)
+    except (OSError,ValueError,KeyError):
+        cpu_usage=time.process_time()
+        capacity=1.0
+    size=0
+    for root,dirs,files in os.walk(".",followlinks=False):
+        dirs[:]=[d for d in dirs if d!=".git" and not os.path.islink(os.path.join(root,d))]
+        for name in files:
+            path=os.path.join(root,name)
+            try:
+                if not os.path.islink(path): size+=os.path.getsize(path)
+            except OSError: pass
+    return memory,cpu_usage,capacity,size/1048576
+
+async def resource_watch():
+    previous=None; critical_since=None
+    while not bot.is_closed():
+        try:
+            memory,cpu_usage,capacity,storage=await asyncio.to_thread(resource_read)
+            now=time.monotonic()
+            cpu=None if previous is None else max(0,(cpu_usage-previous[0])/max(1,now-previous[1])/max(0.01,capacity)*100)
+            previous=(cpu_usage,now)
+            for k,v in (("memory",memory),("cpu",cpu),("storage",storage)):
+                RESOURCE[k]=None if v is None else round(v,1)
+            critical=any(RESOURCE[k] is not None and RESOURCE[k]>=limits[1] for k,limits in RESOURCE_LIMITS.items())
+            warning=any(RESOURCE[k] is not None and RESOURCE[k]>=limits[0] for k,limits in RESOURCE_LIMITS.items())
+            critical_since=(critical_since or now) if critical else None
+            blocked=critical_since is not None and now-critical_since>=120
+            level="Protected" if blocked else "Critical (grace period)" if critical else "Warning" if warning else "Normal"
+            if level!=RESOURCE["level"]:
+                log.warning("Resource state: %s | memory=%s CPU=%s storage=%s",level,RESOURCE["memory"],RESOURCE["cpu"],RESOURCE["storage"])
+            RESOURCE.update(level=level,blocked=blocked)
+            for key,(stamp,_) in list(ACTIVITY.items()):
+                if now-stamp>IDLE_SECONDS or blocked: ACTIVITY.pop(key,None)
+            for g,stamp in list(last_activity.items()):
+                lock=activation_locks.get(g)
+                if now-stamp>IDLE_SECONDS and not (lock and lock.locked()):
+                    last_activity.pop(g,None);activation_locks.pop(g,None)
+        except Exception:
+            log.exception("Resource monitoring failed")
+        await asyncio.sleep(30)
 
 IDLE_SECONDS=600
 last_activity={}
@@ -390,10 +635,11 @@ def terminal(body):
 startup_done=False
 @bot.event
 async def on_ready():
-    global startup_done
+    global startup_done,resource_task
     if startup_done:return
-    startup_done=True
     synced=await bot.tree.sync()
+    startup_done=True
+    resource_task=asyncio.create_task(resource_watch())
     log.info("KSintel standby | Discord: %s | Slash commands: %s",bot.user,len(synced))
 
 @bot.tree.command(name="ksintel",description="Open KSintel")
@@ -402,10 +648,11 @@ async def menu(i:discord.Interaction):
     if not allowed(i) and not (admin(i) and config(i.guild_id)[0] is None):
         return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
     g=i.guild_id
-    if time.monotonic()-last_activity.get(g,-IDLE_SECONDS)>IDLE_SECONDS:
+    note(i,"[✓] KSintel opened")
+    if g not in last_activity or time.monotonic()-last_activity[g]>IDLE_SECONDS:
         await i.response.send_message(embed=terminal(INTRO_FRAMES[0]),ephemeral=True)
         async with activation_locks.setdefault(g,asyncio.Lock()):
-            if time.monotonic()-last_activity.get(g,-IDLE_SECONDS)>IDLE_SECONDS:
+            if g not in last_activity or time.monotonic()-last_activity[g]>IDLE_SECONDS:
                 for frame in INTRO_FRAMES[1:]:
                     await asyncio.sleep(1)
                     await i.edit_original_response(embed=terminal(frame))
@@ -424,7 +671,7 @@ async def menu(i:discord.Interaction):
                 lines.append("> Checking API...")
                 await stage(60)
                 try:
-                    await request(g,"/kingdoms/217")
+                    await request(g,"/kingdoms/217",timeout=12)
                     verified.add(g);failed.discard(g)
                     lines[-1]="> API connected [OK]"
                 except Exception:
