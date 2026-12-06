@@ -1,10 +1,19 @@
 import os, json, sqlite3, asyncio, io
+import sys, time, shutil, logging, pathlib, importlib.metadata, py_compile
 from urllib.parse import quote
 import aiohttp
 import discord
 from discord.ext import commands
 from PIL import Image, ImageDraw
 
+STARTED=time.monotonic()
+logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
+log=logging.getLogger("ksintel")
+os.makedirs("logs",exist_ok=True)
+from logging.handlers import RotatingFileHandler
+handler=RotatingFileHandler("logs/ksintel.log",maxBytes=1000000,backupCount=2)
+handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+logging.getLogger().addHandler(handler)
 OWNER = int(os.getenv("OWNER_ID", "0"))
 os.makedirs("data", exist_ok=True)
 db = sqlite3.connect("data/ksintel.sqlite")
@@ -31,8 +40,10 @@ async def request(g, path, params=None):
     token = tokens.get(g) or os.getenv("MIGHTPULSE_API_KEY")
     if not token:
         raise ValueError("Set API token first.")
+    log.info("API request: %s",path)
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
         async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
+            log.info("API response: HTTP %s",r.status)
             if r.status != 200:
                 raise ValueError(f"API HTTP {r.status}")
             return await r.json()
@@ -95,6 +106,7 @@ class Panel(discord.ui.View):
         if admin(i):
             self.button("API Settings",self.api)
             self.button("Bot Settings",self.settings)
+            self.button("Bot Health Check",self.health,discord.ButtonStyle.primary)
         if allowed(i):
             self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
             self.button("Kingdom & Alliance",self.byalliance,discord.ButtonStyle.primary)
@@ -109,6 +121,12 @@ class Panel(discord.ui.View):
             await i.response.send_message("Not authorized in this channel.",ephemeral=True)
             return False
         return True
+    async def health(self,i):
+        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        await i.response.edit_message(content="Running health checks...",embed=None,attachments=[],view=None)
+        report,ok=await health_report(i.guild_id)
+        v=Panel(i);v.clear_items();v.button("Refresh",self.health,discord.ButtonStyle.primary);v.button("Back",self.home)
+        await i.edit_original_response(content=None,embed=discord.Embed(title="Bot Health | "+("Healthy" if ok else "Attention Needed"),description=report,color=discord.Color.green() if ok else discord.Color.orange()),view=v)
     async def home(self,i):
         await i.response.edit_message(content=summary(i),embed=None,attachments=[],view=Panel(i))
     def api_view(self,i):
@@ -235,10 +253,60 @@ def summary(i):
     return "KSintel | API: "+("Connected" if i.guild_id in verified else "Not verified")+" | Channel: "+str(config(i.guild_id)[0] or "Not configured")
 
 bot=commands.Bot(command_prefix="!",intents=discord.Intents.default())
+async def health_report(g):
+    lines=[]; ok=True
+    def check(label,success,detail):
+        nonlocal ok
+        ok=ok and success
+        lines.append(("🟢" if success else "🟠")+" **"+label+":** "+str(detail))
+    check("Discord",bot.is_ready(),f"{round(bot.latency*1000)} ms" if bot.is_ready() else "Disconnected")
+    lines.append(f"**Uptime:** {int(time.monotonic()-STARTED)//60}m | **Python:** {sys.version.split()[0]}")
+    for f in ("main.py","requirements.txt"):
+        check(f,pathlib.Path(f).is_file(),"Present" if pathlib.Path(f).is_file() else "Missing")
+    try:
+        py_compile.compile("main.py",doraise=True)
+        check("Python syntax",True,"Passed")
+    except Exception:
+        check("Python syntax",False,"Failed")
+    for pkg in ("discord.py","aiohttp","Pillow"):
+        try: check(pkg,True,importlib.metadata.version(pkg))
+        except importlib.metadata.PackageNotFoundError: check(pkg,False,"Missing")
+    try:
+        integrity=db.execute("PRAGMA quick_check").fetchone()[0]
+        check("Database",integrity=="ok",integrity)
+    except Exception: check("Database",False,"Check failed")
+    usage=shutil.disk_usage(".")
+    lines.append(f"**Filesystem:** {usage.free//1048576} MiB free (host filesystem, not quota)")
+    try:
+        used=int(pathlib.Path("/sys/fs/cgroup/memory.current").read_text())
+        limit=pathlib.Path("/sys/fs/cgroup/memory.max").read_text().strip()
+        lines.append(f"**Memory:** {used//1048576} MiB / "+("Unlimited" if limit=="max" else f"{int(limit)//1048576} MiB"))
+    except (OSError,ValueError): lines.append("**Memory:** Unavailable")
+    lines.append(f"**Database size:** {os.path.getsize('data/ksintel.sqlite')//1024} KiB")
+    check("Bot channel",bool(config(g)[0]),str(config(g)[0] or "Not configured"))
+    try:
+        await request(g,"/kingdoms/217")
+        verified.add(g);failed.discard(g)
+        check("MightPulse API",True,"HTTP 200")
+    except Exception as e:
+        verified.discard(g);failed.add(g)
+        check("MightPulse API",False,str(e))
+    lines.append(f"**Admins:** {len(json.loads(config(g)[1]))} additional")
+    return "\n".join(lines),ok
+
+startup_done=False
 @bot.event
 async def on_ready():
-    await bot.tree.sync()
-    print("KSintel online",flush=True)
+    global startup_done
+    if startup_done:return
+    startup_done=True
+    synced=await bot.tree.sync()
+    log.info("========== KSintel Startup ==========")
+    log.info("Discord connected as %s | Slash commands: %s | Servers: %s",bot.user,len(synced),len(bot.guilds))
+    for guild in bot.guilds:
+        report,ok=await health_report(guild.id)
+        log.info("Guild %s | %s\n%s",guild.id,"HEALTHY" if ok else "ATTENTION NEEDED",report.replace("**",""))
+    log.info("========== KSintel online ==========")
 @bot.tree.command(name="ksintel",description="Open KSintel")
 @discord.app_commands.guild_only()
 async def menu(i:discord.Interaction):
