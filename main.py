@@ -842,14 +842,79 @@ def timeline_format_interval(hours):
     if hours%24==0: return f"Every {hours//24} day(s)"
     return f"Every {hours} hour(s)"
 
-async def timeline_report(g,kid,hours=168,scheduled=False):
-    now=datetime.now(timezone.utc)
+def parse_tracker_kingdom(payload,kid,now):
+    if not isinstance(payload,dict) or payload.get("status")!="success":
+        raise ValueError("Kingdom tracker returned an unsuccessful response")
+    data=payload.get("data")
+    servers=data.get("servers") if isinstance(data,dict) else None
+    if not isinstance(servers,list):
+        raise ValueError("Kingdom tracker response has no servers list")
+    for row in servers:
+        if not isinstance(row,dict) or str(row.get("kingdomId"))!=str(kid):
+            continue
+        if row.get("isVerified") is not True:
+            continue
+        try:
+            opened=datetime.fromisoformat(str(row["openTime"]).replace("Z","+00:00"))
+        except (KeyError,TypeError,ValueError):
+            continue
+        if opened.tzinfo is None or opened>now:
+            continue
+        opened=opened.astimezone(timezone.utc)
+        return {"kid":kid,"opened_on":opened.date().isoformat(),
+                "age_days":(now-opened).days}
+    raise ValueError("No verified opening date for this kingdom")
+
+async def tracker_kingdom(g,kid,now,scheduled=False):
+    if MANUAL_STOP or RESOURCE["blocked"]:
+        raise RuntimeError("Timeline service paused")
+    active_requests[g]=active_requests.get(g,0)+1
+    if not scheduled: touch(g)
+    try:
+        async with request_slots:
+            if MANUAL_STOP or RESOURCE["blocked"]:
+                raise RuntimeError("Timeline service paused")
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=12)) as session:
+                async with session.get("https://kingshot.net/api/kingdom-tracker",
+                    params={"kingdomId":str(kid),"recent":"1","limit":"20","sort":"openTime-desc"},
+                    headers={"Accept":"application/json"},allow_redirects=False) as response:
+                    log.info("Kingshot.net kingdom tracker K%s: HTTP %s",kid,response.status)
+                    if response.status!=200:
+                        raise ValueError(f"Kingdom tracker HTTP {response.status}")
+                    body=bytearray()
+                    async for chunk in response.content.iter_chunked(65536):
+                        body.extend(chunk)
+                        if len(body)>RESPONSE_LIMIT:
+                            raise ValueError("Kingdom tracker response exceeds limit")
+        return parse_tracker_kingdom(json.loads(body),kid,now)
+    finally:
+        count=active_requests.get(g,1)-1
+        if count: active_requests[g]=count
+        else: active_requests.pop(g,None)
+        if not scheduled: touch(g)
+
+async def timeline_kingdom(g,kid,now,scheduled=False):
+    try:
+        kingdom=await tracker_kingdom(g,kid,now,scheduled=scheduled)
+        log.info("Timeline K%s metadata source: Kingshot.net",kid)
+        return kingdom
+    except Exception as exc:
+        if MANUAL_STOP or RESOURCE["blocked"]:
+            raise RuntimeError("Timeline service paused") from exc
+        log.warning("Timeline K%s Kingshot.net unavailable (%s); falling back to MightPulse",kid,type(exc).__name__)
     raw=unwrap(await request(g,f"/kingdoms/{kid}",timeout=25,track_activity=not scheduled))
     if not isinstance(raw,dict): raise ValueError("Unexpected kingdom response")
-    k=raw.get("kingdom",raw)
-    if not isinstance(k,dict) or not any(key in k for key in ("kid","age_days","opened_on")):
-        raise ValueError("Kingdom information unavailable")
-    if k.get("kid") is not None and str(k["kid"])!=str(kid): raise ValueError("Kingdom ID mismatch")
+    kingdom=raw.get("kingdom",raw)
+    if not isinstance(kingdom,dict) or not any(key in kingdom for key in ("age_days","opened_on")):
+        raise ValueError("Kingdom information unavailable from both providers")
+    if kingdom.get("kid") is not None and str(kingdom["kid"])!=str(kid):
+        raise ValueError("Kingdom ID mismatch")
+    log.info("Timeline K%s metadata source: MightPulse",kid)
+    return kingdom
+
+async def timeline_report(g,kid,hours=168,scheduled=False):
+    now=datetime.now(timezone.utc)
+    k=await timeline_kingdom(g,kid,now,scheduled=scheduled)
     age=k.get("age_days")
     opened=k.get("opened_on")
     age_label=f"Day {age}" if age is not None else "Age unavailable"
