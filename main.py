@@ -44,7 +44,7 @@ async def request(g, path, params=None):
     if not token:
         raise ValueError("Set API token first.")
     log.info("API request: %s",path)
-    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=75), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
         async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
             log.info("API response: HTTP %s",r.status)
             if r.status != 200:
@@ -249,10 +249,9 @@ class Panel(discord.ui.View):
                 return await j.response.edit_message(content="Enter a valid kingdom ID and check API connection.",embed=None,view=Panel(j))
             await j.response.edit_message(content="Loading kingdom alliances...",embed=None,view=None,attachments=[])
             try:
-                d=unwrap(await request(j.guild_id,"/kingdoms/"+kid))
-                k=d.get("kingdom",{})
-                rows=d.get("alliances") or (k.get("alliances") if isinstance(k,dict) else None)
-                if isinstance(rows,dict): rows=rows.get("items") or rows.get("entries")
+                d=unwrap(await request(j.guild_id,"/kingdoms/"+kid+"/ranks",{"board":"alliance_power","limit":100}))
+                boards=d.get("boards")
+                rows=d.get("rows") or (boards[0].get("rows") if isinstance(boards,list) and boards and isinstance(boards[0],dict) else None)
                 if not isinstance(rows,list):
                     raise ValueError("API did not return an alliance list for this kingdom.")
                 options={}
@@ -265,14 +264,14 @@ class Panel(discord.ui.View):
                 async def alliance(h,tag):
                     await h.response.edit_message(content="Loading alliance players...",embed=None,view=None)
                     try:
-                        data=unwrap(await request(h.guild_id,f"/alliances/{kid}/{quote(tag,safe='')}",{"include":"info,roster"}))
-                        roster=data.get("roster")
+                        data=unwrap(await request(h.guild_id,f"/alliances/{kid}/{quote(tag,safe='')}",{"include":"info,roster","wait":30}))
+                        roster=data.get("members") or data.get("roster")
                         if isinstance(roster,dict): roster=roster.get("members") or roster.get("items")
                         if not isinstance(roster,list): raise ValueError("API roster unavailable.")
                         players={}
                         for p in roster:
                             if isinstance(p,dict):
-                                pid=val(p,"governor_id","player_id","id")
+                                pid=val(p,"governor_id","player_id","id","fid")
                                 if pid: players[str(pid)]=str(val(p,"nick_name","nickname","name") or pid)
                         if not players: raise ValueError("No players returned.")
                         await self.choose(h,f"Select Player | {tag}",[(name,pid) for pid,name in sorted(players.items(),key=lambda x:x[1].casefold())],self.lookup,initial=True)
