@@ -34,6 +34,7 @@ ACTIVITY_LIMIT=100
 RESOURCE={"memory":None,"cpu":None,"storage":None,"level":"Normal","blocked":False}
 RESOURCE_LIMITS={"memory":(180,220),"cpu":(35,45),"storage":(700,850)}
 resource_task=None
+idle_task=None
 MANUAL_STOP=False
 RESPONSE_LIMIT=2*1024*1024
 request_slots=asyncio.Semaphore(3)
@@ -76,18 +77,29 @@ async def request(g, path, params=None, *, timeout=75):
     if not token:
         raise ValueError("Set API token first.")
     log.info("API request: %s",path)
-    async with request_slots:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
-            async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
-                log.info("API response: HTTP %s",r.status)
-                if r.status != 200:
-                    raise ValueError(f"API HTTP {r.status}")
-                data=bytearray()
-                async for chunk in r.content.iter_chunked(65536):
-                    data.extend(chunk)
-                    if len(data)>RESPONSE_LIMIT:
-                        raise ValueError("API response exceeds the safe 2 MiB limit.")
-                return json.loads(data)
+    active_requests[g]=active_requests.get(g,0)+1
+    touch(g)
+    try:
+        async with request_slots:
+            if MANUAL_STOP or RESOURCE["blocked"]:
+                raise RuntimeError("KSintel is in standby or resource protection.")
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout), headers={"Authorization": "Bearer "+token, "X-Api-Key":token}) as s:
+                async with s.get(PROVIDERS[config(g)[2]]+path, params=params) as r:
+                    log.info("API response: HTTP %s",r.status)
+                    if r.status != 200:
+                        raise ValueError(f"API HTTP {r.status}")
+                    data=bytearray()
+                    async for chunk in r.content.iter_chunked(65536):
+                        data.extend(chunk)
+                        if len(data)>RESPONSE_LIMIT:
+                            raise ValueError("API response exceeds the safe 2 MiB limit.")
+                    return json.loads(data)
+    finally:
+        count=active_requests.get(g,1)-1
+        if count: active_requests[g]=count
+        else: active_requests.pop(g,None)
+        touch(g)
+
 
 def unwrap(d):
     if isinstance(d,dict) and isinstance(d.get("data"),dict):
@@ -211,6 +223,11 @@ class Input(discord.ui.Modal):
         self.add_item(self.field)
         self.callback_fn=callback
     async def on_submit(self,i):
+        if not i.guild_id or not (allowed(i) or admin(i)):
+            return await i.response.send_message("Not authorized in this channel.",ephemeral=True)
+        if i.guild_id not in last_activity and not (MANUAL_STOP or RESOURCE["blocked"]):
+            return await i.response.send_message("KSintel is in standby. Reopen /ksintel.",ephemeral=True)
+        touch(i.guild_id)
         await self.callback_fn(i,str(self.field.value).strip())
 
 class Panel(discord.ui.View):
@@ -245,7 +262,10 @@ class Panel(discord.ui.View):
         if i.user.id!=self.uid or (not allowed(i) and not admin(i)):
             await i.response.send_message("Not authorized in this channel.",ephemeral=True)
             return False
-        last_activity[i.guild_id]=time.monotonic()
+        if i.guild_id not in last_activity and not (MANUAL_STOP or RESOURCE["blocked"]):
+            await i.response.send_message("KSintel is in standby. Reopen /ksintel.",ephemeral=True)
+            return False
+        touch(i.guild_id)
         return True
     async def health(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
@@ -355,26 +375,31 @@ class Panel(discord.ui.View):
             global MANUAL_STOP
             if not admin(j) or j.user.id != (OWNER or j.guild.owner_id):
                 return await j.response.send_message("Only the bot or server owner can manage global runtime.",ephemeral=True)
-            if kind=="Stop": MANUAL_STOP=True
+            if kind=="Stop":
+                MANUAL_STOP=True
+                last_activity.clear();verified.clear();failed.clear();ACTIVITY.clear()
             elif kind=="Start":
                 if RESOURCE["blocked"]: return await j.response.send_message("Protection is active; resources must recover first.",ephemeral=True)
                 MANUAL_STOP=False
+                touch(j.guild_id)
             elif kind=="Restart":
                 if RESOURCE["blocked"]: return await j.response.send_message("Protection is active; resources must recover first.",ephemeral=True)
                 MANUAL_STOP=False
                 verified.clear();failed.clear()
                 last_activity.clear()
+                touch(j.guild_id)
             if kind in ("Restart","Clean Cache"):
                 ACTIVITY.clear()
             note(j,"[✓] "+kind+" completed")
             log.info("Management action %s by authorized owner",kind)
             await self.management(j)
+            await update_presence()
         for label,style in (("Start",discord.ButtonStyle.success),("Stop",discord.ButtonStyle.danger),("Restart",discord.ButtonStyle.primary),("Clean Cache",discord.ButtonStyle.secondary)):
             async def call(j,k=label): await action(j,k)
             v.button(label,call,style)
         v.button("Health",self.health,discord.ButtonStyle.primary)
         v.button("Back",self.settings)
-        state="Protected" if RESOURCE["blocked"] else "Standby" if MANUAL_STOP else "Online"
+        state="Protected" if RESOURCE["blocked"] else "Standby" if MANUAL_STOP or not last_activity else "Online"
         e=royal(i,"Bot Management",f"**Service:** {state}\n**Resource status:** {RESOURCE['level']}\nStart/Stop/Restart control the intelligence service; Discord stays connected. Restart resets transient API state.\nCache cleaning does not delete the database or credentials.")
         for key,(warning,critical) in RESOURCE_LIMITS.items():
             unit="%" if key=="cpu" else " MiB"
@@ -512,6 +537,7 @@ class Panel(discord.ui.View):
         await i.response.edit_message(embed=royal(i,"Selected Player",str(val(self.p,"name","nickname","nick_name") or self.p.get("id"))),view=Panel(i,self.p,self.zoom,self.raw),content=None,attachments=[])
         async with map_slots:
             file=await asyncio.to_thread(render,self.p,self.zoom)
+        touch(i.guild_id)
         await i.followup.send(embed=self.map_embed(i,self.zoom),file=file,view=self.map_view(i,self.zoom),ephemeral=True)
 
     def map_embed(self,i,zoom):
@@ -529,6 +555,7 @@ class Panel(discord.ui.View):
             await j.response.defer()
             async with map_slots:
                 file=await asyncio.to_thread(render,self.p,new)
+            touch(j.guild_id)
             await j.edit_original_response(embed=self.map_embed(j,new),attachments=[file],view=self.map_view(j,new))
         async def zoom_in(j): await change(j,min(8,zoom*2))
         async def zoom_out(j): await change(j,max(1,zoom//2))
@@ -546,8 +573,8 @@ def summary(i):
     connected=i.guild_id in verified
     status="🟢 Connected" if connected else "🔴 Not Connected"
     description="Welcome to KSintel!\nYour Kingshot Intelligence Center.\n\n**API Status:** "+status+"\n**System Status:** 🟢 Online\n\n"
-    if MANUAL_STOP or RESOURCE["blocked"]:
-        description=description.replace("🟢 Online","🟠 Standby / Protected")+"Intelligence requests are paused. See Bot Management."
+    if MANUAL_STOP or RESOURCE["blocked"] or i.guild_id not in last_activity:
+        description=description.replace("🟢 Online","🟠 Standby / Protected")+"Intelligence requests are paused. Reopen /ksintel or see Bot Management."
     else:
         description+= "Select a search method below." if connected else "Please configure and test your API connection.\nSettings → API Settings → Test Connection"
     e=royal(i,"Royal Intelligence",description)
@@ -657,17 +684,50 @@ async def resource_watch():
                 await resource_alert(level)
             for key,(stamp,_) in list(ACTIVITY.items()):
                 if now-stamp>IDLE_SECONDS or blocked: ACTIVITY.pop(key,None)
-            for g,stamp in list(last_activity.items()):
-                lock=activation_locks.get(g)
-                if now-stamp>IDLE_SECONDS and not (lock and lock.locked()):
-                    last_activity.pop(g,None);activation_locks.pop(g,None)
         except Exception:
             log.exception("Resource monitoring failed")
         await asyncio.sleep(30)
 
 IDLE_SECONDS=600
+IDLE_CHECK_SECONDS=10
 last_activity={}
 activation_locks={}
+active_requests={}
+presence_state=None
+
+def touch(g):
+    if not MANUAL_STOP and not RESOURCE["blocked"]:
+        last_activity[g]=time.monotonic()
+
+def expire_idle(now):
+    for g,stamp in list(last_activity.items()):
+        lock=activation_locks.get(g)
+        if now-stamp>=IDLE_SECONDS and not active_requests.get(g) and not (lock and lock.locked()):
+            last_activity.pop(g,None)
+            verified.discard(g)
+            failed.discard(g)
+            for key in list(ACTIVITY):
+                if key[0]==g: ACTIVITY.pop(key,None)
+            log.info("Guild %s entered automatic STANDBY after 10 minutes of inactivity",g)
+
+async def update_presence(force=False):
+    global presence_state
+    active=bool(last_activity or active_requests or any(lock.locked() for lock in activation_locks.values()))
+    state="Protected" if RESOURCE["blocked"] else "Standby" if MANUAL_STOP or not active else "Online"
+    if force or state!=presence_state:
+        status=discord.Status.online if state=="Online" else discord.Status.idle
+        await bot.change_presence(status=status,activity=discord.Game(name="KSintel | "+state))
+        presence_state=state
+        log.info("KSintel status: %s",state.upper())
+
+async def idle_watch():
+    while not bot.is_closed():
+        try:
+            expire_idle(time.monotonic())
+            if bot.is_ready(): await update_presence()
+        except Exception:
+            log.exception("Idle monitor failed")
+        await asyncio.sleep(IDLE_CHECK_SECONDS)
 INTRO_FRAMES=(
 """██╗  ██╗███████╗ █████╗
 ██║ ██╔╝██╔════╝██╔══██╗
@@ -710,12 +770,14 @@ def terminal(body):
 startup_done=False
 @bot.event
 async def on_ready():
-    global startup_done,resource_task
-    if startup_done:return
-    synced=await bot.tree.sync()
-    startup_done=True
-    resource_task=asyncio.create_task(resource_watch())
-    log.info("KSintel standby | Discord: %s | Slash commands: %s",bot.user,len(synced))
+    global startup_done,resource_task,idle_task
+    if not startup_done:
+        synced=await bot.tree.sync()
+        startup_done=True
+        resource_task=asyncio.create_task(resource_watch())
+        idle_task=asyncio.create_task(idle_watch())
+        log.info("KSintel ready | Discord: %s | Slash commands: %s",bot.user,len(synced))
+    await update_presence(force=True)
 
 @bot.tree.command(name="ksintel",description="Open KSintel")
 @discord.app_commands.guild_only()
@@ -723,12 +785,14 @@ async def menu(i:discord.Interaction):
     if not allowed(i) and not (admin(i) and config(i.guild_id)[0] is None):
         return await i.response.send_message("KSintel is restricted to its configured channel.",ephemeral=True)
     g=i.guild_id
+    expire_idle(time.monotonic())
     note(i,"[✓] KSintel opened")
     if MANUAL_STOP or RESOURCE["blocked"]:
         return await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
     if g not in last_activity or time.monotonic()-last_activity[g]>IDLE_SECONDS:
         await i.response.send_message(embed=terminal(INTRO_FRAMES[0]),ephemeral=True)
         async with activation_locks.setdefault(g,asyncio.Lock()):
+            await update_presence()
             if g not in last_activity or time.monotonic()-last_activity[g]>IDLE_SECONDS:
                 for frame in INTRO_FRAMES[1:]:
                     await asyncio.sleep(1)
@@ -757,10 +821,10 @@ async def menu(i:discord.Interaction):
                 lines.append("> System online" if good and g in verified else "> System online - attention needed")
                 await stage(100)
                 await asyncio.sleep(1)
-            last_activity[g]=time.monotonic()
+            touch(g)
         await i.edit_original_response(embed=summary(i),view=Panel(i))
     else:
-        last_activity[g]=time.monotonic()
+        touch(g)
         await i.response.send_message(embed=summary(i),view=Panel(i),ephemeral=True)
 
 bot.run(os.environ["DISCORD_TOKEN"])
