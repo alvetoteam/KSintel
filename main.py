@@ -13,6 +13,8 @@ db.commit()
 PROVIDERS = {"MightPulse": "https://api.mightpulse.com/v1"}
 tokens = {}
 verified = set()
+failed = set()
+
 
 def config(g):
     db.execute("INSERT OR IGNORE INTO settings(guild) VALUES (?)", (g,))
@@ -94,8 +96,8 @@ class Panel(discord.ui.View):
             self.button("API Settings",self.api)
             self.button("Bot Settings",self.settings)
         if allowed(i):
-            self.button("Search by Player ID",self.byid)
-            self.button("Kingdom & Alliance",self.byalliance)
+            self.button("Search by Player ID",self.byid,discord.ButtonStyle.primary)
+            self.button("Kingdom & Alliance",self.byalliance,discord.ButtonStyle.primary)
             if p and coords(p) and i.guild_id in verified:
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
     def button(self,label,fn,style=discord.ButtonStyle.secondary):
@@ -109,37 +111,45 @@ class Panel(discord.ui.View):
         return True
     async def home(self,i):
         await i.response.edit_message(content=summary(i),embed=None,attachments=[],view=Panel(i))
-    async def api(self,i):
-        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+    def api_view(self,i):
         v=Panel(i); v.clear_items()
-        v.button("Set API Token",self.token)
-        v.button("Test Connection",self.test)
+        v.button("Set API Token",self.token,discord.ButtonStyle.success if tokens.get(i.guild_id) or os.getenv("MIGHTPULSE_API_KEY") else discord.ButtonStyle.danger)
+        v.button("Test Connection",self.test,discord.ButtonStyle.success if i.guild_id in verified else discord.ButtonStyle.danger if i.guild_id in failed else discord.ButtonStyle.secondary)
         v.button("Back",self.home)
-        await i.response.edit_message(content="API Settings | MightPulse",view=v)
+        return v
+    async def api(self,i):
+        if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
+        await i.response.edit_message(content="API Settings | MightPulse",view=self.api_view(i),embed=None,attachments=[])
     async def token(self,i):
         async def save(j,t):
-            if not admin(j): return await j.response.send_message("Admin only.",ephemeral=True)
-            tokens[j.guild_id]=t; verified.discard(j.guild_id)
-            await j.response.send_message("Token saved for this runtime. Test connection next.",ephemeral=True)
+            if not admin(j): return await j.response.edit_message(content="Admin only.",view=None)
+            tokens[j.guild_id]=t; verified.discard(j.guild_id); failed.discard(j.guild_id)
+            await j.response.edit_message(content="API token saved for this runtime. Test connection next.",view=self.api_view(j))
         await i.response.send_modal(Input("API Token","MightPulse token",save))
     async def test(self,i):
-        await i.response.defer(ephemeral=True)
+        if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
+        v=self.api_view(i)
+        for item in v.children:
+            item.disabled=True
+            if item.label=="Test Connection": item.style=discord.ButtonStyle.primary
+        await i.response.edit_message(content="Testing API connection...",view=v)
         try:
             await request(i.guild_id,"/kingdoms/217")
-            verified.add(i.guild_id)
-            await i.followup.send("Connection successful.",ephemeral=True)
+            verified.add(i.guild_id); failed.discard(i.guild_id)
+            msg="API connection successful."
         except Exception as e:
-            verified.discard(i.guild_id)
-            await i.followup.send(str(e),ephemeral=True)
+            verified.discard(i.guild_id); failed.add(i.guild_id)
+            msg="API connection failed: "+str(e)
+        await i.edit_original_response(content=msg,view=self.api_view(i))
     async def settings(self,i):
-        if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
+        if not admin(i): return await i.response.edit_message(content="Admin only.",view=None)
         v=Panel(i);v.clear_items()
-        v.button("Set Current Channel",self.channel)
-        v.button("Add Admin",self.addadmin)
-        v.button("Remove Admin",self.removeadmin)
-        v.button("Admin List",self.adminlist)
+        v.button("Set Current Channel",self.channel,discord.ButtonStyle.success if config(i.guild_id)[0] else discord.ButtonStyle.danger)
+        v.button("Add Admin",self.addadmin,discord.ButtonStyle.success)
+        v.button("Remove Admin",self.removeadmin,discord.ButtonStyle.danger)
+        v.button("Admin List",self.adminlist,discord.ButtonStyle.primary)
         v.button("Back",self.home)
-        await i.response.edit_message(content="Bot Settings",view=v)
+        await i.response.edit_message(content="Bot Settings | Channel: "+str(config(i.guild_id)[0] or "Not configured"),view=v,embed=None,attachments=[])
     async def channel(self,i):
         if not admin(i): return await i.response.send_message("Admin only.",ephemeral=True)
         db.execute("UPDATE settings SET channel=? WHERE guild=?",(i.channel_id,i.guild_id));db.commit()
@@ -151,7 +161,7 @@ class Panel(discord.ui.View):
         if remove:
             ids=json.loads(config(i.guild_id)[1])
             if not ids:
-                return await i.response.send_message("No additional admins.",ephemeral=True)
+                return await i.response.edit_message(content="No additional admins.",view=Panel(i))
             sel=discord.ui.Select(placeholder="Select admin to remove",options=[
                 discord.SelectOption(label=str(i.guild.get_member(uid) or uid)[:100],value=str(uid))
                 for uid in ids[:25]])
@@ -177,25 +187,26 @@ class Panel(discord.ui.View):
         if not admin(i):
             return await i.response.send_message("Admin only.",ephemeral=True)
         names=", ".join(f"<@{uid}>" for uid in json.loads(config(i.guild_id)[1]))
-        await i.response.send_message("Admins: "+(names or "None"),ephemeral=True,allowed_mentions=discord.AllowedMentions.none())
+        v=Panel(i);v.clear_items();v.button("Back",self.settings)
+        await i.response.edit_message(content="Admins: "+(names or "None"),view=v,allowed_mentions=discord.AllowedMentions.none())
     async def lookup(self,i,pid):
         if not allowed(i): return await i.response.send_message("Wrong channel.",ephemeral=True)
-        if not pid.isdigit(): return await i.response.send_message("Invalid player ID.",ephemeral=True)
-        await i.response.defer(ephemeral=True)
+        if not pid.isdigit(): return await i.response.edit_message(content="Invalid player ID.",view=Panel(i))
+        await i.response.edit_message(content="Searching player...",view=None,embed=None,attachments=[])
         try:
             raw=await request(i.guild_id,"/players/"+pid,{"include":"base,heroes,ranks,gov_gear"})
             p=player(raw);p.setdefault("id",pid)
             verified.add(i.guild_id)
-            await i.followup.send("Selected: "+str(val(p,"name","nickname") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p),ephemeral=True)
-        except Exception as e: await i.followup.send(str(e),ephemeral=True)
+            await i.edit_original_response(content="Selected: "+str(val(p,"name","nickname") or pid)+(" | Coordinates available" if coords(p) else " | Coordinates unavailable"),view=Panel(i,p))
+        except Exception as e: await i.edit_original_response(content=str(e),view=Panel(i))
     async def byid(self,i):
         await i.response.send_modal(Input("Player Search","Player ID",self.lookup))
     async def byalliance(self,i):
         async def search(j,t):
             parts=t.split(maxsplit=2)
             if len(parts)<2 or not parts[0].isdigit():
-                return await j.response.send_message("Enter kingdom and alliance tag.",ephemeral=True)
-            await j.response.defer(ephemeral=True)
+                return await j.response.edit_message(content="Enter kingdom and alliance tag.",view=Panel(j))
+            await j.response.edit_message(content="Searching alliance...",view=None,embed=None,attachments=[])
             try:
                 d=unwrap(await request(j.guild_id,f"/alliances/{parts[0]}/{quote(parts[1],safe='')}",{"include":"info,roster"}))
                 rows=d.get("roster",[])
@@ -207,8 +218,8 @@ class Panel(discord.ui.View):
                 sel=discord.ui.Select(placeholder="Select player",options=[discord.SelectOption(label=str(val(p,"name","nickname") or "Player")[:100],value=str(val(p,"id","player_id","governor_id"))) for p in rows[:25]])
                 async def chosen(k): await self.lookup(k,sel.values[0])
                 sel.callback=chosen;v.add_item(sel);v.button("Back",self.home)
-                await j.followup.send(f"Matches: {len(rows)} (showing up to 25; refine name if needed)",view=v,ephemeral=True)
-            except Exception as e: await j.followup.send(str(e),ephemeral=True)
+                await j.edit_original_response(content=f"Matches: {len(rows)} (showing up to 25; refine name if needed)",view=v)
+            except Exception as e: await j.edit_original_response(content=str(e),view=Panel(j))
         await i.response.send_modal(Input("Alliance Search","Kingdom Alliance OptionalName",search))
     async def location(self,i):
         if not allowed(i) or i.guild_id not in verified or not self.p or not coords(self.p):
