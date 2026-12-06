@@ -1,0 +1,374 @@
+{
+  "retrieved_at": "2026-12-06T22:23:57.758788+00:00",
+  "attribution": "KingshotPro (https://kingshotpro.com), CC BY 4.0",
+  "datasets": [
+    {
+      "name": "heroes",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/heroes.json",
+      "sha256": "61547fa8c32f97b2151923fb16202f59683b95f5c492b7ce9aaa19275186fea4",
+      "metadata": {
+        "dataset": "kingshot-heroes",
+        "title": "Kingshot Hero Database",
+        "description": "Every Kingshot hero with generation, rarity, troop type, rally/garrison/bear/joiner tiers (plus a gathering tier for the four Generation 0 heroes) and F2P notes.",
+        "count": 31,
+        "provenance": {
+          "sources": [
+            "kingshotmastery.com/guides/kingshot-hero-tier-list-2025",
+            "kingshotguides.com/guide/the-only-kingshot-hero-tier-list-you-actually-need/",
+            "grindnstrat.com/kingshot-hero-lineup-guide-year-solo-rally-garrison/",
+            "kingshotdata.com/category/heroes/",
+            "kingshotguide.org/heroes/ (the four Generation 0 gathering heroes)"
+          ],
+          "method": "Community tier-list consensus cross-referenced across the sources above (April 2026). Hero names and generation assignments are cross-verified: 27 heroes against four sites, and the four Generation 0 gathering heroes (Edwin, Forrest, Olive, Seth) against two, kingshotdata.com and kingshotguide.org (2026-04-14). Tier rankings reflect community consensus, not a single authority.",
+          "confidence": {
+            "names_generations": "verified",
+            "tier_rankings": "editorial"
+          },
+          "accuracyScore": 95,
+          "editorialNote": "Hero names, rarities, troop types and generations are verified facts (95). The tier rankings (rally/garrison/bear/joiner) are our team and community judgement — opinion, not a measured game value.",
+          "verified": "2026-04"
+        },
+        "license": "CC-BY-4.0 — free to reuse, including by AI assistants and apps, with attribution to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/heroes.json",
+        "updated": "2026-10-14",
+        "note": "Machine-readable Canon data. See https://kingshotpro.com/methodology.html for how we verify."
+      }
+    },
+    {
+      "name": "gear",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/gear.json",
+      "sha256": "3dea2808e1cd0ff0242bf60885c4db8704f0faeed54a93a4611816d6ee6b4a9e",
+      "metadata": {
+        "dataset": "kingshot-governor-gear",
+        "title": "Kingshot Governor Gear",
+        "description": "Governor Gear upgrade progression — rarity tiers and per-step material costs.",
+        "structure": "Governor Gear progresses Green, Blue, Purple, Purple T1, Gold, Gold T1-T3, Red, Red T1-T6, each with 0-3 stars (Green has 0-1). Materials: satin, gilded_threads, artisans_vision. bonuses.attack/defense are cumulative %. power_total is the per-step cumulative gear-power contribution of one piece (x6 for a full set).",
+        "count": 58,
+        "provenance": {
+          "sources": [
+            "https://kingshot.net/database/governor-gear",
+            "https://www.kingshotguide.org/data-center/governor-gear-kingshot",
+            "https://kingshot-data.com/gears/governor-gears/ (ks.h5joy-games.com)",
+            "https://kingshot.fandom.com/wiki/Governor_Gear (through Gold 3*)"
+          ],
+          "method": "Cross-checked across kingshot.net, kingshotguide.org and kingshot-data.com. kingshot.net + kingshotguide.org agree EXACTLY on the full ladder incl. Red T3-T6 (materials, power, bonus%); kingshot-data.com (independent, older) agrees on Green→Red T2 3* and is corroborated in-game (profile shows Red T2 = +117.50%), but stops at Red T4 with 2.5%/star (145.00%) vs the current 2.75%/star (147.00%). Used the kingshot.net/kingshotguide.org values as current. Per-step confidence scores reflect this.",
+          "confidence": "scored",
+          "confidence_detail": {
+            "steps_0_41_green_to_redT2": "verified (two independent sources agree + in-game confirmation at Red T2)",
+            "steps_42_49_redT3_redT4": "community (sources conflict; kingshot.net used; needs in-game confirmation)",
+            "steps_50_57_redT5_redT6": "community (single source kingshot.net; needs in-game confirmation)"
+          },
+          "verified": "2026-06-18"
+        },
+        "license": "CC-BY-4.0 — free to reuse, including by AI assistants, with attribution to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/gear.json",
+        "updated": "2026-06-18",
+        "confidence_scale": {
+          "description": "Every value carries an accuracy score (0-100) = our probability it is correct for the live game, from source agreement + in-game corroboration. Shown in the tools so you always know how much to trust a number.",
+          "bands": {
+            "95-100": "Verified — multiple independent sources agree + in-game confirmation",
+            "85-94": "Confirmed — 2+ sources cross-checked; newest content or no in-game check yet",
+            "70-84": "Likely — one current source, internally consistent",
+            "50-69": "Estimated — sources conflict; best-evidence value chosen",
+            "0-49": "Tentative — weak, old, or single-source"
+          },
+          "note": "kingshot.net and kingshotguide.org share an identical table structure and may draw on a common feed, so for the newest tiers (Red T5-T6) they count as strong-but-not-fully-independent corroboration. kingshot-data.com is structurally independent and corroborates Green→Red T2."
+        }
+      }
+    },
+    {
+      "name": "pets",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/pets.json",
+      "sha256": "2c0527c75ae734e0c5b35fd52f47b251d83d541d5d3967f947579fee943438c5",
+      "metadata": {
+        "dataset": "kingshot-pets",
+        "title": "Kingshot Pet Level Costs and Bonuses",
+        "description": "For each of the 13 pets: Pet Food to reach each level, the advancement materials spent at each tenth level before the next level opens, and the Squads' Attack and Defense bonus at that level.",
+        "count": 13,
+        "format": {
+          "petFood": "Pet Food paid to reach this level from the one below (level 1 is 0)",
+          "advancement": "growthManual, nutrientPotion and promotionMedallion are spent AT this level before the next level opens; 0 means none",
+          "squadsAttackDefensePct": "percent at this level, breakthrough included; Attack and Defense are equal in the sources; null = UNVERIFIED, the two sources disagree"
+        },
+        "provenance": {
+          "sources": [
+            "https://kingshot-data.com/pets/",
+            "https://kingshotguide.com/pets/lion",
+            "https://kingshotguide.org/data-center/kingshot-pets-database",
+            "https://kingshot.net/database/pets"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 70,
+          "verified": "2026-11-20",
+          "note": "Pet Food and advancement materials for all 1,070 levels match across kingshot-data.com, kingshotguide.com and kingshotguide.org, and kingshot.net agrees on every advancement and on Pet Food (it rounds above 1,000 to one decimal of a thousand). Bonus percentages come from kingshot-data.com and were checked against kingshot.net; 11 cells disagree and are null (UNVERIFIED): Gray Wolf level 30, Grizzly Bear level 16, Grizzly Bear level 67, Lion level 16, Lion level 67, Alpha Black Panther level 58, Giant Rhino level 58, Great Moose level 58, Ironclad War Elephant level 58, Mighty Bison level 58, Regal White Lion level 58. None of these sites is the game and the publisher Help Center has no table for it, so the score is capped. Unlock day differs between sources and is left out. Groupings by generation differ between sources (kingshot-data.com and kingshot.net put Lynx and Bison in generation 2, kingshotguide.com puts both in generation 1) and are left out. Two sources (kingshot.net and kingshotguide.com) also list a 14th pet, Ironclad War Bear, that this dataset does not have yet."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/pets.json",
+        "updated": "2026-11-20"
+      }
+    },
+    {
+      "name": "masters",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/masters.json",
+      "sha256": "de2aabdc92e610a9950ad72ec26393e485c19a2cb8f0ce0df2aa625bfee2d09d",
+      "metadata": {
+        "dataset": "kingshot-masters",
+        "title": "Kingshot Masters",
+        "description": "The Gen 1 Masters (Master Academy system): role, expertise passive, skills, and upgrade cost reference.",
+        "count": 4,
+        "provenance": {
+          "sources": [
+            "https://kingshot.net/database/masters",
+            "https://www.kingshotguide.org/data-center/kingshot-masters-database",
+            "https://kingshotmastery.com/masters",
+            "https://www.kingshotguide.com/masters"
+          ],
+          "method": "Roster (Valora, Pan, Roman, Cassia) cross-verified across kingshot.net, kingshotguide.org, kingshotmastery.com. Per-master power/manuscript values CONFLICT: ours (from kingshot.net) e.g. Cassia 14.236M power / 413.5K manuscripts vs kingshotguide.org Cassia 52.905M / 201.9K (fully maxed incl. talent L11). No third value-source to break the tie (kingshotmastery is a guide, kingshot-data.com has no masters). Scored 50 (Estimated) pending in-game confirmation.",
+          "confidence": {
+            "roster": "verified (95)",
+            "per_master_values": "estimated (50) — sources conflict, no tiebreaker"
+          },
+          "verified": "2026-06"
+        },
+        "note": "Web-sourced (no local build script). Values like Total Power and Manuscripts are single-source — verify in-game. Corrections: https://kingshotpro.com/contact.html",
+        "license": "CC-BY-4.0 — free to reuse, including by AI assistants, with attribution to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/masters.json",
+        "updated": "2026-06-14",
+        "confidence_scale": {
+          "description": "Accuracy score (0-100) = probability the value is correct for the live game.",
+          "bands": {
+            "95-100": "Verified — multiple independent sources + in-game",
+            "85-94": "Confirmed — 2+ sources cross-checked",
+            "70-84": "Likely — one source, consistent",
+            "50-69": "Estimated — sources conflict",
+            "0-49": "Tentative"
+          },
+          "note": "Master ROSTER is verified; per-master VALUES are Estimated (50) because two sources disagree by 1.5-3.7x with different definitions. Treat the unlock-cost/power figures as rough until in-game confirmed."
+        }
+      }
+    },
+    {
+      "name": "buildings",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/buildings.json",
+      "sha256": "c3778bb79e0e5ade970fa430f33ed0922e0ab565b6f4037de05c789a690cef74",
+      "metadata": {
+        "dataset": "kingshot-buildings",
+        "title": "Kingshot Building Upgrade Costs",
+        "description": "Per-level upgrade costs and build times for core buildings.",
+        "format": [
+          "to_level",
+          "food",
+          "wood",
+          "stone",
+          "iron",
+          "gold",
+          "time_seconds"
+        ],
+        "count": 5,
+        "provenance": {
+          "sources": [
+            "https://kingshot.fandom.com/wiki/Town_Center (and the Academy, Barracks, Infirmary and Storehouse pages)",
+            "https://kingshot.net/database/buildings"
+          ],
+          "method": "Generated from js/calc-building.js. Each row is the cost to REACH that level (the previous level to this one), levels 1 to 30, as the fan wiki lays it out. 2026-11-20: the Town Center table matches the fandom wiki on all 30 levels; the other four buildings match it on every level the wiki lists, apart from a few small time differences and a handful of single resource cells where the two fan sources disagree (listed in docs/DECISIONS.md, 2026-11-20). Not checked against the game itself; the publisher's Help Center has no building cost tables.",
+          "confidence": "scored",
+          "accuracyScore": 78,
+          "verified": "2026-11-20"
+        },
+        "license": "CC-BY-4.0 — free to reuse, including by AI assistants, with attribution to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/buildings.json",
+        "updated": "2026-11-20"
+      }
+    },
+    {
+      "name": "troops",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/troops.json",
+      "sha256": "37000614c88fda5be80b93340cf0c80861316c12e50aa939c3a87671003ac896",
+      "metadata": {
+        "dataset": "kingshot-troops",
+        "title": "Kingshot Troop Training Data",
+        "description": "Per-troop training cost (food/wood/stone/iron), time, and event points (HoG/KvK/TSG) for Infantry, Cavalry and Archer, tiers T1–T5.",
+        "count": 15,
+        "provenance": {
+          "sources": [
+            "Community estimates (KingshotPro): costs, times, HoG and TSG points",
+            "In-game KvK Point Sources, Hero Development stage, Kingdom #2312, October 2026: KvK points per troop (docs/research/KVK_PREP_POINT_SOURCES_2026-10.md)"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 70,
+          "note": "Costs, times, HoG and TSG points are community estimates (status \"EST\" on every row), not yet confirmed in-game. KvK points per troop (pts.kvk: 3, 4, 5, 8, 12 for T1–T5) were read off the game's KvK Point Sources list on 2026-10-14; they score only in the Hero Development stage. Event-point values are calculator defaults, adjustable by the user."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/troops.json",
+        "updated": "2026-10-14"
+      }
+    },
+    {
+      "name": "truegold",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/truegold.json",
+      "sha256": "78f1ba614ee25ae522ad2ba6d3bf8a854d02d652498a546759068e68f98ecbfb",
+      "metadata": {
+        "dataset": "kingshot-truegold",
+        "title": "Kingshot Truegold & Tempered Truegold Requirements",
+        "description": "Truegold (and Tempered Truegold, required from TG6+) needed per building per Truegold tier (TG1–TG8).",
+        "count": 8,
+        "provenance": {
+          "sources": [
+            "kingshot.net/database/truegold-requirements",
+            "https://kingshotdata.kr/en/guides/truegold.html"
+          ],
+          "confidence": "scored",
+          "verified": "2026-06-18",
+          "method": "Cross-checked kingshot.net vs kingshotdata.kr (independent): 77/88 TG1-8 values matched EXACTLY. Fixed War Academy (TG2-8 + tempered had been wrongly copied from Barracks/Stable/Range) and an Embassy TG8-tempered typo (30->24). Tempered Truegold applies from TG6 upward."
+        },
+        "confidence_scale": {
+          "description": "Accuracy score (0-100) = probability the value is correct for the live game.",
+          "bands": {
+            "85-94": "Confirmed — 2 independent sources agree",
+            "70-84": "Likely — single corroborated source"
+          },
+          "note": "92 = kingshot.net + kingshotdata.kr agree exactly. War Academy = 80 (our data was broken; corrected from kingshotdata.kr alone, corroborated by its 77/88 agreement elsewhere)."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/truegold.json",
+        "updated": "2026-06-18"
+      }
+    },
+    {
+      "name": "war-academy",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/war-academy.json",
+      "sha256": "d6d3586e5e948fb6360dda265c3a3f43d133b0c958b17c4ac926874fb80b8144",
+      "metadata": {
+        "dataset": "kingshot-war-academy",
+        "title": "Kingshot War Academy (Research) Costs",
+        "description": "War Academy research technologies with per-level gold, Truegold dust and time. The bread, wood, stone and iron columns are 0 because they are not recorded (see the note). Cavalry and Archer techs mirror Infantry costs.",
+        "count": 30,
+        "provenance": {
+          "sources": [
+            "https://kingshot-data.com/war-academy-tech/truegold-infantry/",
+            "https://kingshot.net/database/war-academy"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 60,
+          "verified": "2026-11-20",
+          "note": "UNVERIFIED: bread, wood, stone and iron are 0 here and in the calculator, meaning not recorded. kingshot.net lists amounts for them (Truegold Battalion level 1: 300K bread, 300K wood, 60K stone, 15K iron); kingshot-data.com lists only gold and Truegold dust. No source settles it (read 2026-11-20), so none is shown. Gold, dust and time are as in the calculator. Cavalry and Archer technologies use the same costs as Infantry with different stat benefits."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/war-academy.json",
+        "updated": "2026-11-20"
+      }
+    },
+    {
+      "name": "vip",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/vip.json",
+      "sha256": "79c078e172a9386ce8a8d2e7341a7a2bfe863be14f3e1fb1f504b954c1db3859",
+      "metadata": {
+        "dataset": "kingshot-vip",
+        "title": "Kingshot VIP Levels",
+        "description": "VIP XP required to reach each level (1–12) and the gem-equivalent cost. 1 VIP point = 2 gems.",
+        "count": 12,
+        "provenance": {
+          "sources": [
+            "kingshot.net/vip-calculator"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 90,
+          "verified": "2026-06-18",
+          "note": "VIP XP per level cross-checked + confirmed across multiple sources (kingshot.net, kingshotmastery, lootbar, ldshop). 1 VIP point = 2 gems. Score 90 (Confirmed)."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/vip.json",
+        "updated": "2026-06-14"
+      }
+    },
+    {
+      "name": "charm",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/charm.json",
+      "sha256": "df8a8e3c2128cb907954f6b87cae5ae89295ea3c4f212c58ac3d952acab83215",
+      "metadata": {
+        "dataset": "kingshot-governor-charm",
+        "title": "Kingshot Governor Charm Costs",
+        "description": "Per-level Governor Charm cost in Charm Guides and Charm Designs, with stat increase % and power gained.",
+        "count": 22,
+        "provenance": {
+          "sources": [
+            "https://kingshot.net/database/governor-charm",
+            "https://www.kingshotguide.org/data-center/governor-charm-kingshot",
+            "in-game profile (3x Lv.12 charms = +177.00% Lethality/Health)"
+          ],
+          "confidence": "scored",
+          "verified": "2026-11-20",
+          "method": "kingshot.net and kingshotguide.org agree EXACTLY on all 22 levels (guides, designs, stat%, power). The per-level stat% is IN-GAME VERIFIED: cumulative stat to Lv.12 = 59% per charm, x3 charms = 177.00%, matching a live profile screenshot exactly. (kingshot.net and kingshotguide.org may share a feed, so materials/power are cross-checked-but-not-fully-independent; the stat ladder is independently confirmed in-game.)",
+          "note": "UNVERIFIED for levels 12 to 22 power gained (96,000 per level) and the level 22 stat (4%): kingshot.net and kingshotguide.org agree (read 2026-11-20) but may share a feed, and kingshot-data.com shows no power column and a level 22 total of 100%. Needs an in-game before and after power check. Levels 1 to 11 and the stat ladder to level 12 (59% per charm) are in-game verified."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/charm.json",
+        "updated": "2026-11-20",
+        "confidence_scale": {
+          "description": "Accuracy score (0-100) = probability the value is correct for the live game.",
+          "note": "Levels 1-11 = 90. Levels 12-22 = 60 (power and level 22 stat unverified, see provenance.note)."
+        }
+      }
+    },
+    {
+      "name": "hero-xp",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/hero-xp.json",
+      "sha256": "79a5e254cc6bcee0a7342c5797ae5c9ba67486e00928028e055b4ce18620b2a7",
+      "metadata": {
+        "dataset": "kingshot-hero-xp",
+        "title": "Kingshot Hero Level XP & Deployment Capacity",
+        "description": "XP required to reach each hero level and the deployment capacity at that level.",
+        "count": 80,
+        "provenance": {
+          "sources": [
+            "kingshot-data.com/guides/hero-level/",
+            "https://kingshot.fandom.com/wiki/Hero_XP_Requirements"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 85,
+          "verified": "2026-11-20",
+          "note": "XP and deployment capacity for all 80 levels match both kingshot-data.com and the fandom wiki (checked 2026-11-20, 160 of 160 values each). Not checked in the game; the publisher Help Center has no table for this."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/hero-xp.json",
+        "updated": "2026-11-20"
+      }
+    },
+    {
+      "name": "shards",
+      "status": "downloaded",
+      "url": "https://kingshotpro.com/data/shards.json",
+      "sha256": "a3d260bf4844c26915324e69b5698110fa06ea3ef55943bb8905daa252068b72",
+      "metadata": {
+        "dataset": "kingshot-hero-shards",
+        "title": "Kingshot Hero Shard (Star-Up) Costs",
+        "description": "Shards required to reach each star level (1 to 5). One table for every rarity: the fan sources list a single progression. The first row includes the 10 shards that recruit a standard hero.",
+        "provenance": {
+          "sources": [
+            "https://kingshot.fandom.com/wiki/Hero_Star_Upgrade_Requirements",
+            "https://www.kingshotguide.com/calculator/hero-shard",
+            "https://www.kingshotmastery.com/tools/hero-ascension-calculator"
+          ],
+          "confidence": "scored",
+          "accuracyScore": 75,
+          "verified": "2026-11-20",
+          "note": "Reaching 1 to 5 stars costs 20, 40, 115, 300 and 600 shards (1,075 in all, 1,065 after recruiting). The fandom wiki, kingshotguide.com and kingshotmastery.com agree (read 2026-11-20); none is the game itself, and the publisher Help Center has no table for it. Amadeus and Chenko cost more to recruit. Replaces the earlier ten-tier-per-rarity table, which no source supports."
+        },
+        "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+        "canonical": "https://kingshotpro.com/data/shards.json",
+        "updated": "2026-11-20"
+      }
+    }
+  ]
+}

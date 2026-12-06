@@ -1,0 +1,2903 @@
+{
+  "_meta": {
+    "dataset": "kingshot-war-academy",
+    "title": "Kingshot War Academy (Research) Costs",
+    "description": "War Academy research technologies with per-level gold, Truegold dust and time. The bread, wood, stone and iron columns are 0 because they are not recorded (see the note). Cavalry and Archer techs mirror Infantry costs.",
+    "count": 30,
+    "provenance": {
+      "sources": [
+        "https://kingshot-data.com/war-academy-tech/truegold-infantry/",
+        "https://kingshot.net/database/war-academy"
+      ],
+      "confidence": "scored",
+      "accuracyScore": 60,
+      "verified": "2026-11-20",
+      "note": "UNVERIFIED: bread, wood, stone and iron are 0 here and in the calculator, meaning not recorded. kingshot.net lists amounts for them (Truegold Battalion level 1: 300K bread, 300K wood, 60K stone, 15K iron); kingshot-data.com lists only gold and Truegold dust. No source settles it (read 2026-11-20), so none is shown. Gold, dust and time are as in the calculator. Cavalry and Archer technologies use the same costs as Infantry with different stat benefits."
+    },
+    "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+    "canonical": "https://kingshotpro.com/data/war-academy.json",
+    "updated": "2026-11-20"
+  },
+  "technologies": [
+    {
+      "id": "truegold-battalion",
+      "name": "Truegold Battalion",
+      "category": "Infantry",
+      "benefit": "+200 Deploy Cap/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 5000,
+          "truegoldDust": 16,
+          "timeSec": 480
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 8000,
+          "truegoldDust": 25,
+          "timeSec": 768
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 13000,
+          "truegoldDust": 41,
+          "timeSec": 1248
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 21000,
+          "truegoldDust": 68,
+          "timeSec": 2064
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 108,
+          "timeSec": 3240
+        }
+      ]
+    },
+    {
+      "id": "truegold-shields",
+      "name": "Truegold Shields",
+      "category": "Infantry",
+      "benefit": "Infantry Health",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1800
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-blades",
+      "name": "Truegold Blades",
+      "category": "Infantry",
+      "benefit": "Infantry Lethality",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1680
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries",
+      "name": "Truegold Legionaries",
+      "category": "Infantry",
+      "benefit": "Rally Squad Cap",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 23000,
+          "truegoldDust": 83,
+          "timeSec": 1760
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 28000,
+          "truegoldDust": 102,
+          "timeSec": 2165
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 125,
+          "timeSec": 2640
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 41000,
+          "truegoldDust": 150,
+          "timeSec": 3168
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 51000,
+          "truegoldDust": 184,
+          "timeSec": 3872
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 225,
+          "timeSec": 4752
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 76000,
+          "truegoldDust": 276,
+          "timeSec": 5808
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 93000,
+          "truegoldDust": 334,
+          "timeSec": 7041
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 110000,
+          "truegoldDust": 418,
+          "timeSec": 8800
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 502,
+          "timeSec": 10562
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 602,
+          "timeSec": 12674
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 200000,
+          "truegoldDust": 744,
+          "timeSec": 15666
+        }
+      ]
+    },
+    {
+      "id": "truegold-mauls",
+      "name": "Truegold Mauls",
+      "category": "Infantry",
+      "benefit": "Infantry Attack",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-plating",
+      "name": "Truegold Plating",
+      "category": "Infantry",
+      "benefit": "Infantry Defense",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry",
+      "name": "Truegold Infantry",
+      "category": "Infantry",
+      "benefit": "Unlock T11 Infantry",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1000000,
+          "truegoldDust": 2236,
+          "timeSec": 131500
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-healing",
+      "name": "TG Infantry Healing",
+      "category": "Infantry",
+      "benefit": "-5% Heal Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-aid",
+      "name": "TG Infantry Aid",
+      "category": "Infantry",
+      "benefit": "-1.5% Heal Time/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 51,
+          "timeSec": 1500
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 20000,
+          "truegoldDust": 68,
+          "timeSec": 2025
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 94,
+          "timeSec": 2775
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 37000,
+          "truegoldDust": 127,
+          "timeSec": 3750
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 50000,
+          "truegoldDust": 170,
+          "timeSec": 5025
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 67000,
+          "truegoldDust": 229,
+          "timeSec": 6750
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 306,
+          "timeSec": 9000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 120000,
+          "truegoldDust": 418,
+          "timeSec": 12300
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 561,
+          "timeSec": 16500
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 220000,
+          "truegoldDust": 765,
+          "timeSec": 22500
+        }
+      ]
+    },
+    {
+      "id": "truegold-infantry-training",
+      "name": "TG Infantry Training",
+      "category": "Infantry",
+      "benefit": "-5% Train Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-battalion-cav",
+      "name": "TG Battalion (Cav)",
+      "category": "Cavalry",
+      "benefit": "+200 Deploy Cap/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 5000,
+          "truegoldDust": 16,
+          "timeSec": 480
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 8000,
+          "truegoldDust": 25,
+          "timeSec": 768
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 13000,
+          "truegoldDust": 41,
+          "timeSec": 1248
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 21000,
+          "truegoldDust": 68,
+          "timeSec": 2064
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 108,
+          "timeSec": 3240
+        }
+      ]
+    },
+    {
+      "id": "truegold-farriery",
+      "name": "Truegold Farriery",
+      "category": "Cavalry",
+      "benefit": "Cavalry Health",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1800
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-charge",
+      "name": "Truegold Charge",
+      "category": "Cavalry",
+      "benefit": "Cavalry Lethality",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1680
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries-cav",
+      "name": "TG Legionaries (Cav)",
+      "category": "Cavalry",
+      "benefit": "Rally Squad Cap",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 23000,
+          "truegoldDust": 83,
+          "timeSec": 1760
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 28000,
+          "truegoldDust": 102,
+          "timeSec": 2165
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 125,
+          "timeSec": 2640
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 41000,
+          "truegoldDust": 150,
+          "timeSec": 3168
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 51000,
+          "truegoldDust": 184,
+          "timeSec": 3872
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 225,
+          "timeSec": 4752
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 76000,
+          "truegoldDust": 276,
+          "timeSec": 5808
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 93000,
+          "truegoldDust": 334,
+          "timeSec": 7041
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 110000,
+          "truegoldDust": 418,
+          "timeSec": 8800
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 502,
+          "timeSec": 10562
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 602,
+          "timeSec": 12674
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 200000,
+          "truegoldDust": 744,
+          "timeSec": 15666
+        }
+      ]
+    },
+    {
+      "id": "truegold-lances",
+      "name": "Truegold Lances",
+      "category": "Cavalry",
+      "benefit": "Cavalry Attack",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-platecraft",
+      "name": "Truegold Platecraft",
+      "category": "Cavalry",
+      "benefit": "Cavalry Defense",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry",
+      "name": "Truegold Cavalry",
+      "category": "Cavalry",
+      "benefit": "Unlock T11 Cavalry",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1000000,
+          "truegoldDust": 2236,
+          "timeSec": 131500
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-healing",
+      "name": "TG Cavalry Healing",
+      "category": "Cavalry",
+      "benefit": "-5% Heal Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-aid",
+      "name": "TG Cavalry Aid",
+      "category": "Cavalry",
+      "benefit": "-1.5% Heal Time/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 51,
+          "timeSec": 1500
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 20000,
+          "truegoldDust": 68,
+          "timeSec": 2025
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 94,
+          "timeSec": 2775
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 37000,
+          "truegoldDust": 127,
+          "timeSec": 3750
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 50000,
+          "truegoldDust": 170,
+          "timeSec": 5025
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 67000,
+          "truegoldDust": 229,
+          "timeSec": 6750
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 306,
+          "timeSec": 9000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 120000,
+          "truegoldDust": 418,
+          "timeSec": 12300
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 561,
+          "timeSec": 16500
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 220000,
+          "truegoldDust": 765,
+          "timeSec": 22500
+        }
+      ]
+    },
+    {
+      "id": "truegold-cavalry-training",
+      "name": "TG Cavalry Training",
+      "category": "Cavalry",
+      "benefit": "-5% Train Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-battalion-arc",
+      "name": "TG Battalion (Arc)",
+      "category": "Archer",
+      "benefit": "+200 Deploy Cap/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 5000,
+          "truegoldDust": 16,
+          "timeSec": 480
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 8000,
+          "truegoldDust": 25,
+          "timeSec": 768
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 13000,
+          "truegoldDust": 41,
+          "timeSec": 1248
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 21000,
+          "truegoldDust": 68,
+          "timeSec": 2064
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 108,
+          "timeSec": 3240
+        }
+      ]
+    },
+    {
+      "id": "truegold-bracers",
+      "name": "Truegold Bracers",
+      "category": "Archer",
+      "benefit": "Archer Health",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1800
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-bows",
+      "name": "Truegold Bows",
+      "category": "Archer",
+      "benefit": "Archer Lethality",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 10000,
+          "truegoldDust": 40,
+          "timeSec": 1200
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 14000,
+          "truegoldDust": 56,
+          "timeSec": 1680
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 74,
+          "timeSec": 2220
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 25000,
+          "truegoldDust": 102,
+          "timeSec": 3060
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 136,
+          "timeSec": 4080
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 46000,
+          "truegoldDust": 184,
+          "timeSec": 5520
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 248,
+          "timeSec": 7440
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 83000,
+          "truegoldDust": 334,
+          "timeSec": 10020
+        }
+      ]
+    },
+    {
+      "id": "truegold-legionaries-arc",
+      "name": "TG Legionaries (Arc)",
+      "category": "Archer",
+      "benefit": "Rally Squad Cap",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 23000,
+          "truegoldDust": 83,
+          "timeSec": 1760
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 28000,
+          "truegoldDust": 102,
+          "timeSec": 2165
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 34000,
+          "truegoldDust": 125,
+          "timeSec": 2640
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 41000,
+          "truegoldDust": 150,
+          "timeSec": 3168
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 51000,
+          "truegoldDust": 184,
+          "timeSec": 3872
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 62000,
+          "truegoldDust": 225,
+          "timeSec": 4752
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 76000,
+          "truegoldDust": 276,
+          "timeSec": 5808
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 93000,
+          "truegoldDust": 334,
+          "timeSec": 7041
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 110000,
+          "truegoldDust": 418,
+          "timeSec": 8800
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 502,
+          "timeSec": 10562
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 602,
+          "timeSec": 12674
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 200000,
+          "truegoldDust": 744,
+          "timeSec": 15666
+        }
+      ]
+    },
+    {
+      "id": "truegold-arrows",
+      "name": "Truegold Arrows",
+      "category": "Archer",
+      "benefit": "Archer Attack",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-vests",
+      "name": "Truegold Vests",
+      "category": "Archer",
+      "benefit": "Archer Defense",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 54,
+          "timeSec": 1135
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 18000,
+          "truegoldDust": 66,
+          "timeSec": 1397
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 22000,
+          "truegoldDust": 81,
+          "timeSec": 1703
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 97,
+          "timeSec": 2044
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 33000,
+          "truegoldDust": 118,
+          "timeSec": 2498
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 145,
+          "timeSec": 3066
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 49000,
+          "truegoldDust": 178,
+          "timeSec": 3748
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 60000,
+          "truegoldDust": 216,
+          "timeSec": 4542
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 270,
+          "timeSec": 5678
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 324,
+          "timeSec": 6814
+        },
+        {
+          "level": 11,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 388,
+          "timeSec": 8176
+        },
+        {
+          "level": 12,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 480,
+          "timeSec": 10107
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer",
+      "name": "Truegold Archer",
+      "category": "Archer",
+      "benefit": "Unlock T11 Archer",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 1000000,
+          "truegoldDust": 2236,
+          "timeSec": 131500
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-healing",
+      "name": "TG Archer Healing",
+      "category": "Archer",
+      "benefit": "-5% Heal Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-training",
+      "name": "TG Archer Training",
+      "category": "Archer",
+      "benefit": "-5% Train Cost/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 30000,
+          "truegoldDust": 102,
+          "timeSec": 3000
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 40000,
+          "truegoldDust": 137,
+          "timeSec": 4050
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 55000,
+          "truegoldDust": 188,
+          "timeSec": 5550
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 75000,
+          "truegoldDust": 255,
+          "timeSec": 7500
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 100000,
+          "truegoldDust": 341,
+          "timeSec": 10050
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 130000,
+          "truegoldDust": 459,
+          "timeSec": 13500
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 180000,
+          "truegoldDust": 612,
+          "timeSec": 18000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 240000,
+          "truegoldDust": 836,
+          "timeSec": 24600
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 330000,
+          "truegoldDust": 1100,
+          "timeSec": 33000
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 450000,
+          "truegoldDust": 1500,
+          "timeSec": 45000
+        }
+      ]
+    },
+    {
+      "id": "truegold-archer-aid",
+      "name": "TG Archer Aid",
+      "category": "Archer",
+      "benefit": "-1.5% Heal Time/lv",
+      "levels": [
+        {
+          "level": 1,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 15000,
+          "truegoldDust": 51,
+          "timeSec": 1500
+        },
+        {
+          "level": 2,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 20000,
+          "truegoldDust": 68,
+          "timeSec": 2025
+        },
+        {
+          "level": 3,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 27000,
+          "truegoldDust": 94,
+          "timeSec": 2775
+        },
+        {
+          "level": 4,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 37000,
+          "truegoldDust": 127,
+          "timeSec": 3750
+        },
+        {
+          "level": 5,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 50000,
+          "truegoldDust": 170,
+          "timeSec": 5025
+        },
+        {
+          "level": 6,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 67000,
+          "truegoldDust": 229,
+          "timeSec": 6750
+        },
+        {
+          "level": 7,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 90000,
+          "truegoldDust": 306,
+          "timeSec": 9000
+        },
+        {
+          "level": 8,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 120000,
+          "truegoldDust": 418,
+          "timeSec": 12300
+        },
+        {
+          "level": 9,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 160000,
+          "truegoldDust": 561,
+          "timeSec": 16500
+        },
+        {
+          "level": 10,
+          "food": 0,
+          "wood": 0,
+          "stone": 0,
+          "iron": 0,
+          "gold": 220000,
+          "truegoldDust": 765,
+          "timeSec": 22500
+        }
+      ]
+    }
+  ]
+}

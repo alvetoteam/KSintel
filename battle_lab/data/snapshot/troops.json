@@ -1,0 +1,247 @@
+{
+  "_meta": {
+    "dataset": "kingshot-troops",
+    "title": "Kingshot Troop Training Data",
+    "description": "Per-troop training cost (food/wood/stone/iron), time, and event points (HoG/KvK/TSG) for Infantry, Cavalry and Archer, tiers T1–T5.",
+    "count": 15,
+    "provenance": {
+      "sources": [
+        "Community estimates (KingshotPro): costs, times, HoG and TSG points",
+        "In-game KvK Point Sources, Hero Development stage, Kingdom #2312, October 2026: KvK points per troop (docs/research/KVK_PREP_POINT_SOURCES_2026-10.md)"
+      ],
+      "confidence": "scored",
+      "accuracyScore": 70,
+      "note": "Costs, times, HoG and TSG points are community estimates (status \"EST\" on every row), not yet confirmed in-game. KvK points per troop (pts.kvk: 3, 4, 5, 8, 12 for T1–T5) were read off the game's KvK Point Sources list on 2026-10-14; they score only in the Hero Development stage. Event-point values are calculator defaults, adjustable by the user."
+    },
+    "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+    "canonical": "https://kingshotpro.com/data/troops.json",
+    "updated": "2026-10-14"
+  },
+  "troops": {
+    "infantry": {
+      "name": "Infantry",
+      "tiers": {
+        "t1": {
+          "label": "T1 Infantry",
+          "food": 80,
+          "wood": 80,
+          "stone": 0,
+          "iron": 0,
+          "timeSec": 12,
+          "pts": {
+            "hog": 1,
+            "kvk": 3,
+            "tsg": 1
+          },
+          "status": "EST"
+        },
+        "t2": {
+          "label": "T2 Infantry",
+          "food": 150,
+          "wood": 150,
+          "stone": 60,
+          "iron": 0,
+          "timeSec": 45,
+          "pts": {
+            "hog": 2,
+            "kvk": 4,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t3": {
+          "label": "T3 Infantry",
+          "food": 400,
+          "wood": 400,
+          "stone": 200,
+          "iron": 100,
+          "timeSec": 180,
+          "pts": {
+            "hog": 5,
+            "kvk": 5,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t4": {
+          "label": "T4 Infantry",
+          "food": 1200,
+          "wood": 1200,
+          "stone": 600,
+          "iron": 400,
+          "timeSec": 600,
+          "pts": {
+            "hog": 10,
+            "kvk": 8,
+            "tsg": 4
+          },
+          "status": "EST"
+        },
+        "t5": {
+          "label": "T5 Infantry",
+          "food": 3500,
+          "wood": 3500,
+          "stone": 2000,
+          "iron": 1500,
+          "timeSec": 1800,
+          "pts": {
+            "hog": 25,
+            "kvk": 12,
+            "tsg": 10
+          },
+          "status": "EST"
+        }
+      }
+    },
+    "cavalry": {
+      "name": "Cavalry",
+      "tiers": {
+        "t1": {
+          "label": "T1 Cavalry",
+          "food": 80,
+          "wood": 0,
+          "stone": 80,
+          "iron": 0,
+          "timeSec": 12,
+          "pts": {
+            "hog": 1,
+            "kvk": 3,
+            "tsg": 1
+          },
+          "status": "EST"
+        },
+        "t2": {
+          "label": "T2 Cavalry",
+          "food": 150,
+          "wood": 60,
+          "stone": 150,
+          "iron": 0,
+          "timeSec": 45,
+          "pts": {
+            "hog": 2,
+            "kvk": 4,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t3": {
+          "label": "T3 Cavalry",
+          "food": 400,
+          "wood": 100,
+          "stone": 400,
+          "iron": 200,
+          "timeSec": 180,
+          "pts": {
+            "hog": 5,
+            "kvk": 5,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t4": {
+          "label": "T4 Cavalry",
+          "food": 1200,
+          "wood": 400,
+          "stone": 1200,
+          "iron": 600,
+          "timeSec": 600,
+          "pts": {
+            "hog": 10,
+            "kvk": 8,
+            "tsg": 4
+          },
+          "status": "EST"
+        },
+        "t5": {
+          "label": "T5 Cavalry",
+          "food": 3500,
+          "wood": 1500,
+          "stone": 3500,
+          "iron": 2000,
+          "timeSec": 1800,
+          "pts": {
+            "hog": 25,
+            "kvk": 12,
+            "tsg": 10
+          },
+          "status": "EST"
+        }
+      }
+    },
+    "archer": {
+      "name": "Archer",
+      "tiers": {
+        "t1": {
+          "label": "T1 Archer",
+          "food": 80,
+          "wood": 0,
+          "stone": 0,
+          "iron": 80,
+          "timeSec": 12,
+          "pts": {
+            "hog": 1,
+            "kvk": 3,
+            "tsg": 1
+          },
+          "status": "EST"
+        },
+        "t2": {
+          "label": "T2 Archer",
+          "food": 150,
+          "wood": 0,
+          "stone": 60,
+          "iron": 150,
+          "timeSec": 45,
+          "pts": {
+            "hog": 2,
+            "kvk": 4,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t3": {
+          "label": "T3 Archer",
+          "food": 400,
+          "wood": 200,
+          "stone": 100,
+          "iron": 400,
+          "timeSec": 180,
+          "pts": {
+            "hog": 5,
+            "kvk": 5,
+            "tsg": 2
+          },
+          "status": "EST"
+        },
+        "t4": {
+          "label": "T4 Archer",
+          "food": 1200,
+          "wood": 600,
+          "stone": 400,
+          "iron": 1200,
+          "timeSec": 600,
+          "pts": {
+            "hog": 10,
+            "kvk": 8,
+            "tsg": 4
+          },
+          "status": "EST"
+        },
+        "t5": {
+          "label": "T5 Archer",
+          "food": 3500,
+          "wood": 2000,
+          "stone": 1500,
+          "iron": 3500,
+          "timeSec": 1800,
+          "pts": {
+            "hog": 25,
+            "kvk": 12,
+            "tsg": 10
+          },
+          "status": "EST"
+        }
+      }
+    }
+  }
+}

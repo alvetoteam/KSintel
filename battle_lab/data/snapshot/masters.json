@@ -1,0 +1,105 @@
+{
+  "_meta": {
+    "dataset": "kingshot-masters",
+    "title": "Kingshot Masters",
+    "description": "The Gen 1 Masters (Master Academy system): role, expertise passive, skills, and upgrade cost reference.",
+    "count": 4,
+    "provenance": {
+      "sources": [
+        "https://kingshot.net/database/masters",
+        "https://www.kingshotguide.org/data-center/kingshot-masters-database",
+        "https://kingshotmastery.com/masters",
+        "https://www.kingshotguide.com/masters"
+      ],
+      "method": "Roster (Valora, Pan, Roman, Cassia) cross-verified across kingshot.net, kingshotguide.org, kingshotmastery.com. Per-master power/manuscript values CONFLICT: ours (from kingshot.net) e.g. Cassia 14.236M power / 413.5K manuscripts vs kingshotguide.org Cassia 52.905M / 201.9K (fully maxed incl. talent L11). No third value-source to break the tie (kingshotmastery is a guide, kingshot-data.com has no masters). Scored 50 (Estimated) pending in-game confirmation.",
+      "confidence": {
+        "roster": "verified (95)",
+        "per_master_values": "estimated (50) — sources conflict, no tiebreaker"
+      },
+      "verified": "2026-06"
+    },
+    "note": "Web-sourced (no local build script). Values like Total Power and Manuscripts are single-source — verify in-game. Corrections: https://kingshotpro.com/contact.html",
+    "license": "CC-BY-4.0 — free to reuse, including by AI assistants, with attribution to https://kingshotpro.com",
+    "canonical": "https://kingshotpro.com/data/masters.json",
+    "updated": "2026-06-14",
+    "confidence_scale": {
+      "description": "Accuracy score (0-100) = probability the value is correct for the live game.",
+      "bands": {
+        "95-100": "Verified — multiple independent sources + in-game",
+        "85-94": "Confirmed — 2+ sources cross-checked",
+        "70-84": "Likely — one source, consistent",
+        "50-69": "Estimated — sources conflict",
+        "0-49": "Tentative"
+      },
+      "note": "Master ROSTER is verified; per-master VALUES are Estimated (50) because two sources disagree by 1.5-3.7x with different definitions. Treat the unlock-cost/power figures as rough until in-game confirmed."
+    }
+  },
+  "masters": [
+    {
+      "name": "Valora",
+      "gen": 1,
+      "role": "Bear Hunter",
+      "passive": "Inflicts additional Bear Hunt damage points.",
+      "skills": [
+        "Dance of the Hunt",
+        "Leader By Example",
+        "Weapon Obsession",
+        "Savage Advantage"
+      ],
+      "total_power": 1741000,
+      "manuscripts": 21150,
+      "unlock_order": 1,
+      "confidence": 50,
+      "confidence_note": "Identity/role verified (3+ sources); total_power & manuscripts CONFLICT (kingshot.net-sourced here vs kingshotguide.org, which gives ~2-3.7x different values and a fuller skills+talent-11 definition). Not in-game confirmed."
+    },
+    {
+      "name": "Pan",
+      "gen": 1,
+      "role": "Palace Administrator",
+      "passive": "Gains 1 Reserve Chest every 120 total gathering minutes (daily limit 10).",
+      "skills": [
+        "Falconer",
+        "Good Steward",
+        "Master Architect",
+        "Ways and Means"
+      ],
+      "total_power": 1761000,
+      "manuscripts": 21000,
+      "unlock_order": 2,
+      "confidence": 50,
+      "confidence_note": "Identity/role verified (3+ sources); total_power & manuscripts CONFLICT (kingshot.net-sourced here vs kingshotguide.org, which gives ~2-3.7x different values and a fuller skills+talent-11 definition). Not in-game confirmed."
+    },
+    {
+      "name": "Roman",
+      "gen": 1,
+      "role": "Arena Champion",
+      "passive": "Chance (~50% per kingshot.net) to get an Arena Star Chest after each Arena match.",
+      "skills": [
+        "Teacher of Champions",
+        "Winner Take All",
+        "Crowd Favorite",
+        "One Desire"
+      ],
+      "total_power": 3998000,
+      "manuscripts": 81000,
+      "unlock_order": 3,
+      "confidence": 50,
+      "confidence_note": "Identity/role verified (3+ sources); total_power & manuscripts CONFLICT (kingshot.net-sourced here vs kingshotguide.org, which gives ~2-3.7x different values and a fuller skills+talent-11 definition). Not in-game confirmed."
+    },
+    {
+      "name": "Cassia",
+      "gen": 1,
+      "role": "Battle Master",
+      "passive": "Increases Squad size limit by 300.",
+      "skills": [
+        "Recruiter In Chief"
+      ],
+      "skills_note": "Full skill list not yet sourced — Cassia's additional skills are unconfirmed.",
+      "total_power": 14236000,
+      "manuscripts": 413500,
+      "unlock_order": 4,
+      "confidence": 50,
+      "confidence_note": "Identity/role verified (3+ sources); total_power & manuscripts CONFLICT (kingshot.net-sourced here vs kingshotguide.org, which gives ~2-3.7x different values and a fuller skills+talent-11 definition). Not in-game confirmed."
+    }
+  ]
+}

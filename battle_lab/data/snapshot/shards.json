@@ -1,0 +1,98 @@
+{
+  "_meta": {
+    "dataset": "kingshot-hero-shards",
+    "title": "Kingshot Hero Shard (Star-Up) Costs",
+    "description": "Shards required to reach each star level (1 to 5). One table for every rarity: the fan sources list a single progression. The first row includes the 10 shards that recruit a standard hero.",
+    "provenance": {
+      "sources": [
+        "https://kingshot.fandom.com/wiki/Hero_Star_Upgrade_Requirements",
+        "https://www.kingshotguide.com/calculator/hero-shard",
+        "https://www.kingshotmastery.com/tools/hero-ascension-calculator"
+      ],
+      "confidence": "scored",
+      "accuracyScore": 75,
+      "verified": "2026-11-20",
+      "note": "Reaching 1 to 5 stars costs 20, 40, 115, 300 and 600 shards (1,075 in all, 1,065 after recruiting). The fandom wiki, kingshotguide.com and kingshotmastery.com agree (read 2026-11-20); none is the game itself, and the publisher Help Center has no table for it. Amadeus and Chenko cost more to recruit. Replaces the earlier ten-tier-per-rarity table, which no source supports."
+    },
+    "license": "CC-BY-4.0 — attribute to https://kingshotpro.com",
+    "canonical": "https://kingshotpro.com/data/shards.json",
+    "updated": "2026-11-20"
+  },
+  "shardCosts": {
+    "epic": {
+      "label": "Epic Hero Shards",
+      "tiers": [
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          40
+        ],
+        [
+          3,
+          115
+        ],
+        [
+          4,
+          300
+        ],
+        [
+          5,
+          600
+        ]
+      ]
+    },
+    "legendary": {
+      "label": "Legendary Hero Shards",
+      "tiers": [
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          40
+        ],
+        [
+          3,
+          115
+        ],
+        [
+          4,
+          300
+        ],
+        [
+          5,
+          600
+        ]
+      ]
+    },
+    "mythic": {
+      "label": "Mythic Hero Shards",
+      "tiers": [
+        [
+          1,
+          20
+        ],
+        [
+          2,
+          40
+        ],
+        [
+          3,
+          115
+        ],
+        [
+          4,
+          300
+        ],
+        [
+          5,
+          600
+        ]
+      ]
+    }
+  }
+}
