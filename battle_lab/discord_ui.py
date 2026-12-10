@@ -148,13 +148,13 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                     try:
                         focus=ai_vision.page_focus(ocr_page,index)
                         reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
-                        cache_digest=hashlib.sha256(digest+b"overview-ratio-v2:"+focus.encode()+reference.encode()).digest()
+                        cache_digest=hashlib.sha256(digest+b"hero-compare-v3:"+focus.encode()+reference.encode()).digest()
                         page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1
                             vision.append(page)
                         else:
-                            encoded=await asyncio.to_thread(ai_vision.image_data,payload)
+                            encoded=await asyncio.to_thread(ai_vision.image_data,payload,focus)
                             calls+=1
                             page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus,reference),timeout=min(45,max(0,deadline-loop.time())))
                             usage=[a+b for a,b in zip(usage,tokens)]

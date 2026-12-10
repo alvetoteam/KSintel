@@ -1,0 +1,11 @@
+# Hero Comparison data contract
+- Source screenshot: compare left/right independently; record one hero per troop class even when portrait identity is unknown.
+- Four slots: helmet, gloves, armor, boots. Keep visible rarity, displayed plus number and displayed Lv number separately; no automatic mapping from red display numbers to absolute gear enhancement.
+- Record raw exclusive widget +0–10, not the 0–5 skill level expected by the older simulator. Never infer expedition skill levels from hero level or star count.
+- Known Expedition skill names from existing partial leader catalog; no complete numerical hero gear or widget ladder yet. Do not double count the displayed Stat Bonuses.
+- Sources for mechanics, not imported complete stat tables:
+  - https://kingshotwiki.com/hero-gears/hero-gear/
+  - https://ks-toolkit.com/data/gear/hero-gear/
+  - https://ks-toolkit.com/guides/exclusive-gear/
+  - https://kingshot.net/heroes
+- Still missing: verified art templates, per-level normal gear stats, exact red imbuement mapping, complete hero-specific expedition skill levels and widget effect tables. Current model only supports selected heroes and effects. No automatic damage forecast from these visual observations alone.

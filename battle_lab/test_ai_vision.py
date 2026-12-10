@@ -65,3 +65,21 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(str(p["attack"]),"117.50")
         self.assertEqual(p["health"],177)
         self.assertIsNone(piece_values(read_piece({"slot":"cloak","tier":"T2","stars":0}))["attack"])
+
+    def test_hero_comparison(self):
+        from battle_lab.ai_vision import page_focus
+        from battle_lab.hero_comparison import read_hero,format_heroes,collect
+        self.assertEqual(page_focus({"sections":["governor gear","hero comparison"]},2),"gear_heroes")
+        r=read_hero({"type":"infantry","name":"Triton","hero_level":80,"stars":5,"widget_level":10,"gear":{"helmet":["red",100,17],"gloves":["red",100,20],"armor":["red",100,20],"boots":["red",100,17]}})
+        self.assertEqual(r["widget_level"],10)
+        self.assertEqual(r["gear"]["helmet"],["red",100,17])
+        self.assertIsNone(r["skills"])
+        out=" ".join(format_heroes([r]))
+        self.assertIn("Command of Power Lv.?",out)
+        self.assertIn("Widget +10",out)
+        self.assertIn("Helmet (Lethality) red +100 Lv.17",out)
+        self.assertIsNone(read_hero({"type":"archer","name":"Triton"})["name"])
+        self.assertIsNone(collect([r,dict(r,widget_level=9)])[0]["widget_level"])
+        p=parse_reply(json.dumps({"left":{"hero_comparison":[r]}}))
+        self.assertEqual(p["left"]["hero_comparison"][0]["hero_level"],80)
+        self.assertIn("Hero Comparison"," ".join(format_vision([p],[],[0,0],1,None).splitlines()))
