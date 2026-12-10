@@ -45,6 +45,57 @@ def verify_image(payload):
         img.verify()
         return width
 
+def split_report(text,limit=1700):
+    """Discord-safe chunks, including UTF-16 characters such as emoji."""
+    chunks=[]
+    start=0
+    units=0
+    for pos,ch in enumerate(text):
+        width=2 if ord(ch)>0xffff else 1
+        if units+width>limit:
+            chunks.append(text[start:pos])
+            start=pos
+            units=0
+        units+=width
+    if start<len(text):
+        chunks.append(text[start:])
+    return chunks
+
+async def deliver_report(i,desc,detail=None):
+    """Keep the primary result private and visible without file uploads.
+    Fall back to text if Discord rejects embeds; never repeat paid AI calls."""
+    text="**KSintel | Battle Analyzer**\n"+desc
+    if detail:
+        text+="\n\n**AI Vision | Experimental**\n"+detail
+    chunks=split_report(text)
+    mentions=discord.AllowedMentions.none()
+    def embeds(parts,offset):
+        return [discord.Embed(title=f"Battle Analyzer | Part {offset+n+1}",description=part,color=0xD4AF37) for n,part in enumerate(parts)]
+    try:
+        await i.edit_original_response(content=None,embeds=embeds(chunks[:3],0),attachments=[],allowed_mentions=mentions)
+    except Exception as exc:
+        log.warning("Battle Lab embed delivery failed: %s status=%s code=%s",type(exc).__name__,getattr(exc,"status",None),getattr(exc,"code",None))
+        try:
+            await i.edit_original_response(content=chunks[0],embeds=[],attachments=[],allowed_mentions=mentions)
+        except Exception as fallback:
+            log.warning("Battle Lab original response failed: %s status=%s code=%s",type(fallback).__name__,getattr(fallback,"status",None),getattr(fallback,"code",None))
+            try:
+                await i.followup.send(chunks[0],ephemeral=True,allowed_mentions=mentions)
+            except Exception as final:
+                log.error("Battle Lab private delivery failed: %s status=%s code=%s",type(final).__name__,getattr(final,"status",None),getattr(final,"code",None))
+                return False
+        sent=1
+    else:
+        sent=min(3,len(chunks))
+    try:
+        for chunk in chunks[sent:]:
+            await i.followup.send(chunk,ephemeral=True,allowed_mentions=mentions)
+    except Exception as exc:
+        log.error("Battle Lab partial delivery: %s status=%s code=%s",type(exc).__name__,getattr(exc,"status",None),getattr(exc,"code",None))
+        return False
+    log.info("Battle Lab result delivered privately (%s parts)",len(chunks))
+    return True
+
 async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
     if not 1<=len(attachments)<=MAX_FILES or sum(a.size for a in attachments)>MAX_TOTAL or any(a.size>MAX_IMAGE for a in attachments):
         return await i.response.send_message(f"Upload 1–{MAX_FILES} screenshots, up to 10 MiB each and 40 MiB combined.",ephemeral=True)
@@ -57,6 +108,7 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
         usage=[0,0]
         calls=0
         ai_status=None
+        stop_reason=None
         use_ai=bool(use_ai and ai_vision.ready())
         ai_active=use_ai
         seen=set()
@@ -65,9 +117,11 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
         deadline=loop.time()+REPORT_TIMEOUT
         for index,a in enumerate(attachments,1):
             if not available():
-                return await i.edit_original_response(content="Battle Lab paused.")
+                stop_reason="Resource protection or manual pause; returning completed pages."
+                break
             if loop.time()>=deadline:
                 errors+=len(attachments)-index+1
+                stop_reason="Report time limit reached; returning completed pages."
                 break
             try:
                 payload=await asyncio.wait_for(a.read(),timeout=min(25,deadline-loop.time()))
@@ -92,7 +146,9 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                         page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded),timeout=min(45,max(0,deadline-loop.time())))
                         usage=[a+b for a,b in zip(usage,tokens)]
                         if page is not None: vision.append(page)
-                        else: ai_status="Some AI pages returned invalid or incomplete JSON."
+                        else:
+                            ai_status="Some AI pages returned invalid or incomplete JSON."
+                            log.warning("Battle Lab AI page %s: JSON not usable",index)
                     except Exception as exc:
                         ai_active=False
                         ai_status=(str(exc) if isinstance(exc,ai_vision.VisionError) else type(exc).__name__)+"; remaining pages use OCR only."
@@ -104,19 +160,29 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                 errors+=1
                 log.warning("Battle Lab page %s failed: %s",index,type(exc).__name__)
             if index<len(attachments):
-                await i.edit_original_response(content=f"Reading report pages: {index}/{len(attachments)}…")
-        if not pages and not use_ai:
-            return await i.edit_original_response(content="No pages could be read. Check image format and OCR settings.")
-        desc=await asyncio.to_thread(format_report,pages,len(attachments),errors,simulation) if pages else "OCR unavailable or no reliable OCR pages."
-        embeds=[discord.Embed(title="⚔️ KSintel | Battle Analyzer",description=desc,color=0xD4AF37).set_footer(text="Experimental OCR • No validated combat forecast")]
-        files=[]
+                try:
+                    await i.edit_original_response(content=f"Reading report pages: {index}/{len(attachments)} | OCR: {len(pages)} | AI: {len(vision)}…")
+                except Exception as exc:
+                    log.warning("Battle Lab progress delivery failed: %s status=%s code=%s",type(exc).__name__,getattr(exc,"status",None),getattr(exc,"code",None))
+                    stop_reason="Progress delivery failed; no further AI requests were sent."
+                    break
+        if not available() and not stop_reason:
+            stop_reason="Resource protection or manual pause; returning completed pages."
+        # Do not run expensive what-if optimization while protected. Deliver the
+        # collected observations and actual AI usage even if work was interrupted.
+        try:
+            desc=await asyncio.to_thread(format_report,pages,len(attachments),errors,simulation if not stop_reason else None) if pages else "OCR unavailable or no reliable OCR pages."
+        except Exception as exc:
+            log.warning("Battle Lab OCR formatting failed: %s",type(exc).__name__)
+            desc=f"OCR pages read: {len(pages)}/{len(attachments)}. Report formatting failed."
+        if stop_reason:
+            desc="**Partial report:** "+stop_reason+"\n\n"+desc
+        detail=None
         if use_ai:
-            if not available():
-                return await i.edit_original_response(content="Battle Lab paused.")
-            detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation))
+            try:
+                detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason))
+            except Exception as exc:
+                log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
+                detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
             log.info("Battle Lab AI: calls=%d parsed=%d input=%d output=%d",calls,len(vision),*usage)
-            if len(detail)>1800:
-                files.append(discord.File(io.BytesIO(detail.encode("utf-8")),filename="battle_ai_report.txt"))
-                detail=detail[:1700]+"\n… Full AI report attached."
-            embeds.append(discord.Embed(title="AI Vision | Experimental",description=detail,color=0x5865F2))
-        await i.edit_original_response(content=None,embeds=embeds,attachments=files,allowed_mentions=discord.AllowedMentions.none())
+        await deliver_report(i,desc,detail)
