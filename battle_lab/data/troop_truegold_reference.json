@@ -1,0 +1,671 @@
+{
+  "status": "community_display_stats_not_engine_coefficients",
+  "retrieved": "2026-12-10",
+  "sources": {
+    "infantry": "https://ks-toolkit.com/data/troops/infantry/",
+    "cavalry": "https://ks-toolkit.com/data/troops/cavalry/",
+    "archer": "https://ks-toolkit.com/data/troops/archer/"
+  },
+  "rows": [
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 0,
+      "attack": 10,
+      "defense": 13,
+      "health": 15,
+      "lethality": 10,
+      "power": 66
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 1,
+      "attack": 11,
+      "defense": 14,
+      "health": 16,
+      "lethality": 10,
+      "power": 71
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 2,
+      "attack": 12,
+      "defense": 16,
+      "health": 17,
+      "lethality": 11,
+      "power": 76
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 3,
+      "attack": 13,
+      "defense": 17,
+      "health": 18,
+      "lethality": 12,
+      "power": 83
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 4,
+      "attack": 13,
+      "defense": 18,
+      "health": 19,
+      "lethality": 13,
+      "power": 88
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 5,
+      "attack": 14,
+      "defense": 20,
+      "health": 20,
+      "lethality": 13,
+      "power": 94
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 6,
+      "attack": 14,
+      "defense": 21,
+      "health": 21,
+      "lethality": 13,
+      "power": 99
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 7,
+      "attack": 15,
+      "defense": 22,
+      "health": 22,
+      "lethality": 14,
+      "power": 104
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 8,
+      "attack": 15,
+      "defense": 23,
+      "health": 23,
+      "lethality": 15,
+      "power": 110
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 9,
+      "attack": 16,
+      "defense": 25,
+      "health": 24,
+      "lethality": 15,
+      "power": 115
+    },
+    {
+      "type": "infantry",
+      "tier": 10,
+      "truegold": 10,
+      "attack": 18,
+      "defense": 26,
+      "health": 25,
+      "lethality": 16,
+      "power": 121
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 0,
+      "attack": 12,
+      "defense": 15,
+      "health": 17,
+      "lethality": 12,
+      "power": 80
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 1,
+      "attack": 13,
+      "defense": 16,
+      "health": 18,
+      "lethality": 12,
+      "power": 86
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 2,
+      "attack": 14,
+      "defense": 17,
+      "health": 19,
+      "lethality": 13,
+      "power": 92
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 3,
+      "attack": 15,
+      "defense": 18,
+      "health": 20,
+      "lethality": 14,
+      "power": 100
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 4,
+      "attack": 15,
+      "defense": 19,
+      "health": 21,
+      "lethality": 15,
+      "power": 106
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 5,
+      "attack": 16,
+      "defense": 22,
+      "health": 22,
+      "lethality": 15,
+      "power": 114
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 6,
+      "attack": 17,
+      "defense": 23,
+      "health": 23,
+      "lethality": 16,
+      "power": 120
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 7,
+      "attack": 17,
+      "defense": 24,
+      "health": 24,
+      "lethality": 16,
+      "power": 126
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 8,
+      "attack": 18,
+      "defense": 25,
+      "health": 25,
+      "lethality": 17,
+      "power": 135
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 9,
+      "attack": 18,
+      "defense": 27,
+      "health": 26,
+      "lethality": 17,
+      "power": 141
+    },
+    {
+      "type": "infantry",
+      "tier": 11,
+      "truegold": 10,
+      "attack": 19,
+      "defense": 28,
+      "health": 27,
+      "lethality": 18,
+      "power": 148
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 0,
+      "attack": 13,
+      "defense": 11,
+      "health": 11,
+      "lethality": 14,
+      "power": 66
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 1,
+      "attack": 14,
+      "defense": 12,
+      "health": 11,
+      "lethality": 15,
+      "power": 71
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 2,
+      "attack": 16,
+      "defense": 13,
+      "health": 12,
+      "lethality": 16,
+      "power": 76
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 3,
+      "attack": 17,
+      "defense": 14,
+      "health": 13,
+      "lethality": 17,
+      "power": 83
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 4,
+      "attack": 18,
+      "defense": 14,
+      "health": 13,
+      "lethality": 18,
+      "power": 88
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 5,
+      "attack": 20,
+      "defense": 15,
+      "health": 14,
+      "lethality": 19,
+      "power": 94
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 6,
+      "attack": 21,
+      "defense": 15,
+      "health": 14,
+      "lethality": 20,
+      "power": 99
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 7,
+      "attack": 22,
+      "defense": 16,
+      "health": 15,
+      "lethality": 21,
+      "power": 104
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 8,
+      "attack": 23,
+      "defense": 17,
+      "health": 15,
+      "lethality": 22,
+      "power": 110
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 9,
+      "attack": 25,
+      "defense": 17,
+      "health": 16,
+      "lethality": 23,
+      "power": 115
+    },
+    {
+      "type": "cavalry",
+      "tier": 10,
+      "truegold": 10,
+      "attack": 26,
+      "defense": 19,
+      "health": 17,
+      "lethality": 24,
+      "power": 121
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 0,
+      "attack": 15,
+      "defense": 13,
+      "health": 13,
+      "lethality": 16,
+      "power": 80
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 1,
+      "attack": 16,
+      "defense": 14,
+      "health": 13,
+      "lethality": 17,
+      "power": 86
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 2,
+      "attack": 18,
+      "defense": 15,
+      "health": 14,
+      "lethality": 18,
+      "power": 92
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 3,
+      "attack": 19,
+      "defense": 16,
+      "health": 15,
+      "lethality": 19,
+      "power": 100
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 4,
+      "attack": 20,
+      "defense": 16,
+      "health": 15,
+      "lethality": 20,
+      "power": 106
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 5,
+      "attack": 22,
+      "defense": 17,
+      "health": 16,
+      "lethality": 21,
+      "power": 114
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 6,
+      "attack": 23,
+      "defense": 17,
+      "health": 16,
+      "lethality": 22,
+      "power": 120
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 7,
+      "attack": 24,
+      "defense": 18,
+      "health": 17,
+      "lethality": 23,
+      "power": 126
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 8,
+      "attack": 25,
+      "defense": 19,
+      "health": 17,
+      "lethality": 24,
+      "power": 135
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 9,
+      "attack": 27,
+      "defense": 19,
+      "health": 18,
+      "lethality": 25,
+      "power": 141
+    },
+    {
+      "type": "cavalry",
+      "tier": 11,
+      "truegold": 10,
+      "attack": 28,
+      "defense": 21,
+      "health": 20,
+      "lethality": 26,
+      "power": 148
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 0,
+      "attack": 14,
+      "defense": 10,
+      "health": 10,
+      "lethality": 15,
+      "power": 66
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 1,
+      "attack": 15,
+      "defense": 11,
+      "health": 11,
+      "lethality": 16,
+      "power": 71
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 2,
+      "attack": 17,
+      "defense": 12,
+      "health": 12,
+      "lethality": 17,
+      "power": 76
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 3,
+      "attack": 18,
+      "defense": 13,
+      "health": 13,
+      "lethality": 18,
+      "power": 83
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 4,
+      "attack": 19,
+      "defense": 14,
+      "health": 13,
+      "lethality": 19,
+      "power": 88
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 5,
+      "attack": 21,
+      "defense": 14,
+      "health": 14,
+      "lethality": 20,
+      "power": 94
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 6,
+      "attack": 22,
+      "defense": 15,
+      "health": 14,
+      "lethality": 21,
+      "power": 99
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 7,
+      "attack": 23,
+      "defense": 15,
+      "health": 15,
+      "lethality": 22,
+      "power": 104
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 8,
+      "attack": 24,
+      "defense": 16,
+      "health": 15,
+      "lethality": 23,
+      "power": 110
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 9,
+      "attack": 26,
+      "defense": 17,
+      "health": 16,
+      "lethality": 24,
+      "power": 115
+    },
+    {
+      "type": "archer",
+      "tier": 10,
+      "truegold": 10,
+      "attack": 27,
+      "defense": 19,
+      "health": 17,
+      "lethality": 25,
+      "power": 121
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 0,
+      "attack": 16,
+      "defense": 12,
+      "health": 12,
+      "lethality": 17,
+      "power": 80
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 1,
+      "attack": 17,
+      "defense": 13,
+      "health": 13,
+      "lethality": 18,
+      "power": 86
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 2,
+      "attack": 19,
+      "defense": 14,
+      "health": 14,
+      "lethality": 19,
+      "power": 92
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 3,
+      "attack": 20,
+      "defense": 15,
+      "health": 15,
+      "lethality": 20,
+      "power": 100
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 4,
+      "attack": 21,
+      "defense": 16,
+      "health": 15,
+      "lethality": 21,
+      "power": 106
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 5,
+      "attack": 23,
+      "defense": 16,
+      "health": 16,
+      "lethality": 22,
+      "power": 114
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 6,
+      "attack": 24,
+      "defense": 17,
+      "health": 16,
+      "lethality": 23,
+      "power": 120
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 7,
+      "attack": 25,
+      "defense": 18,
+      "health": 17,
+      "lethality": 24,
+      "power": 126
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 8,
+      "attack": 26,
+      "defense": 19,
+      "health": 18,
+      "lethality": 25,
+      "power": 135
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 9,
+      "attack": 28,
+      "defense": 19,
+      "health": 18,
+      "lethality": 26,
+      "power": 141
+    },
+    {
+      "type": "archer",
+      "tier": 11,
+      "truegold": 10,
+      "attack": 30,
+      "defense": 21,
+      "health": 20,
+      "lethality": 27,
+      "power": 148
+    }
+  ]
+}

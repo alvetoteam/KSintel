@@ -1,0 +1,246 @@
+{
+  "source": "https://kingshot.cloud/heroes",
+  "status": "name_generation_and_class_reference",
+  "heroes": [
+    {
+      "name": "Helga",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Amadeus",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Jabel",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Saul",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Zoe",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Hilde",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Marlin",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Eric",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Petra",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Jaeger",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Alcar",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Margot",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Rosa",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Long Fei",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Thrud",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Vivian",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Triton",
+      "generation": 6,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Sophia",
+      "generation": 6,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Yang",
+      "generation": 6,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Charles",
+      "generation": 7,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Ava",
+      "generation": 7,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Wee & Woo",
+      "generation": 7,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Diego",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Liz",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Luna",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Lotte",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "infantry"
+    },
+    {
+      "name": "Bayar",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Theia",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "archer"
+    },
+    {
+      "name": "Howard",
+      "generation": null,
+      "rarity": "epic",
+      "type": "infantry"
+    },
+    {
+      "name": "Gordon",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Quinn",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer"
+    },
+    {
+      "name": "Chenko",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Diana",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer"
+    },
+    {
+      "name": "Amane",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer"
+    },
+    {
+      "name": "Yeonwoo",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer"
+    },
+    {
+      "name": "Fahd",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry"
+    },
+    {
+      "name": "Forrest",
+      "generation": null,
+      "rarity": "rare",
+      "type": "infantry"
+    },
+    {
+      "name": "Seth",
+      "generation": null,
+      "rarity": "rare",
+      "type": "infantry"
+    },
+    {
+      "name": "Edwin",
+      "generation": null,
+      "rarity": "rare",
+      "type": "cavalry"
+    },
+    {
+      "name": "Olive",
+      "generation": null,
+      "rarity": "rare",
+      "type": "archer"
+    }
+  ]
+}

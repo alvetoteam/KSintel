@@ -82,3 +82,8 @@ Upload screenshots containing all twelve paired stat rows. Optionally paste a co
 ```
 
 Model sources: https://kingshotsim.com/damage-formula and https://kingshotsim.com/skillmod ; publisher rules: https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/ . The expected-value engine omits Truegold-specific procs, mixed tiers, unmodeled leader skills, and chance-specific hero effects. It compares a bounded grid of formations and a shortlist of available fixed-skill joiners, not every possible combination. No validated win probability or automatic hero-icon recognition.
+
+
+## Local combat reference pack (2026-12-10)
+
+New structured factual references: 66 T10/T11 display-stat rows at TG0–10; 18 troop-skill level records; 40 hero identities through Gen 9; 10 first Expedition skills with all five levels and source links; official combat rules and community arithmetic. The adviser loads the first-skill catalog (level five only at present). Troop display stats and Truegold skill records are deliberately separate from simulator coefficients and not yet used for damage predictions. Full leader skills, widgets, mixed-tier simulation, icon recognition and real-report calibration remain outstanding. Existing licensed KingshotPro snapshots are retained. No external site source code or hero artwork copied.

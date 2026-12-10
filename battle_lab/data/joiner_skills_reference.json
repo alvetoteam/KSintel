@@ -1,0 +1,230 @@
+{
+  "status": "first_expedition_skill_values_cross_checked; op mapping community model",
+  "op_source": "https://kingshotsim.com/skillmod",
+  "rows": [
+    {
+      "name": "Chenko",
+      "skill": "Stand of Arms",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/chenko"
+    },
+    {
+      "name": "Yeonwoo",
+      "skill": "On Guard",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/yeonwoo"
+    },
+    {
+      "name": "Amadeus",
+      "skill": "Battle Ready",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/amadeus"
+    },
+    {
+      "name": "Amane",
+      "skill": "Tri-Phalanx",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/amane"
+    },
+    {
+      "name": "Margot",
+      "skill": "Warbringer",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/margot"
+    },
+    {
+      "name": "Vivian",
+      "skill": "Crouching Tiger",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "211": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/vivian"
+    },
+    {
+      "name": "Gordon",
+      "skill": "Super Nutrients",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "113": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/gordon"
+    },
+    {
+      "name": "Saul",
+      "skill": "Taskforce Training",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "112": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "113": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/saul"
+    },
+    {
+      "name": "Hilde",
+      "skill": "Noble Path",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ],
+        "112": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/hilde"
+    },
+    {
+      "name": "Howard",
+      "skill": "Defenders' Edge",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/howard"
+    }
+  ]
+}

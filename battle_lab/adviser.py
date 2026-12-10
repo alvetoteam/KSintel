@@ -17,11 +17,8 @@ BASE={(r["type"],r["tier"]):r for r in json.loads(
     (Path(__file__).parent/"data"/"troop_simulator_reference.json").read_text(encoding="utf-8"))["rows"]}
 # Fixed, level-five first Expedition skills. No probabilistic or troop-specific
 # effects are guessed. Community op-code mapping, not official engine data.
-JOINERS={
-    "Chenko":{101:25}, "Yeonwoo":{101:25}, "Amadeus":{101:25},
-    "Amane":{102:25}, "Margot":{102:25}, "Vivian":{211:25},
-    "Gordon":{113:25}, "Saul":{112:10,113:15}, "Hilde":{102:15,112:10},
-}
+JOINER_DATA=json.loads((Path(__file__).parent/"data"/"joiner_skills_reference.json").read_text(encoding="utf-8"))["rows"]
+JOINERS={row["name"]:{int(op):values[-1] for op,values in row["effects"].items()} for row in JOINER_DATA}
 OPS={101,102,103,111,112,113,201,202,203,211,212}
 COUNTER={"infantry":"cavalry","cavalry":"archer","archer":"infantry"}
 

@@ -1,0 +1,72 @@
+{
+  "official": {
+    "source": "https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/",
+    "formation": [
+      "infantry",
+      "cavalry",
+      "archer"
+    ],
+    "simultaneous_turns": true,
+    "front_row_first": true,
+    "cavalry_can_bypass": true,
+    "leader_skills": 9,
+    "joiner_first_skills": 4,
+    "garrison_bonus_source": "highest_stat_bonuses",
+    "hero_skills_separate_from_report_stats": true,
+    "reinforcement_priority": [
+      "tier",
+      "infantry",
+      "cavalry",
+      "archer"
+    ]
+  },
+  "community": {
+    "sources": [
+      "https://kingshotsim.com/damage-formula",
+      "https://kingshotsim.com/skillmod",
+      "https://kingshotsim.com/stat-bonuses",
+      "https://kingshotsim.com/rally-and-troops"
+    ],
+    "army_min_fixed": true,
+    "army_factor": "sqrt(attacking_squad_count * min(initial_army_totals))",
+    "round_damage_divisor": 100,
+    "counter_multiplier": 1.1,
+    "counters": {
+      "infantry": "cavalry",
+      "cavalry": "archer",
+      "archer": "infantry"
+    },
+    "stack_same_op": "additive",
+    "stack_distinct_ops": "multiplicative",
+    "duplicate_chance_joiner": "single roll (community hypothesis)",
+    "fatigue_per_round": 0.0001,
+    "fatigue_status": "unverified for Kingshot",
+    "ops": {
+      "101": "own_lethality",
+      "102": "own_attack",
+      "103": "own_skill_damage",
+      "111": "own_damage_reduction",
+      "112": "own_defense",
+      "113": "own_health",
+      "201": "enemy_damage_dealt_down",
+      "202": "enemy_attack_down",
+      "203": "enemy_generic_damage_down",
+      "211": "enemy_damage_taken_up",
+      "212": "enemy_defense_down"
+    },
+    "regression": {
+      "squad": 40233,
+      "army_min": 78872,
+      "attack_per_troop": 680,
+      "defense_per_troop": 2557.9,
+      "skillmod": 1.26,
+      "expected_kills": 189
+    }
+  },
+  "warnings": [
+    "The published engine formula is a community approximation, not official server source.",
+    "Do not conflate Truegold badge with decimal simulator tiers.",
+    "Display stats are not interchangeable with simulator coefficients.",
+    "Do not count visible report bonuses twice."
+  ]
+}

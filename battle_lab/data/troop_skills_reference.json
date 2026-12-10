@@ -1,0 +1,209 @@
+{
+  "status": "community_game_skill_reference_not_validated_combat_model",
+  "sources": {
+    "infantry": "https://ks-toolkit.com/data/troops/infantry/",
+    "cavalry": "https://ks-toolkit.com/data/troops/cavalry/",
+    "archer": "https://ks-toolkit.com/data/troops/archer/"
+  },
+  "rows": [
+    {
+      "type": "infantry",
+      "name": "Master Brawler",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 0,
+      "effect": {
+        "target": "cavalry",
+        "damage_up_pct": 10
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Bands of Steel",
+      "level": 1,
+      "min_tier": 7,
+      "min_truegold": 0,
+      "effect": {
+        "target": "cavalry",
+        "defense_up_pct": 10
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Unyielding Shield",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 3,
+      "effect": {
+        "chance_pct": 25,
+        "damage_reduction_pct": 36
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Unyielding Shield",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 5,
+      "effect": {
+        "chance_pct": 37.5,
+        "damage_reduction_pct": 36
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Immortalists",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 8,
+      "effect": {
+        "defense_up_pct": 4,
+        "extra_shield_reduction_pct": 10
+      }
+    },
+    {
+      "type": "infantry",
+      "name": "Immortalists",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 10,
+      "effect": {
+        "defense_up_pct": 6,
+        "extra_shield_reduction_pct": 15
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Charge",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 0,
+      "effect": {
+        "target": "archer",
+        "damage_up_pct": 10
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Ambusher",
+      "level": 1,
+      "min_tier": 7,
+      "min_truegold": 0,
+      "effect": {
+        "chance_pct": 20,
+        "target": "archer",
+        "bypass_front": true
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Assault Lance",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 3,
+      "effect": {
+        "chance_pct": 10,
+        "damage_multiplier": 2
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Assault Lance",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 5,
+      "effect": {
+        "chance_pct": 15,
+        "damage_multiplier": 2
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Warding Impaler",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 8,
+      "effect": {
+        "chance_pct": 10,
+        "incoming_damage_multiplier": 0.5
+      }
+    },
+    {
+      "type": "cavalry",
+      "name": "Warding Impaler",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 10,
+      "effect": {
+        "chance_pct": 15,
+        "incoming_damage_multiplier": 0.5
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Ranged Strike",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 0,
+      "effect": {
+        "target": "infantry",
+        "damage_up_pct": 10
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Volley",
+      "level": 1,
+      "min_tier": 7,
+      "min_truegold": 0,
+      "effect": {
+        "chance_pct": 10,
+        "attacks": 2
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Howling Wind",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 3,
+      "effect": {
+        "chance_pct": 20,
+        "extra_damage_pct": 50
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Howling Wind",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 5,
+      "effect": {
+        "chance_pct": 30,
+        "extra_damage_pct": 50
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Truegold Wind",
+      "level": 1,
+      "min_tier": 1,
+      "min_truegold": 8,
+      "effect": {
+        "base_attack_up_pct": 4,
+        "extra_wind_damage_pct": 25
+      }
+    },
+    {
+      "type": "archer",
+      "name": "Truegold Wind",
+      "level": 2,
+      "min_tier": 1,
+      "min_truegold": 10,
+      "effect": {
+        "base_attack_up_pct": 6,
+        "extra_wind_damage_pct": 37.5
+      }
+    }
+  ]
+}
