@@ -1,0 +1,90 @@
+"""Governor equipment catalog: source-attributed base bonuses, not extra report buffs."""
+import json
+from pathlib import Path
+from decimal import Decimal
+from functools import lru_cache
+
+SLOTS={"cloak":"infantry","breeches":"infantry","hood":"cavalry","charmstone":"cavalry","ring":"archer","staff":"archer"}
+ALIASES={"necklace":"charmstone","accessory":"charmstone","coat":"cloak","pants":"breeches","cap":"hood","head":"hood","armor":"cloak","legs":"breeches","breaches":"breeches"}
+ROOT=Path(__file__).parent/"data"/"snapshot"
+
+@lru_cache(maxsize=1)
+def tables():
+    gear=json.loads((ROOT/"gear.json").read_text())["upgradeSteps"]
+    charms=json.loads((ROOT/"charm.json").read_text())["charmLevels"]
+    steps={(r["tier"].casefold(),r["stars"]):r for r in gear}
+    levels={0:(0,0,100)}
+    bonus=power=0
+    for r in sorted(charms,key=lambda x:x["level"]):
+        bonus+=r["statIncreasePct"]; power+=r["powerGained"]
+        levels[r["level"]]=(bonus,power,r.get("confidence"))
+    return steps,levels
+
+def normalize_slot(name):
+    if not isinstance(name,str): return None
+    key=name.strip().casefold()
+    key=ALIASES.get(key,key)
+    return key if key in SLOTS else None
+
+def read_piece(row):
+    if not isinstance(row,dict): return None
+    slot=normalize_slot(row.get("slot"))
+    if not slot: return None
+    tier=row.get("tier")
+    tier=tier.strip()[:30] if isinstance(tier,str) else None
+    stars=row.get("stars")
+    stars=stars if type(stars) is int and 0<=stars<=3 else None
+    charms=row.get("charms")
+    charms=[n if type(n) is int and 0<=n<=22 else None for n in charms] if isinstance(charms,list) and len(charms)==3 else None
+    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms}
+
+def collect(entries):
+    """Merge per-slot evidence; conflicting fields remain unknown."""
+    out={}
+    for row in entries:
+        row=read_piece(row)
+        if row: out.setdefault(row["slot"],[]).append(row)
+    result=[]
+    for slot,rows in out.items():
+        def unique(key):
+            vals=[r[key] for r in rows if r[key] is not None]
+            return vals[0] if vals and all(v==vals[0] for v in vals) else None
+        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms")})
+    return result
+
+def piece_values(row):
+    gear,levels=tables()
+    step=gear.get(((row.get("tier") or "").casefold(),row.get("stars")))
+    charms=row.get("charms")
+    valid=charms is not None and all(n in levels for n in charms)
+    return {"slot":row["slot"],"class":SLOTS[row["slot"]],
+            "attack":Decimal(step["bonuses"]["attack"].rstrip("%")) if step else None,
+            "defense":Decimal(step["bonuses"]["defense"].rstrip("%")) if step else None,
+            "gear_power":step["power_total"] if step else None,
+            "gear_confidence":step.get("confidence") if step else None,
+            "health":sum(levels[n][0] for n in charms) if valid else None,
+            "lethality":sum(levels[n][0] for n in charms) if valid else None,
+            "charm_power":sum(levels[n][1] for n in charms) if valid else None,
+            "charm_confidence":min(levels[n][2] or 0 for n in charms) if valid else None}
+
+def format_equipment(entries):
+    rows=collect(entries)
+    if not rows: return ["Governor gear/charm levels not reliably identified."]
+    lines=["**Governor equipment — provisional base bonuses from KingshotPro (CC BY 4.0)**"]
+    values=[piece_values(r) for r in rows]
+    for r,v in zip(rows,values):
+        label=r["slot"].title()
+        tier=(r["tier"] or "?")+" / "+(str(r["stars"])+" stars" if r["stars"] is not None else "? stars")
+        charms="/".join(str(n) if n is not None else "?" for n in r["charms"]) if r["charms"] else "?"
+        g=f"ATK +{v['attack']}%, DEF +{v['defense']}%, gear power {v['gear_power']:,}" if v["attack"] is not None else "gear bonus unknown"
+        c=f"HP/Lethality +{v['health']}%, charm power {v['charm_power']:,}" if v["health"] is not None else "charm bonus unknown"
+        lines.append(f"{label} ({v['class']}): {tier}; charms {charms}; {g}; {c}.")
+    for typ in ("infantry","cavalry","archer"):
+        a=[v for v in values if v["class"]==typ]
+        if len(a)==2:
+            fields=[]
+            for k in ("attack","defense","health","lethality"):
+                if all(v[k] is not None for v in a): fields.append(f"{k.title()} +{sum(v[k] for v in a)}%")
+            if fields: lines.append(typ.title()+" equipment subtotal: "+", ".join(fields)+".")
+    lines.append("Source estimates; no set or infusion bonus assumed. Newest tiers and charm power need in-game confirmation. Do NOT add these again to displayed Stat Bonuses.")
+    return lines

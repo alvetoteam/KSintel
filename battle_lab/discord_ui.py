@@ -25,7 +25,7 @@ class UploadReport(discord.ui.Modal):
         self.callback=callback
         self.upload=discord.ui.FileUpload(required=True,min_values=1,max_values=FIRST_UPLOAD_MAX)
         self.extra_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=MAX_FILES-FIRST_UPLOAD_MAX)
-        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="One report. PNG, JPEG or WebP. Upload here first.",component=self.upload))
+        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Battle Overview MUST be first. Then upload remaining pages in order.",component=self.upload))
         self.add_item(discord.ui.Label(text="Additional screenshots (optional, up to 5)",description="Up to 15 images and 40 MiB combined across both fields.",component=self.extra_upload))
         self.simulation=discord.ui.TextInput(style=discord.TextStyle.paragraph,required=False,max_length=3500,placeholder="Optional confirmed profile JSON; see Battle Lab README")
         self.add_item(discord.ui.Label(text="Experimental simulation profile (optional)",component=self.simulation))
@@ -138,6 +138,7 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                 try:
                     boxes=await asyncio.wait_for(read_boxes(payload),timeout=min(60,max(0,deadline-loop.time())))
                     ocr_page=interpret(boxes,image_width)
+                    ocr_page["page_index"]=index
                     pages.append(ocr_page)
                     del boxes
                 except Exception as exc:
@@ -145,9 +146,9 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                     log.warning("Battle Lab OCR page %s failed: %s",index,type(exc).__name__)
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
-                        focus=ai_vision.page_focus(ocr_page)
+                        focus=ai_vision.page_focus(ocr_page,index)
                         reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
-                        cache_digest=hashlib.sha256(digest+reference.encode()).digest()
+                        cache_digest=hashlib.sha256(digest+b"overview-ratio-v2:"+focus.encode()+reference.encode()).digest()
                         page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1

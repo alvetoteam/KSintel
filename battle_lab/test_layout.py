@@ -33,3 +33,9 @@ class ReportLayoutTests(unittest.TestCase):
         a={"troop_cards":[{"side":"left","x":.1,"count":10,"level":"10.8"}]}
         b={"troop_cards":[{"side":"left","x":.1,"count":11,"level":"10.8"}]}
         self.assertEqual(reconcile([a,b])[1]["left"],(None,False))
+
+    def test_only_page_one_total(self):
+        a={"page_index":1,"squads":(1401062,1024066),"is_overview":True}
+        b={"page_index":2,"squads":(123218,108496),"is_overview":True}
+        self.assertEqual(reconcile([a,b])[0],(1401062,1024066))
+        self.assertIsNone(reconcile([b])[0])

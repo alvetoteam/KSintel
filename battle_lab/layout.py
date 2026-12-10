@@ -70,8 +70,10 @@ def troop_cards(items,width):
     return cards
 
 def reconcile(pages):
-    totals={tuple(p["squads"]) for p in pages if p.get("squads")}
-    total=next(iter(totals)) if len(totals)==1 else None
+    # Only the first uploaded Battle Overview may establish the army total.
+    first=next((p for p in pages if p.get("page_index")==1),None) if any("page_index" in p for p in pages) else (pages[0] if pages else None)
+    raw=first.get("squads") if first and (first.get("is_overview") or first.get("overview_outcome")) else None
+    total=tuple(raw) if isinstance(raw,(list,tuple)) and len(raw)==2 and all(type(n) is int and 0<n<=10_000_000 for n in raw) else None
     choices={}
     for side in ("left","right"):
         # Reconcile full per-page readings, not rounded x positions across pages.
@@ -109,18 +111,27 @@ def summarize(pages):
         if a and b:
             stronger="Left" if a>=b else "Right"
             lines.append(f"{stronger} side has {100*(max(a,b)/min(a,b)-1):.1f}% more troops.")
+    first=next((p for p in pages if p.get("page_index")==1),None) if any("page_index" in p for p in pages) else (pages[0] if pages else None)
+    if not total:
+        lines.append("Squad totals unavailable: upload Battle Overview as page 1.")
+    elif first:
+        outcomes=first.get("outcomes") or {}
+        for label in ("Losses","Injured","Lightly Injured","Residents"):
+            pair=outcomes.get(label)
+            if pair: lines.append(f"{label} (left / right): {pair[0]:,} / {pair[1]:,}")
+        if all(k in outcomes for k in ("Losses","Injured","Lightly Injured","Residents")):
+            if any(sum(outcomes[k][n] for k in outcomes)!=total[n] for n in (0,1)):
+                lines.append("Overview outcome totals do not reconcile; verify OCR.")
     for side in ("left","right"):
         if side not in choices: continue
         group,verified=choices[side]
         if not group:
             lines.append(f"**{side.title()} troop cards:** conflicting readings; no unique match to squad total.")
             continue
-        lines.append(f"**{side.title()} troop cards:** "+", ".join(f"{n:,} Lv.{lv}" for n,lv in group))
+        lines.append(f"**{side.title()} troop comparison:** "+", ".join(f"Lv.{lv}" for n,lv in group))
         lines.append("Card total matches squad total." if verified else "Card total unverified; incomplete or OCR mismatch.")
         if not verified and total:
-            remaining=total[side=="right"]-sum(n for n,_ in group)
-            if remaining>0:
-                lines.append(f"Unaccounted troops: {remaining:,} (type and level unknown).")
+            lines.append("No formation percentages inferred from incomplete cards.")
         if verified and total:
             n=total[side=="right"]
             if n:

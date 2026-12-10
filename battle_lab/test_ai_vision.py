@@ -47,3 +47,21 @@ class VisionTests(unittest.TestCase):
             remember((1,2),b"x",p)
             self.assertEqual(cached((1,2),b"x"),p)
             self.assertIsNone(cached((1,3),b"x"))
+
+    def test_ratios_and_no_subpanel_counts(self):
+        from battle_lab.ai_vision import counts_from_ratio,ratio_values
+        self.assertEqual(counts_from_ratio(1401062,[60,20,20]),[840637,280213,280212])
+        self.assertIsNone(counts_from_ratio(1401062,[60,20,None]))
+        self.assertIsNone(ratio_values([60,20,30]))
+        p=parse_reply('{"left":{"counts":[59087,21187,42911]}}')
+        out=format_vision([p],[],[10,20],1,None)
+        self.assertNotIn("59,087",out)
+        self.assertIn("Formation percentages not reliably identified",out)
+    def test_equipment(self):
+        from battle_lab.equipment import piece_values,read_piece,tables
+        gear,charm=tables()
+        self.assertEqual((len(gear),len(charm)-1),(58,22))
+        p=piece_values(read_piece({"slot":"cloak","tier":"Red T2","stars":0,"charms":[12,12,12]}))
+        self.assertEqual(str(p["attack"]),"117.50")
+        self.assertEqual(p["health"],177)
+        self.assertIsNone(piece_values(read_piece({"slot":"cloak","tier":"T2","stars":0}))["attack"])
