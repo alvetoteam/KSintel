@@ -56,7 +56,7 @@ def interpret(boxes):
             observations.append((match.group(1).title()+" "+match.group(2).title(),a,b))
     return {"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]]}
 
-def format_report(pages,total,errors=0):
+def format_report(pages,total,errors=0,simulation=None):
     kinds={p["kind"] for p in pages if p["kind"]!="unknown"}
     wins={v for p in pages for v in p["winners"]}
     heroes=sorted({h for p in pages for h in p["heroes"]})
@@ -76,7 +76,13 @@ def format_report(pages,total,errors=0):
         lines.append("Column ownership and causal effects are not yet verified.")
     else:
         lines.append("No reliably paired stat rows detected.")
-    lines.extend(["**Analysis status:** OCR observations only.",
-                  "Hero icons, gear, troop counts and side assignment require report-layout validation. A scout also needs a known attacking profile.",
-                  "No formation or victory prediction is issued until the combat model is validated."])
+    if simulation and kinds=={"battle"}:
+        from .adviser import advise
+        try:
+            lines.append(advise(rows,simulation))
+        except (ValueError,KeyError,TypeError,OverflowError):
+            lines.append("**Simulation unavailable:** Invalid or incomplete confirmed profile / stat rows.")
+    else:
+        lines.extend(["**Analysis status:** OCR observations only.",
+                      "For experimental formation and joiner comparison, provide a confirmed simulation profile. Icons, mixed troop levels and side ownership are not inferred."])
     return "\n".join(lines)[:3900]

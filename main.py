@@ -321,14 +321,14 @@ class Panel(discord.ui.View):
         if not hasattr(discord.ui,"FileUpload"):
             return await i.response.send_message("Battle Lab requires discord.py 2.7 or later.",ephemeral=True)
         from battle_lab.discord_ui import UploadReport, analyze_upload
-        async def run(j,attachments):
+        async def run(j,attachments,simulation=None):
             if j.user.id!=self.uid or not allowed(j) or MANUAL_STOP or RESOURCE["blocked"]:
                 return await j.response.send_message("Battle Lab unavailable or unauthorized.",ephemeral=True)
             g=j.guild_id
             touch(g)
             active_requests[g]=active_requests.get(g,0)+1
             try:
-                await analyze_upload(j,attachments,lambda: not MANUAL_STOP and not RESOURCE["blocked"])
+                await analyze_upload(j,attachments,lambda: not MANUAL_STOP and not RESOURCE["blocked"],simulation)
             finally:
                 count=active_requests.get(g,1)-1
                 if count: active_requests[g]=count

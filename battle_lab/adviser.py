@@ -1,0 +1,170 @@
+"""Experimental Kingshot PvP what-if model, not the publisher's engine.
+
+Community model: https://kingshotsim.com/damage-formula
+https://kingshotsim.com/skillmod
+Official rules: https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/
+Only explicitly supplied base tier labels and skill effects are used.
+Truegold-specific procs, unknown leader skills, and mixed-tier groups are not modeled.
+"""
+import itertools
+import json
+import math
+from pathlib import Path
+
+TYPES=("infantry","cavalry","archer")
+STATS=("attack","defense","lethality","health")
+BASE={(r["type"],r["tier"]):r for r in json.loads(
+    (Path(__file__).parent/"data"/"troop_simulator_reference.json").read_text(encoding="utf-8"))["rows"]}
+# Fixed, level-five first Expedition skills. No probabilistic or troop-specific
+# effects are guessed. Community op-code mapping, not official engine data.
+JOINERS={
+    "Chenko":{101:25}, "Yeonwoo":{101:25}, "Amadeus":{101:25},
+    "Amane":{102:25}, "Margot":{102:25}, "Vivian":{211:25},
+    "Gordon":{113:25}, "Saul":{112:10,113:15}, "Hilde":{102:15,112:10},
+}
+OPS={101,102,103,111,112,113,201,202,203,211,212}
+COUNTER={"infantry":"cavalry","cavalry":"archer","archer":"infantry"}
+
+def effects(items):
+    out={}
+    for item in items:
+        for code,value in item.items():
+            code=int(code)
+            value=float(value)
+            if code not in OPS or not math.isfinite(value) or not 0<=value<=500:
+                raise ValueError("Invalid modeled skill effect")
+            out[code]=out.get(code,0)+value
+    return out
+
+def product(e,codes):
+    return math.prod(1+e.get(c,0)/100 for c in codes)
+
+def skillmod(a,b):
+    return product(a,(101,102,103,211,212))/product(b,(111,112,113,201,202,203))
+
+def observed_stats(rows):
+    out=[{t:{} for t in TYPES} for _ in range(2)]
+    for label,a,b in rows:
+        parts=label.lower().split()
+        if len(parts)!=2: continue
+        t,s=parts
+        t={"archers":"archer"}.get(t,t)
+        s={"defence":"defense"}.get(s,s)
+        if t not in TYPES or s not in STATS: continue
+        for i,v in enumerate((a,b)):
+            if s in out[i][t] and out[i][t][s]!=v:
+                raise ValueError("Conflicting report stat rows")
+            if not math.isfinite(v) or not -99<v<=20000:
+                raise ValueError("Invalid report stat")
+            out[i][t][s]=v
+    if any(set(x[t])!=set(STATS) for x in out for t in TYPES):
+        raise ValueError("All 12 paired stat rows are required")
+    return out
+
+def profile(data,stats):
+    counts=data["counts"]
+    tiers=data["tiers"]
+    if not isinstance(counts,list) or len(counts)!=3 or any(type(n) is not int or n<0 for n in counts) or not 0<sum(counts)<=10_000_000:
+        raise ValueError("Use three troop counts, total 1 to 10 million")
+    if not isinstance(tiers,list) or len(tiers)!=3 or any((t,v) not in BASE for t,v in zip(TYPES,tiers)):
+        raise ValueError("Unknown base tier; use exact reference labels, not TG badges")
+    names=data["joiners"]
+    if not isinstance(names,list) or len(names)>4 or any(n not in JOINERS for n in names):
+        raise ValueError("Use up to four supported level-five joiners")
+    # Require explicit acknowledgment of simplified leader effects. They must
+    # not duplicate any visible report stat bonuses.
+    leader=data["leader_effects"]
+    if not isinstance(leader,dict): raise ValueError("leader_effects must be an object")
+    effects([leader])
+    return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
+            "joiners":tuple(names),"leader":leader}
+
+def simulate(a,b,limit=1800):
+    n=[list(a["counts"]),list(b["counts"])]
+    p=[a,b]
+    amin=min(map(sum,n))
+    mods=[effects([x["leader"]]+[JOINERS[h] for h in x["joiners"]]) for x in p]
+    sm=[skillmod(mods[0],mods[1]),skillmod(mods[1],mods[0])]
+    atk=[]; defense=[]
+    for x in p:
+        ar=[]; dr=[]
+        for t,tier in zip(TYPES,x["tiers"]):
+            q=BASE[t,tier]; s=x["stats"][t]
+            ar.append(q["attack"]*(1+s["attack"]/100)*q["lethality"]*(1+s["lethality"]/100))
+            dr.append(q["defense"]*(1+s["defense"]/100)*q["health"]*(1+s["health"]/100))
+        atk.append(ar); defense.append(dr)
+    for rnd in range(limit):
+        if not sum(n[0]) or not sum(n[1]): break
+        incoming=[[0.0]*3 for _ in range(2)]
+        for side in (0,1):
+            other=1-side
+            front=next(i for i,v in enumerate(n[other]) if v)
+            for i,num in enumerate(n[side]):
+                if not num: continue
+                targets=[(front,1.)]
+                # Expected-value approximation, not independent RNG trials.
+                if i==1 and front!=2 and n[other][2]:
+                    targets=[(front,.8),(2,.2)]
+                for j,weight in targets:
+                    bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
+                    volley=1.1 if i==2 else 1.
+                    incoming[other][j]+=math.sqrt(num*amin)*atk[side][i]/defense[other][j]*bonus*volley*sm[side]*weight/100
+        n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
+    left,right=map(sum,n)
+    winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
+    return {"winner":winner,"remaining":(left,right)}
+
+def split(total,ratio):
+    a=total*ratio[0]//100; b=total*ratio[1]//100
+    return (a,b,total-a-b)
+
+def score(r,side,total,enemy_total):
+    return r["remaining"][side]/total-r["remaining"][1-side]/enemy_total
+
+def candidates(p,pool):
+    # Keep the actual lineup plus a small, diverse shortlist of fixed-skill
+    # combinations. A pool lists actual available hero copies, not ownership guesses.
+    if not isinstance(pool,list) or len(pool)>16 or any(h not in JOINERS for h in pool):
+        raise ValueError("Joiner pool must contain at most 16 supported hero copies")
+    combos={tuple(sorted(c)) for c in itertools.combinations(pool,min(4,len(pool)))}
+    combos.add(tuple(p["joiners"]))
+    def rank(c):
+        e=effects([p["leader"]]+[JOINERS[h] for h in c])
+        return skillmod(e,{})*product(e,(111,112,113,201,202,203))
+    return sorted(combos,key=lambda c:(-rank(c),c))[:4]
+
+def optimize(a,b,side,pool):
+    p=(a,b)[side]; enemy=(a,b)[1-side]
+    total=sum(p["counts"]); et=sum(enemy["counts"])
+    best=None
+    # 10-point formation grid, current formation, and four candidate joiner sets.
+    ratios=[(i,j,100-i-j) for i in range(10,101,10) for j in range(0,101-i,10)]
+    formations={split(total,r) for r in ratios}
+    formations.add(p["counts"])
+    for names in candidates(p,pool):
+        for counts in sorted(formations):
+            q={**p,"counts":counts,"joiners":names}
+            r=simulate(q,b) if side==0 else simulate(a,q)
+            value=score(r,side,total,et)
+            if best is None or value>best[0]:
+                best=(value,q,r)
+    return best[1:]
+
+def advise(rows,raw):
+    """Report-side stats are used once; other effects explicitly supplied."""
+    stats=observed_stats(rows)
+    data=json.loads(raw) if isinstance(raw,str) else raw
+    if data.get("confirm_left_attacker") is not True:
+        raise ValueError("Confirm that the report's left column is attacker")
+    a=profile(data["attacker"],stats[0]); b=profile(data["defender"],stats[1])
+    baseline=simulate(a,b)
+    lines=["**Experimental what-if (not a win guarantee)**",
+           "Baseline model: "+baseline["winner"].title()]
+    for side,p,name in ((0,a,"attacker"),(1,b,"defender")):
+        pool=data[name].get("joiner_pool",list(p["joiners"]))
+        q,r=optimize(a,b,side,pool)
+        ratio="/".join(f"{100*n/sum(q['counts']):.0f}" for n in q["counts"])
+        heroes=", ".join(q["joiners"]) or "None"
+        lines.append(f"**{name.title()} candidate:** {ratio} INF/CAV/ARC; {heroes}; tiers {' / '.join(q['tiers'])}; model: {r['winner']}.")
+    lines.append("Limitations: only reference tiers and fixed joiner skills; no Truegold procs, mixed tiers, unmodeled leader effects, or validated win probabilities.")
+    return "\n".join(lines)

@@ -17,3 +17,68 @@ Fetches published CC BY 4.0 JSON files, checks metadata, stores provenance and S
 
 ## Next validation
 Collect representative battle and scout screenshots; label pages, sides, icons, troop tiers, stats, hero skills, and report results. Build parsers against the labeled samples; keep reported totals separate from derived gear bonuses. Calibrate a PvP simulation against held-out reports before recommending formations, hero combinations or required buffs. No automatic gameplay actions.
+
+
+## Experimental formation / joiner comparison
+
+Upload screenshots containing all twelve paired stat rows. Optionally paste a confirmed profile in the modal. This example uses illustrative T10 tiers and skills, **not** the actual tiers/skills from the report. Replace these with known values. Arrays use infantry, cavalry, archer order. The exact supported base labels are in data/troop_simulator_reference.json. TG badges and decimal levels are not interchangeable. A single tier per class is supported; do not use this for mixed tiers. `joiner_pool` lists actual available copies of supported level-five heroes; `leader_effects` is a dictionary of manually confirmed community op codes not already included in visible stats. Empty means no modeled extra effects, not verified absence. Do not use the output as a guaranteed win.
+
+```json
+{
+  "confirm_left_attacker": true,
+  "attacker": {
+    "counts": [
+      650333,
+      226226,
+      524503
+    ],
+    "tiers": [
+      "T10",
+      "T10",
+      "T10"
+    ],
+    "joiners": [
+      "Chenko",
+      "Amane",
+      "Saul",
+      "Hilde"
+    ],
+    "leader_effects": {},
+    "joiner_pool": [
+      "Chenko",
+      "Amane",
+      "Saul",
+      "Hilde",
+      "Gordon",
+      "Vivian"
+    ]
+  },
+  "defender": {
+    "counts": [
+      517587,
+      506479,
+      0
+    ],
+    "tiers": [
+      "T10",
+      "T10",
+      "T10"
+    ],
+    "joiners": [
+      "Saul",
+      "Hilde",
+      "Gordon",
+      "Gordon"
+    ],
+    "leader_effects": {},
+    "joiner_pool": [
+      "Saul",
+      "Hilde",
+      "Gordon",
+      "Gordon"
+    ]
+  }
+}
+```
+
+Model sources: https://kingshotsim.com/damage-formula and https://kingshotsim.com/skillmod ; publisher rules: https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/ . The expected-value engine omits Truegold-specific procs, mixed tiers, unmodeled leader skills, and chance-specific hero effects. It compares a bounded grid of formations and a shortlist of available fixed-skill joiners, not every possible combination. No validated win probability or automatic hero-icon recognition.
