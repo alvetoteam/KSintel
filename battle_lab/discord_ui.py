@@ -8,6 +8,7 @@ from PIL import Image
 from .ocr import read_boxes, MAX_IMAGE
 from .interpret import interpret, format_report
 from . import ai_vision
+from . import knowledge_store as knowledge
 
 log=logging.getLogger(__name__)
 slots=asyncio.Semaphore(1)
@@ -30,7 +31,7 @@ class UploadReport(discord.ui.Modal):
         self.ai_mode=None
         if ai_allowed:
             self.ai_mode=discord.ui.TextInput(default="ON",required=True,max_length=3)
-            self.add_item(discord.ui.Label(text="AI analysis (ON / OFF)",description="ON sends screenshots to Bot-Hosting AI and spends paid tokens. OFF uses OCR only.",component=self.ai_mode))
+            self.add_item(discord.ui.Label(text="AI analysis (ON / OFF)",description="ON sends screenshots to AI, spends tokens and saves a local report summary. OFF uses OCR only.",component=self.ai_mode))
     async def on_submit(self,interaction):
         mode=str(self.ai_mode.value).strip().upper() if self.ai_mode else "OFF"
         if mode not in ("ON","OFF"):
@@ -151,7 +152,8 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                         else:
                             encoded=await asyncio.to_thread(ai_vision.image_data,payload)
                             calls+=1
-                            page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus),timeout=min(45,max(0,deadline-loop.time())))
+                            reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
+                            page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus,reference),timeout=min(45,max(0,deadline-loop.time())))
                             usage=[a+b for a,b in zip(usage,tokens)]
                             if page is not None:
                                 vision.append(page)
@@ -196,4 +198,11 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
             detail="**New AI requests:** "+str(calls)+" | cache hits: "+str(hits)+"\n"+detail
             log.info("Battle Lab AI: calls=%d cache=%d parsed=%d input=%d output=%d",calls,hits,len(vision),*usage)
+        if use_ai:
+            try:
+                await asyncio.to_thread(knowledge.record_usage,i.guild_id,*usage,calls)
+                # Admin AI reports only, no images and no automatic ground-truth labels.
+                await asyncio.to_thread(knowledge.save_battle,i.guild_id,desc+"\n\n"+(detail or ""))
+            except Exception as exc:
+                log.warning("AI Lab memory write failed: %s",type(exc).__name__)
         await deliver_report(i,desc,detail)

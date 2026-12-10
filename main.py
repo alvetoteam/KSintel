@@ -300,6 +300,14 @@ class Panel(discord.ui.View):
                 self.button("Get Player Location",self.location,discord.ButtonStyle.success)
         if admin(i):
             self.button("Settings",self.settings)
+            self.button("AI Laboratory",self.ai_lab,discord.ButtonStyle.success)
+            self.children[-1].disabled=MANUAL_STOP or RESOURCE["blocked"]
+    async def ai_lab(self,i):
+        if not i.guild_id or not admin(i) or not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
+            return await i.response.send_message("AI Laboratory unavailable or unauthorized.",ephemeral=True)
+        from battle_lab.lab_ui import LabView
+        view=LabView(i,lambda j: bool(j.guild_id and admin(j) and allowed(j) and not MANUAL_STOP and not RESOURCE["blocked"]),self.home)
+        await i.response.edit_message(content=None,embed=view.embed(),view=view,attachments=[])
     def button(self,label,fn,style=discord.ButtonStyle.secondary):
         b=discord.ui.Button(label=label,style=style)
         b.callback=fn
