@@ -33,7 +33,9 @@ def verify_image(payload):
     with Image.open(io.BytesIO(payload)) as img:
         if img.format not in ("PNG","JPEG","WEBP") or img.width*img.height>MAX_PIXELS:
             raise ValueError("Unsupported image or image dimensions too large")
+        width=img.width
         img.verify()
+        return width
 
 async def analyze_upload(i,attachments,available,simulation=None):
     if not 1<=len(attachments)<=MAX_FILES or sum(a.size for a in attachments)>MAX_TOTAL or any(a.size>MAX_IMAGE for a in attachments):
@@ -60,10 +62,10 @@ async def analyze_upload(i,attachments,available,simulation=None):
                 digest=hashlib.sha256(payload).digest()
                 if digest in seen:
                     continue
-                await asyncio.to_thread(verify_image,payload)
+                image_width=await asyncio.to_thread(verify_image,payload)
                 boxes=await asyncio.wait_for(read_boxes(payload),timeout=min(60,max(0,deadline-loop.time())))
                 seen.add(digest)
-                pages.append(interpret(boxes))
+                pages.append(interpret(boxes,image_width))
                 del boxes,payload
             except Exception as exc:
                 errors+=1

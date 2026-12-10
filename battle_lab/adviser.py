@@ -4,12 +4,13 @@ Community model: https://kingshotsim.com/damage-formula
 https://kingshotsim.com/skillmod
 Official rules: https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/
 Only explicitly supplied base tier labels and skill effects are used.
-Truegold-specific procs, unknown leader skills, and mixed-tier groups are not modeled.
+Truegold procs and mixed-tier blends are approximate; unknown leader skills are not modeled.
 """
 import itertools
 import json
 import math
 from pathlib import Path
+from .troop_model import parse_groups, class_stats
 
 TYPES=("infantry","cavalry","archer")
 STATS=("attack","defense","lethality","health")
@@ -19,6 +20,23 @@ BASE={(r["type"],r["tier"]):r for r in json.loads(
 # effects are guessed. Community op-code mapping, not official engine data.
 JOINER_DATA=json.loads((Path(__file__).parent/"data"/"joiner_skills_reference.json").read_text(encoding="utf-8"))["rows"]
 JOINERS={row["name"]:{int(op):values[-1] for op,values in row["effects"].items()} for row in JOINER_DATA}
+JOINER_LEVELS={row["name"]:[{int(op):values[i] for op,values in row["effects"].items()} for i in range(5)] for row in JOINER_DATA}
+
+def joiner_key(value):
+    # Plain hero name preserves the old Lv.5 interface. "Name@3" is Lv.3.
+    if not isinstance(value,str): raise ValueError("Invalid joiner")
+    name,sep,level=value.partition("@")
+    level=int(level) if sep else 5
+    if name not in JOINER_LEVELS or not 1<=level<=5: raise ValueError("Unknown joiner or skill level")
+    return name,level
+
+def joiner_effect(value):
+    name,level=joiner_key(value)
+    return JOINER_LEVELS[name][level-1]
+
+def valid_joiner(value):
+    try: joiner_key(value); return True
+    except (ValueError,TypeError): return False
 OPS={101,102,103,111,112,113,201,202,203,211,212}
 COUNTER={"infantry":"cavalry","cavalry":"archer","archer":"infantry"}
 
@@ -66,30 +84,23 @@ def profile(data,stats):
     if not isinstance(tiers,list) or len(tiers)!=3 or any((t,v) not in BASE for t,v in zip(TYPES,tiers)):
         raise ValueError("Unknown base tier; use exact reference labels, not TG badges")
     names=data["joiners"]
-    if not isinstance(names,list) or len(names)>4 or any(n not in JOINERS for n in names):
-        raise ValueError("Use up to four supported level-five joiners")
+    if not isinstance(names,list) or len(names)>4 or any(not valid_joiner(n) for n in names):
+        raise ValueError("Use up to four supported joiners (Name or Name@level)")
     # Require explicit acknowledgment of simplified leader effects. They must
     # not duplicate any visible report stat bonuses.
     leader=data["leader_effects"]
     if not isinstance(leader,dict): raise ValueError("leader_effects must be an object")
     effects([leader])
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
-            "joiners":tuple(names),"leader":leader}
+            "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers)}
 
 def simulate(a,b,limit=1800):
     n=[list(a["counts"]),list(b["counts"])]
     p=[a,b]
     amin=min(map(sum,n))
-    mods=[effects([x["leader"]]+[JOINERS[h] for h in x["joiners"]]) for x in p]
+    mods=[effects([x["leader"]]+[joiner_effect(h) for h in x["joiners"]]) for x in p]
     sm=[skillmod(mods[0],mods[1]),skillmod(mods[1],mods[0])]
-    atk=[]; defense=[]
-    for x in p:
-        ar=[]; dr=[]
-        for t,tier in zip(TYPES,x["tiers"]):
-            q=BASE[t,tier]; s=x["stats"][t]
-            ar.append(q["attack"]*(1+s["attack"]/100)*q["lethality"]*(1+s["lethality"]/100))
-            dr.append(q["defense"]*(1+s["defense"]/100)*q["health"]*(1+s["health"]/100))
-        atk.append(ar); defense.append(dr)
+    coeff=[[class_stats(t,g,x["stats"][t]) for t,g in zip(TYPES,x["groups"])] for x in p]
     for rnd in range(limit):
         if not sum(n[0]) or not sum(n[1]): break
         incoming=[[0.0]*3 for _ in range(2)]
@@ -100,12 +111,13 @@ def simulate(a,b,limit=1800):
                 if not num: continue
                 targets=[(front,1.)]
                 # Expected-value approximation, not independent RNG trials.
-                if i==1 and front!=2 and n[other][2]:
-                    targets=[(front,.8),(2,.2)]
+                attack,_,_,bypass=coeff[side][i]
+                if i==1 and front!=2 and n[other][2] and bypass:
+                    targets=[(front,1-bypass),(2,bypass)]
                 for j,weight in targets:
                     bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
-                    volley=1.1 if i==2 else 1.
-                    incoming[other][j]+=math.sqrt(num*amin)*atk[side][i]/defense[other][j]*bonus*volley*sm[side]*weight/100
+                    _,defense,cavdef,_=coeff[other][j]
+                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side]*weight/100
         n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
@@ -121,14 +133,15 @@ def score(r,side,total,enemy_total):
 def candidates(p,pool):
     # Keep the actual lineup plus a small, diverse shortlist of fixed-skill
     # combinations. A pool lists actual available hero copies, not ownership guesses.
-    if not isinstance(pool,list) or len(pool)>16 or any(h not in JOINERS for h in pool):
+    if not isinstance(pool,list) or len(pool)>16 or any(not valid_joiner(h) for h in pool):
         raise ValueError("Joiner pool must contain at most 16 supported hero copies")
     combos={tuple(sorted(c)) for c in itertools.combinations(pool,min(4,len(pool)))}
     combos.add(tuple(p["joiners"]))
     def rank(c):
-        e=effects([p["leader"]]+[JOINERS[h] for h in c])
+        e=effects([p["leader"]]+[joiner_effect(h) for h in c])
         return skillmod(e,{})*product(e,(111,112,113,201,202,203))
-    return sorted(combos,key=lambda c:(-rank(c),c))[:4]
+    current=tuple(p["joiners"])
+    return [current]+[c for c in sorted(combos,key=lambda c:(-rank(c),c)) if c!=current][:3]
 
 def optimize(a,b,side,pool):
     p=(a,b)[side]; enemy=(a,b)[1-side]
@@ -163,5 +176,5 @@ def advise(rows,raw):
         ratio="/".join(f"{100*n/sum(q['counts']):.0f}" for n in q["counts"])
         heroes=", ".join(q["joiners"]) or "None"
         lines.append(f"**{name.title()} candidate:** {ratio} INF/CAV/ARC; {heroes}; tiers {' / '.join(q['tiers'])}; model: {r['winner']}.")
-    lines.append("Limitations: only reference tiers and fixed joiner skills; no Truegold procs, mixed tiers, unmodeled leader effects, or validated win probabilities.")
+    lines.append("Limitations: expected-value TG procs; mixed-tier composition held proportional; unsupported tiers/leader skills omitted. No calibrated win probabilities.")
     return "\n".join(lines)

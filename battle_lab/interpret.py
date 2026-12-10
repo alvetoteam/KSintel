@@ -1,6 +1,7 @@
 """Conservative report observations, not a validated simulation."""
 import re
 import math
+from .layout import paired_counts, troop_cards, summarize
 
 PERCENT=re.compile(r"(?<![\d.])([+-]?\d{1,6}(?:\.\d{1,3})?)\s*%")
 LABEL=re.compile(r"\b(infantry|cavalry|archers?)\s+(attack|defense|defence|health|lethality)\b",re.I)
@@ -19,7 +20,7 @@ def center(box):
     except (ValueError,TypeError,IndexError,OverflowError):
         return None
 
-def interpret(boxes):
+def interpret(boxes,image_width=None):
     items=[]
     for b in boxes[:2000]:
         if not isinstance(b,dict) or not isinstance(b.get("text"),str):
@@ -54,7 +55,7 @@ def interpret(boxes):
             a=min(left)[1]
             b=min(right)[1]
             observations.append((match.group(1).title()+" "+match.group(2).title(),a,b))
-    return {"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]]}
+    return {"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width)}
 
 def format_report(pages,total,errors=0,simulation=None):
     kinds={p["kind"] for p in pages if p["kind"]!="unknown"}
@@ -67,6 +68,7 @@ def format_report(pages,total,errors=0,simulation=None):
         lines.append("**OCR result:** "+next(iter(wins)).title()+" victory (explicit label detected; verify in report).")
     else:
         lines.append("**Winner:** Not reliably identified.")
+    lines.extend(summarize(pages))
     if heroes:
         lines.append("**Hero names detected:** "+", ".join(heroes)+" (side not verified)")
     if rows:
@@ -84,5 +86,5 @@ def format_report(pages,total,errors=0,simulation=None):
             lines.append("**Simulation unavailable:** Invalid or incomplete confirmed profile / stat rows.")
     else:
         lines.extend(["**Analysis status:** OCR observations only.",
-                      "For experimental formation and joiner comparison, provide a confirmed simulation profile. Icons, mixed troop levels and side ownership are not inferred."])
+                      "For experimental formation and joiner comparison, provide a confirmed simulation profile. Icons, exact tier mappings and side ownership are not inferred."])
     return "\n".join(lines)[:3900]
