@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m compileall -q main.py battle_lab
-      - run: python -m unittest battle_lab.test_report battle_lab.test_interpret battle_lab.test_adviser battle_lab.test_reference battle_lab.test_mixed battle_lab.test_leaders battle_lab.test_layout
+      - run: python -m unittest battle_lab.test_report battle_lab.test_interpret battle_lab.test_adviser battle_lab.test_reference battle_lab.test_mixed battle_lab.test_leaders battle_lab.test_layout battle_lab.test_ai_vision
       - name: Verify modal supports fifteen uploads
         run: |
           python - <<'PY'
@@ -32,5 +32,8 @@ jobs:
               assert view.extra_upload.required is False
               assert view.upload.max_values + view.extra_upload.max_values == MAX_FILES
               assert len(view.children) == 3
+              ai_view=UploadReport(None,ai_allowed=True)
+              assert len(ai_view.children) == 4
+              assert ai_view.ai_mode is not None
           asyncio.run(check())
           PY

@@ -316,25 +316,27 @@ class Panel(discord.ui.View):
     async def battle(self,i):
         if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
             return await i.response.send_message("Battle Lab unavailable.",ephemeral=True)
-        if not os.getenv("BATTLE_OCR_URL") or not os.getenv("BATTLE_OCR_TOKEN"):
+        from battle_lab.ai_vision import ready as ai_ready
+        ai_allowed=admin(i) and ai_ready()
+        if not ai_allowed and (not os.getenv("BATTLE_OCR_URL") or not os.getenv("BATTLE_OCR_TOKEN")):
             return await i.response.send_message("Battle Lab OCR is not configured. Ask an admin to set the host OCR secrets.",ephemeral=True)
         if not hasattr(discord.ui,"FileUpload"):
             return await i.response.send_message("Battle Lab requires discord.py 2.7 or later.",ephemeral=True)
         from battle_lab.discord_ui import UploadReport, analyze_upload
-        async def run(j,attachments,simulation=None):
+        async def run(j,attachments,simulation=None,use_ai=False):
             if j.user.id!=self.uid or not allowed(j) or MANUAL_STOP or RESOURCE["blocked"]:
                 return await j.response.send_message("Battle Lab unavailable or unauthorized.",ephemeral=True)
             g=j.guild_id
             touch(g)
             active_requests[g]=active_requests.get(g,0)+1
             try:
-                await analyze_upload(j,attachments,lambda: not MANUAL_STOP and not RESOURCE["blocked"],simulation)
+                await analyze_upload(j,attachments,lambda: not MANUAL_STOP and not RESOURCE["blocked"],simulation,use_ai=bool(use_ai and admin(j) and ai_ready()))
             finally:
                 count=active_requests.get(g,1)-1
                 if count: active_requests[g]=count
                 else: active_requests.pop(g,None)
                 touch(g)
-        await i.response.send_modal(UploadReport(run))
+        await i.response.send_modal(UploadReport(run,ai_allowed=ai_allowed))
     async def truegold(self,i):
         if not allowed(i) or MANUAL_STOP or RESOURCE["blocked"]:
             return await i.response.send_message("Planner unavailable.",ephemeral=True)
