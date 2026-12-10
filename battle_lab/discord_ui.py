@@ -9,6 +9,7 @@ from .ocr import read_boxes, MAX_IMAGE
 from .interpret import interpret, format_report
 from . import ai_vision
 from . import knowledge_store as knowledge
+from . import lab_client
 
 log=logging.getLogger(__name__)
 slots=asyncio.Semaphore(1)
@@ -145,19 +146,20 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
                         focus=ai_vision.page_focus(ocr_page)
-                        page=ai_vision.cached(scope,digest)
+                        reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
+                        cache_digest=hashlib.sha256(digest+reference.encode()).digest()
+                        page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1
                             vision.append(page)
                         else:
                             encoded=await asyncio.to_thread(ai_vision.image_data,payload)
                             calls+=1
-                            reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
                             page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus,reference),timeout=min(45,max(0,deadline-loop.time())))
                             usage=[a+b for a,b in zip(usage,tokens)]
                             if page is not None:
                                 vision.append(page)
-                                ai_vision.remember(scope,digest,page)
+                                ai_vision.remember(scope,cache_digest,page)
                             else:
                                 ai_status="Some AI pages returned invalid or incomplete JSON."
                                 log.warning("Battle Lab AI page %s: JSON not usable (focus=%s)",index,focus)
@@ -196,8 +198,17 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
             except Exception as exc:
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
-            detail="**New AI requests:** "+str(calls)+" | cache hits: "+str(hits)+"\n"+detail
-            log.info("Battle Lab AI: calls=%d cache=%d parsed=%d input=%d output=%d",calls,hits,len(vision),*usage)
+            explanations=0
+            if pages and available() and not stop_reason and ai_active and deadline-loop.time()>45:
+                try:
+                    answer,a,b,finish=await asyncio.wait_for(lab_client.explain_battle(i.guild_id,desc,detail),timeout=42)
+                    usage[0]+=a; usage[1]+=b; explanations=1
+                    detail="**AI explanation (provisional):**\n"+answer+("\nResponse truncated." if finish=="length" else "")+"\n\n"+detail
+                except Exception as exc:
+                    log.warning("Battle Lab explanation unavailable: %s",type(exc).__name__)
+            detail="**New image requests:** "+str(calls)+" | cache hits: "+str(hits)+" | explanation calls: "+str(explanations)+"\n**Total model tokens this run:** "+str(sum(usage))+"\n\n"+detail
+            log.info("Battle Lab AI: calls=%d cache=%d parsed=%d input=%d output=%d",calls+explanations,hits,len(vision),*usage)
+            calls+=explanations
         if use_ai:
             try:
                 await asyncio.to_thread(knowledge.record_usage,i.guild_id,*usage,calls)

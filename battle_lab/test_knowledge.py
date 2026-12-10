@@ -26,3 +26,10 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(s.add_portrait(1,"Saul",raw,self.db),"Saul")
         self.assertEqual(s.match_portrait(1,raw,self.db),("Saul",0.,True))
         self.assertIsNone(s.match_portrait(2,raw,self.db))
+
+    def test_eval(self):
+        s.save_battle(1,"Baseline model: Attacker",self.db)
+        digest=s.recent_battles(1,self.db)[0][0]
+        self.assertEqual(s.evaluate(1,digest[:10],"attacker",self.db),"attacker")
+        self.assertEqual(s.evaluation_stats(1,self.db),(1,1,1))
+        with self.assertRaises(ValueError): s.evaluate(2,digest[:10],"attacker",self.db)

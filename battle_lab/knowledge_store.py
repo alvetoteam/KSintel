@@ -26,6 +26,7 @@ def database(path=None):
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS notes(guild TEXT, topic TEXT, fact TEXT, source TEXT, updated INTEGER, PRIMARY KEY(guild,topic));
         CREATE TABLE IF NOT EXISTS battles(guild TEXT, digest TEXT, summary TEXT, updated INTEGER, PRIMARY KEY(guild,digest));
+        CREATE TABLE IF NOT EXISTS evaluations(guild TEXT, digest TEXT, actual TEXT, predicted TEXT, updated INTEGER, PRIMARY KEY(guild,digest));
         CREATE TABLE IF NOT EXISTS usage(guild TEXT, day TEXT, calls INTEGER, input INTEGER, output INTEGER, PRIMARY KEY(guild,day));
         CREATE TABLE IF NOT EXISTS portraits(guild TEXT, name TEXT, digest TEXT, image BLOB, updated INTEGER, PRIMARY KEY(guild,digest));
         """)
@@ -134,3 +135,25 @@ def match_portrait(guild,payload,path=None):
     margin=ranked[1][1]-d if len(ranked)>1 else 1.
     # Conservative exact/crop-like matching. Not a trained image classifier.
     return name,d, bool(d<=.085 and (d<=.005 or len(ranked)>1 and margin>=.035))
+
+
+def evaluate(guild,report_id,actual,path=None):
+    report_id=report_id.strip().lower()
+    actual=actual.strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{10,64}",report_id) or actual not in ("attacker","defender","draw"):
+        raise ValueError("Use report ID and attacker, defender or draw.")
+    with database(path) as db:
+        rows=db.execute("SELECT digest,summary FROM battles WHERE guild=? AND digest LIKE ?",(str(guild),report_id+"%")).fetchall()
+        if len(rows)!=1: raise ValueError("Report not found or ID ambiguous.")
+        digest,summary=rows[0]
+        matches=set(re.findall(r"Baseline model: (attacker|defender|draw|unresolved)\b",summary,re.I))
+        predicted=next(iter(matches)).lower() if len(matches)==1 else "unavailable"
+        db.execute("INSERT OR REPLACE INTO evaluations VALUES(?,?,?,?,?)",(str(guild),digest,actual,predicted,int(time.time())))
+        db.execute("DELETE FROM evaluations WHERE guild=? AND digest NOT IN (SELECT digest FROM battles WHERE guild=?)",(str(guild),str(guild)))
+    return predicted
+
+def evaluation_stats(guild,path=None):
+    with database(path) as db:
+        rows=db.execute("SELECT actual,predicted FROM evaluations WHERE guild=?",(str(guild),)).fetchall()
+    valid=[(a,p) for a,p in rows if p in ("attacker","defender","draw")]
+    return len(rows),len(valid),sum(a==p for a,p in valid)

@@ -15,7 +15,10 @@ class LabModal(discord.ui.Modal):
         self.view=view; self.kind=kind
         self.text=discord.ui.TextInput(max_length=100 if kind!="Ask Knowledge" else 700,required=kind!="Match Portrait")
         if kind!="Match Portrait":
-            self.add_item(discord.ui.Label(text="Question" if kind=="Ask Knowledge" else "Hero name" if kind=="Add Portrait" else "Topic / correction ID",component=self.text))
+            self.add_item(discord.ui.Label(text="Question" if kind=="Ask Knowledge" else "Hero name" if kind=="Add Portrait" else "Report ID" if kind=="Verify Battle" else "Topic / correction ID",component=self.text))
+        if kind=="Verify Battle":
+            self.actual=discord.ui.TextInput(max_length=10,placeholder="attacker / defender / draw")
+            self.add_item(discord.ui.Label(text="Actual winner",component=self.actual))
         if kind=="Save Correction":
             self.fact=discord.ui.TextInput(style=discord.TextStyle.paragraph,max_length=700)
             self.source=discord.ui.TextInput(max_length=200)
@@ -33,6 +36,9 @@ class LabModal(discord.ui.Modal):
             if self.kind=="Save Correction":
                 await asyncio.to_thread(store.add_note,i.guild_id,self.text.value,self.fact.value,self.source.value)
                 result="Correction saved locally with evidence. It will be retrieved for related questions."
+            elif self.kind=="Verify Battle":
+                predicted=await asyncio.to_thread(store.evaluate,i.guild_id,self.text.value,self.actual.value)
+                result="Actual result saved. Local baseline: "+predicted+". "+("No baseline available to score." if predicted not in ("attacker","defender","draw") else "Evaluation recorded.")
             elif self.kind in ("Add Portrait","Match Portrait"):
                 a=self.file.values[0]
                 if a.size>2*1024*1024: raise ValueError("Portrait max 2 MiB.")
@@ -61,7 +67,7 @@ class LabView(discord.ui.View):
         super().__init__(timeout=600)
         self.uid=i.user.id; self.gid=i.guild_id
         self.check=authorize; self.home_callback=home
-        for label,fn in (("Ask Knowledge",self.ask),("Save Correction",self.correct),("Hero Library",self.heroes),("Battle Memory",self.memory),("AI Testing",self.test),("Tool Test",self.tool),("Token Usage",self.usage),("Back",self.back)):
+        for label,fn in (("Ask Knowledge",self.ask),("Save Correction",self.correct),("Hero Library",self.heroes),("Battle Memory",self.memory),("Verify Battle",self.verify),("AI Testing",self.test),("Tool Test",self.tool),("Token Usage",self.usage),("Back",self.back)):
             b=discord.ui.Button(label=label,style=discord.ButtonStyle.primary if label in ("Ask Knowledge","AI Testing") else discord.ButtonStyle.secondary)
             b.callback=fn; self.add_item(b)
     def authorized(self,i):
@@ -87,9 +93,11 @@ class LabView(discord.ui.View):
             await j.response.edit_message(embed=self.embed(),view=self)
         b=discord.ui.Button(label="Back");b.callback=back;sub.add_item(b)
         await i.response.edit_message(embed=discord.Embed(title="Hero Library",description=f"{len(store.catalog())} catalog names. Add tightly cropped, labelled portraits once; Match Portrait compares locally without AI charges. Full screenshot icon detection is not implemented. Catalog coverage and artwork rights are incomplete.",color=0xD4AF37),view=sub)
+    async def verify(self,i): await i.response.send_modal(LabModal(self,"Verify Battle"))
     async def memory(self,i):
         rows=store.recent_battles(i.guild_id)
-        text="\n\n".join("Report "+d[:10]+"\n"+s[:700] for d,s,_ in rows) or "No saved AI reports yet."
+        n,scored,correct=store.evaluation_stats(i.guild_id)
+        text=f"Verified labels: {n} | scorable baselines: {scored} | correct: {correct}\n\n"+("\n\n".join("Report "+d[:10]+"\n"+s[:270] for d,s,_ in rows) or "No saved AI reports yet.")
         await i.response.send_message(text[:1900],ephemeral=True,allowed_mentions=discord.AllowedMentions.none())
     async def usage(self,i):
         n,p,b,c,a,o=store.stats(i.guild_id)

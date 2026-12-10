@@ -35,7 +35,17 @@ NAVY="#17232d"
 ACTIVITY=OrderedDict()
 ACTIVITY_LIMIT=100
 RESOURCE={"memory":None,"cpu":None,"storage":None,"level":"Normal","blocked":False}
-RESOURCE_LIMITS={"memory":(180,220),"cpu":(35,45),"storage":(700,850)}
+def memory_limits():
+    # Keep protection relative to the actual container memory quota.
+    try:
+        raw=pathlib.Path("/sys/fs/cgroup/memory.max").read_text().strip()
+        if raw!="max":
+            mib=int(raw)/1048576
+            if 128<=mib<=16384:
+                return (int(mib*.70),int(mib*.85))
+    except (OSError,ValueError): pass
+    return (180,220)
+RESOURCE_LIMITS={"memory":memory_limits(),"cpu":(35,45),"storage":(700,850)}
 resource_task=None
 idle_task=None
 timeline_task=None
