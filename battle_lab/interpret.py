@@ -1,7 +1,7 @@
 """Conservative report observations, not a validated simulation."""
 import re
 import math
-from .layout import paired_counts, troop_cards, summarize
+from .layout import paired_counts, troop_cards, summarize, overview
 
 PERCENT=re.compile(r"(?<![\d.])([+-]?\d{1,6}(?:\.\d{1,3})?)\s*%")
 LABEL=re.compile(r"\b(infantry|cavalry|archers?)\s+(attack|defense|defence|health|lethality)\b",re.I)
@@ -30,7 +30,7 @@ def interpret(boxes,image_width=None):
             items.append((text,center(b.get("box"))))
     raw=" ".join(t for t,_ in items)
     lower=raw.lower()
-    kind="scout" if re.search(r"\bscout(?:ing)? report\b",lower) else "battle" if re.search(r"\bbattle report\b|\bvictory\b|\bdefeat\b",lower) else "unknown"
+    kind="scout" if re.search(r"\bscout(?:ing)? report\b",lower) else "battle" if re.search(r"\bbattle (?:report|overview)\b|\bvictory\b|\bdefeat\b",lower) else "unknown"
     wins=set()
     for t,_ in items:
         for m in re.finditer(r"\b(attacker|defender)\s*[:\-]?\s*(victory|won|wins|defeat|lost)\b",t,re.I):
@@ -55,7 +55,7 @@ def interpret(boxes,image_width=None):
             a=min(left)[1]
             b=min(right)[1]
             observations.append((match.group(1).title()+" "+match.group(2).title(),a,b))
-    return {"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width)}
+    return {"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width),"overview_outcome":overview(items)}
 
 def format_report(pages,total,errors=0,simulation=None):
     kinds={p["kind"] for p in pages if p["kind"]!="unknown"}
@@ -66,6 +66,9 @@ def format_report(pages,total,errors=0,simulation=None):
            "**Report type:** "+(next(iter(kinds)).title() if len(kinds)==1 else "Unconfirmed / mixed")]
     if kinds=={"battle"} and len(wins)==1:
         lines.append("**OCR result:** "+next(iter(wins)).title()+" victory (explicit label detected; verify in report).")
+    elif kinds=={"battle"} and not wins and len({p["overview_outcome"] for p in pages if p.get("overview_outcome")})==1:
+        outcome=next(p["overview_outcome"] for p in pages if p.get("overview_outcome"))
+        lines.append("**Winner:** "+("Left / report owner" if outcome=="victory" else "Right / opponent")+" (Battle Overview banner).")
     else:
         lines.append("**Winner:** Not reliably identified.")
     lines.extend(summarize(pages))
@@ -75,7 +78,18 @@ def format_report(pages,total,errors=0,simulation=None):
         lines.append("**Visible stat differences — left / right columns**")
         for label,a,b in rows[:18]:
             lines.append(f"{label}: {a:g}% / {b:g}% • gap {abs(a-b):g} pp")
-        lines.append("Column ownership and causal effects are not yet verified.")
+        # Describe observed advantages, not a causal conclusion.
+        from .adviser import observed_stats, TYPES, STATS
+        try:
+            a,b=observed_stats(rows)
+            for stat in STATS:
+                left=sum(a[t][stat]>b[t][stat] for t in TYPES)
+                right=sum(b[t][stat]>a[t][stat] for t in TYPES)
+                if left or right:
+                    lines.append(f"{stat.title()} advantage: left {left}/3, right {right}/3.")
+        except ValueError:
+            pass
+        lines.append("Observed advantages are not proof of cause; attack/defense roles require confirmation.")
     else:
         lines.append("No reliably paired stat rows detected.")
     if simulation and kinds=={"battle"}:
@@ -86,5 +100,5 @@ def format_report(pages,total,errors=0,simulation=None):
             lines.append("**Simulation unavailable:** Invalid or incomplete confirmed profile / stat rows.")
     else:
         lines.extend(["**Analysis status:** OCR observations only.",
-                      "For experimental formation and joiner comparison, provide a confirmed simulation profile. Icons, exact tier mappings and side ownership are not inferred."])
+                      "Simulation needs confirmed troop engine tiers, Truegold, active hero skills and attacker/defender roles. These cannot be reliably recovered from OCR text alone yet."])
     return "\n".join(lines)[:3900]

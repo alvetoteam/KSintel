@@ -15,7 +15,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m compileall -q main.py battle_lab
-      - run: python -m unittest battle_lab.test_report battle_lab.test_interpret battle_lab.test_adviser battle_lab.test_reference battle_lab.test_mixed battle_lab.test_leaders
+      - run: python -m unittest battle_lab.test_report battle_lab.test_interpret battle_lab.test_adviser battle_lab.test_reference battle_lab.test_mixed battle_lab.test_leaders battle_lab.test_layout
       - name: Verify modal supports fifteen uploads
         run: |
           python - <<'PY'
