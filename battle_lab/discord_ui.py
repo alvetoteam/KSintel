@@ -10,7 +10,9 @@ from .interpret import interpret, format_report
 
 log=logging.getLogger(__name__)
 slots=asyncio.Semaphore(1)
-MAX_FILES=8
+MAX_FILES=15
+FIRST_UPLOAD_MAX=10
+REPORT_TIMEOUT=13*60
 MAX_TOTAL=40*1024*1024
 MAX_PIXELS=16_000_000
 
@@ -18,10 +20,12 @@ class UploadReport(discord.ui.Modal):
     def __init__(self,callback):
         super().__init__(title="Battle or Scout Report",timeout=300)
         self.callback=callback
-        self.upload=discord.ui.FileUpload(required=True,min_values=1,max_values=MAX_FILES)
-        self.add_item(discord.ui.Label(text="Upload 1–8 report screenshots",description="One report per upload. PNG, JPEG or WebP; sent to the configured OCR service.",component=self.upload))
+        self.upload=discord.ui.FileUpload(required=True,min_values=1,max_values=FIRST_UPLOAD_MAX)
+        self.extra_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=MAX_FILES-FIRST_UPLOAD_MAX)
+        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="One report. PNG, JPEG or WebP. Upload here first.",component=self.upload))
+        self.add_item(discord.ui.Label(text="Additional screenshots (optional, up to 5)",description="Up to 15 images and 40 MiB combined across both fields.",component=self.extra_upload))
     async def on_submit(self,interaction):
-        await self.callback(interaction,list(self.upload.values))
+        await self.callback(interaction,list(self.upload.values or [])+list(self.extra_upload.values or []))
 
 def verify_image(payload):
     with Image.open(io.BytesIO(payload)) as img:
@@ -31,7 +35,7 @@ def verify_image(payload):
 
 async def analyze_upload(i,attachments,available):
     if not 1<=len(attachments)<=MAX_FILES or sum(a.size for a in attachments)>MAX_TOTAL or any(a.size>MAX_IMAGE for a in attachments):
-        return await i.response.send_message("Upload 1–8 screenshots, up to 10 MiB each and 40 MiB combined.",ephemeral=True)
+        return await i.response.send_message(f"Upload 1–{MAX_FILES} screenshots, up to 10 MiB each and 40 MiB combined.",ephemeral=True)
     if slots.locked():
         return await i.response.send_message("Battle Lab is busy. Try again when the current report finishes.",ephemeral=True)
     async with slots:
@@ -39,18 +43,23 @@ async def analyze_upload(i,attachments,available):
         pages=[]
         seen=set()
         errors=0
+        loop=asyncio.get_running_loop()
+        deadline=loop.time()+REPORT_TIMEOUT
         for index,a in enumerate(attachments,1):
             if not available():
                 return await i.edit_original_response(content="Battle Lab paused.")
+            if loop.time()>=deadline:
+                errors+=len(attachments)-index+1
+                break
             try:
-                payload=await asyncio.wait_for(a.read(),timeout=25)
+                payload=await asyncio.wait_for(a.read(),timeout=min(25,deadline-loop.time()))
                 if len(payload)>MAX_IMAGE:
                     raise ValueError("Image too large")
                 digest=hashlib.sha256(payload).digest()
                 if digest in seen:
                     continue
                 await asyncio.to_thread(verify_image,payload)
-                boxes=await read_boxes(payload)
+                boxes=await asyncio.wait_for(read_boxes(payload),timeout=min(60,max(0,deadline-loop.time())))
                 seen.add(digest)
                 pages.append(interpret(boxes))
                 del boxes,payload

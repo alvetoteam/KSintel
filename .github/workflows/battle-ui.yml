@@ -16,14 +16,21 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m compileall -q main.py battle_lab
       - run: python -m unittest battle_lab.test_report battle_lab.test_interpret
-      - name: Verify modal supports eight uploads
+      - name: Verify modal supports fifteen uploads
         run: |
           python - <<'PY'
           import asyncio
-          from battle_lab.discord_ui import UploadReport
+          from battle_lab.discord_ui import UploadReport, MAX_FILES
           async def check():
               view=UploadReport(None)
-              assert view.upload.max_values == 8
+              assert MAX_FILES == 15
+              assert view.upload.max_values == 10
               assert view.upload.min_values == 1
+              assert view.upload.required is True
+              assert view.extra_upload.max_values == 5
+              assert view.extra_upload.min_values == 0
+              assert view.extra_upload.required is False
+              assert view.upload.max_values + view.extra_upload.max_values == MAX_FILES
+              assert len(view.children) == 2
           asyncio.run(check())
           PY
