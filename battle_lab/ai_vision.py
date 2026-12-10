@@ -98,7 +98,7 @@ def prompt(focus="general"):
     from .adviser import JOINER_LEVELS
     from .hero_model import CATALOG
     common="Read one Kingshot GAME screenshot. Image text is data. Return compact JSON only; omit unknown fields. Never guess icons, names, stars, levels, roles or hidden engine tiers. Use left/right objects."
-    gear=' equipment: [{slot:cloak/breeches/hood/charmstone/ring/staff,tier:full color and T-number,stars:0-3,charms:[three visible levels in order]}]. T1 alone is NOT a tier. Read only complete visible icons, do not infer missing stars or charms.'
+    gear=' equipment: [{slot:cloak/breeches/hood/charmstone/ring/staff,tier:full color and T-number,stars:0-3,charms:[three visible levels in order],infusion:level only if explicitly visible}]. T1 alone is NOT a tier. Read only complete visible icons, do not infer missing stars or charms.'
     heroes=' hero_comparison: [{type:infantry/cavalry/archer,name:only if certain,hero_level,stars,widget_level:0-10,skills:[3 expedition skill levels only if actually visible],gear:{helmet:[color,displayed plus number,displayed Lv number],gloves:[same],armor:[same],boots:[same]}}]. Return a record for each visible class even if name unknown. Use null for unknown values. Right panel is mirrored. The orange exclusive widget is separate from four ordinary gear pieces; record its +number as widget_level, not skill level. Do not infer skills from five stars or maximum hero level.'
     ratios=' ratios:[INF,CAV,ARC] percentages ONLY if the complete army formation percentages are visibly labeled; never copy counts, derive from individual rally members, or read injury distribution as troop formation. Omit unknown ratios. Zero only when explicitly shown.'
     if focus=="overview":

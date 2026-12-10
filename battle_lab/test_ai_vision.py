@@ -83,3 +83,17 @@ class VisionTests(unittest.TestCase):
         p=parse_reply(json.dumps({"left":{"hero_comparison":[r]}}))
         self.assertEqual(p["left"]["hero_comparison"][0]["hero_level"],80)
         self.assertIn("Hero Comparison"," ".join(format_vision([p],[],[0,0],1,None).splitlines()))
+
+    def test_gear_math(self):
+        from battle_lab.gear_math import hero_primary_bonus,imbuement_bonus,infusion_multiplier,widget_skill_level,governor_set
+        from decimal import Decimal
+        self.assertEqual(hero_primary_bonus("red",100,20),300)
+        self.assertEqual(hero_primary_bonus("gold",100,10),100)
+        self.assertIsNone(hero_primary_bonus("red",100,None))
+        self.assertEqual(widget_skill_level(9),4)
+        self.assertEqual(widget_skill_level(10),5)
+        self.assertEqual(imbuement_bonus("helmet",100),{"attack":Decimal(70),"defense":Decimal(30)})
+        self.assertIsNone(imbuement_bonus("helmet",None))
+        self.assertEqual(infusion_multiplier(50),Decimal("1.75"))
+        slots=("cloak","breeches","hood","charmstone","ring","staff")
+        self.assertEqual(governor_set([{"slot":s,"tier":"Red T2","stars":0} for s in slots]),{"attack":Decimal("16.5"),"defense":Decimal("16.5")})

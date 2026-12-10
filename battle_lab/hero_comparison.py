@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from functools import lru_cache
 from .hero_model import CATALOG
+from .gear_math import hero_primary_bonus, widget_skill_level
 
 TYPES=("infantry","cavalry","archer")
 SLOTS=("helmet","gloves","armor","boots")
@@ -69,7 +70,9 @@ def format_heroes(rows):
             g=r["gear"].get(slot)
             if g:
                 color,plus,level=g
-                gear.append(f"{slot.title()} ({STATS[slot]}) {color or '?'} +{plus if plus is not None else '?'} Lv.{level if level is not None else '?'}")
+                bonus=hero_primary_bonus(color,plus,level)
+                extra=f" [estimated base +{bonus:.2f}%]" if bonus is not None else " [stat unknown]"
+                gear.append(f"{slot.title()} ({STATS[slot]}) {color or '?'} +{plus if plus is not None else '?'} Lv.{level if level is not None else '?'}"+extra)
         if gear: lines.append("; ".join(gear))
         h=CATALOG.get(r["name"])
         if h:
@@ -80,10 +83,11 @@ def format_heroes(rows):
                 skills.append(skill["name"]+" Lv."+str(n if n is not None else "?"))
             lines.append("Expedition: "+", ".join(skills))
             if h.get("widget"):
-                lines.append("Exclusive Expedition: "+h["widget"]["name"]+" (raw widget level separate from skill level; mode restrictions apply)")
+                skill=widget_skill_level(widget)
+                lines.append("Exclusive Expedition: "+h["widget"]["name"]+" | skill Lv."+str(skill if skill is not None else "?")+" (derived from raw widget, mode restrictions apply)")
         else:
             lines.append("Expedition effects unavailable until identity and sourced skill catalog are confirmed.")
         if not r["skills"] or any(n is None for n in r["skills"]):
             lines.append("Expedition skill levels not visible; do not assume max from stars.")
-    lines.append("Gear numbers are recorded exactly as displayed. Numerical gear stat ladder not yet validated; do not add equipment again to report Stat Bonuses.")
+    lines.append("Base gear estimates use community formulas, excluding unconfirmed Imbuement. Never add these again to report Stat Bonuses. Full skill and portrait coverage still incomplete.")
     return lines

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from decimal import Decimal
 from functools import lru_cache
+from .gear_math import infusion_multiplier,governor_set
 
 SLOTS={"cloak":"infantry","breeches":"infantry","hood":"cavalry","charmstone":"cavalry","ring":"archer","staff":"archer"}
 ALIASES={"necklace":"charmstone","accessory":"charmstone","coat":"cloak","pants":"breeches","cap":"hood","head":"hood","armor":"cloak","legs":"breeches","breaches":"breeches"}
@@ -36,7 +37,9 @@ def read_piece(row):
     stars=stars if type(stars) is int and 0<=stars<=3 else None
     charms=row.get("charms")
     charms=[n if type(n) is int and 0<=n<=22 else None for n in charms] if isinstance(charms,list) and len(charms)==3 else None
-    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms}
+    infusion=row.get("infusion")
+    infusion=infusion if type(infusion) is int and 0<=infusion<=100 else None
+    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms,"infusion":infusion}
 
 def collect(entries):
     """Merge per-slot evidence; conflicting fields remain unknown."""
@@ -49,7 +52,7 @@ def collect(entries):
         def unique(key):
             vals=[r[key] for r in rows if r[key] is not None]
             return vals[0] if vals and all(v==vals[0] for v in vals) else None
-        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms")})
+        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms"),"infusion":unique("infusion")})
     return result
 
 def piece_values(row):
@@ -57,7 +60,8 @@ def piece_values(row):
     step=gear.get(((row.get("tier") or "").casefold(),row.get("stars")))
     charms=row.get("charms")
     valid=charms is not None and all(n in levels for n in charms)
-    return {"slot":row["slot"],"class":SLOTS[row["slot"]],
+    factor=infusion_multiplier(row.get("infusion"))
+    return {"slot":row["slot"],"class":SLOTS[row["slot"]],"infusion_multiplier":factor,
             "attack":Decimal(step["bonuses"]["attack"].rstrip("%")) if step else None,
             "defense":Decimal(step["bonuses"]["defense"].rstrip("%")) if step else None,
             "gear_power":step["power_total"] if step else None,
@@ -78,7 +82,11 @@ def format_equipment(entries):
         charms="/".join(str(n) if n is not None else "?" for n in r["charms"]) if r["charms"] else "?"
         g=f"ATK +{v['attack']}%, DEF +{v['defense']}%, gear power {v['gear_power']:,}" if v["attack"] is not None else "gear bonus unknown"
         c=f"HP/Lethality +{v['health']}%, charm power {v['charm_power']:,}" if v["health"] is not None else "charm bonus unknown"
-        lines.append(f"{label} ({v['class']}): {tier}; charms {charms}; {g}; {c}.")
+        factor=v["infusion_multiplier"]
+        inf=f"Infusion Lv.{r['infusion']} x{factor:.3f}" if factor is not None else "Infusion unknown"
+        if factor is not None and v["attack"] is not None:
+            inf+=f"; infused ATK +{v['attack']*factor:.2f}%, DEF +{v['defense']*factor:.2f}%"
+        lines.append(f"{label} ({v['class']}): {tier}; charms {charms}; {g}; {c}; {inf}.")
     for typ in ("infantry","cavalry","archer"):
         a=[v for v in values if v["class"]==typ]
         if len(a)==2:
@@ -86,5 +94,9 @@ def format_equipment(entries):
             for k in ("attack","defense","health","lethality"):
                 if all(v[k] is not None for v in a): fields.append(f"{k.title()} +{sum(v[k] for v in a)}%")
             if fields: lines.append(typ.title()+" equipment subtotal: "+", ".join(fields)+".")
-    lines.append("Source estimates; no set or infusion bonus assumed. Newest tiers and charm power need in-game confirmation. Do NOT add these again to displayed Stat Bonuses.")
+    sets=governor_set(rows)
+    if sets is not None:
+        lines.append(f"Community set estimate (all troop classes): ATK +{sets['attack']}%, DEF +{sets['defense']}%.")
+    else: lines.append("Set bonus unknown or mixed thresholds; verify in-game.")
+    lines.append("Source estimates; subtotals exclude set and infusion. Newest tiers and charm power need in-game confirmation. Do NOT add these again to displayed Stat Bonuses.")
     return lines
