@@ -3,6 +3,7 @@ import asyncio
 import logging
 import discord
 from . import knowledge_store as store
+from . import visual_refs
 from . import lab_client as client
 from .ai_vision import ready,VisionError
 from .discord_ui import slots,deliver_report
@@ -15,7 +16,7 @@ class LabModal(discord.ui.Modal):
         self.view=view; self.kind=kind
         self.text=discord.ui.TextInput(max_length=100 if kind!="Ask Knowledge" else 700,required=kind!="Match Portrait")
         if kind!="Match Portrait":
-            self.add_item(discord.ui.Label(text="Question" if kind=="Ask Knowledge" else "Hero name" if kind=="Add Portrait" else "Report ID" if kind=="Verify Battle" else "Topic / correction ID",component=self.text))
+            self.add_item(discord.ui.Label(text="Question" if kind=="Ask Knowledge" else "Hero name" if kind=="Add Portrait" else "Reference type: hero / gear / charm" if kind=="Match Reference" else "Report ID" if kind=="Verify Battle" else "Topic / correction ID",component=self.text))
         if kind=="Verify Battle":
             self.actual=discord.ui.TextInput(max_length=10,placeholder="attacker / defender / draw")
             self.add_item(discord.ui.Label(text="Actual winner",component=self.actual))
@@ -24,9 +25,9 @@ class LabModal(discord.ui.Modal):
             self.source=discord.ui.TextInput(max_length=200)
             self.add_item(discord.ui.Label(text="Confirmed fact",component=self.fact))
             self.add_item(discord.ui.Label(text="Evidence / source",component=self.source))
-        if kind in ("Add Portrait","Match Portrait"):
+        if kind in ("Add Portrait","Match Portrait","Match Reference"):
             self.file=discord.ui.FileUpload(required=True,min_values=1,max_values=1)
-            self.add_item(discord.ui.Label(text="One tightly cropped game hero portrait",description="PNG/JPEG/WebP, max 2 MiB. No full battle screenshot.",component=self.file))
+            self.add_item(discord.ui.Label(text="One tightly cropped game icon",description="PNG/JPEG/WebP, max 2 MiB. No full battle screenshot.",component=self.file))
     async def on_submit(self,i):
         v=self.view
         if not v.authorized(i):
@@ -39,11 +40,14 @@ class LabModal(discord.ui.Modal):
             elif self.kind=="Verify Battle":
                 predicted=await asyncio.to_thread(store.evaluate,i.guild_id,self.text.value,self.actual.value)
                 result="Actual result saved. Local baseline: "+predicted+". "+("No baseline available to score." if predicted not in ("attacker","defender","draw") else "Evaluation recorded.")
-            elif self.kind in ("Add Portrait","Match Portrait"):
+            elif self.kind in ("Add Portrait","Match Portrait","Match Reference"):
                 a=self.file.values[0]
                 if a.size>2*1024*1024: raise ValueError("Portrait max 2 MiB.")
                 data=await asyncio.wait_for(a.read(),15)
-                if self.kind=="Add Portrait":
+                if self.kind=="Match Reference":
+                    match=await asyncio.to_thread(visual_refs.match,data,self.text.value.strip().lower())
+                    result="No indexed references." if not match else f"Candidate: {match[0]} | distance {match[1]} | margin {match[2]} | "+("strong candidate; confirm in-game" if match[3] else "ambiguous; do not use in calculations")
+                elif self.kind=="Add Portrait":
                     name=await asyncio.to_thread(store.add_portrait,i.guild_id,self.text.value,data)
                     result="Saved local reference: "+name
                 else:
@@ -83,7 +87,7 @@ class LabView(discord.ui.View):
     async def correct(self,i): await i.response.send_modal(LabModal(self,"Save Correction"))
     async def heroes(self,i):
         sub=discord.ui.View(timeout=300)
-        for label in ("Add Portrait","Match Portrait"):
+        for label in ("Add Portrait","Match Portrait","Match Reference"):
             async def run(j,label=label):
                 if not self.authorized(j): return await j.response.send_message("Admin only.",ephemeral=True)
                 await j.response.send_modal(LabModal(self,label))
@@ -92,7 +96,8 @@ class LabView(discord.ui.View):
             if not self.authorized(j): return await j.response.send_message("Admin only.",ephemeral=True)
             await j.response.edit_message(embed=self.embed(),view=self)
         b=discord.ui.Button(label="Back");b.callback=back;sub.add_item(b)
-        await i.response.edit_message(embed=discord.Embed(title="Hero Library",description=f"{len(store.catalog())} catalog names. Add tightly cropped, labelled portraits once; Match Portrait compares locally without AI charges. Full screenshot icon detection is not implemented. Catalog coverage and artwork rights are incomplete.",color=0xD4AF37),view=sub)
+        cov=visual_refs.coverage()
+        await i.response.edit_message(embed=discord.Embed(title="Visual Reference Library",description=f"Indexed candidates: {cov['hero']} heroes | {cov['gear']} gear variants | {cov['charm']} charm levels/types. Match Reference uses a cropped icon and local fingerprints; no AI charge. Source labels are provisional. Full screenshot icon detection and automatic assignment are not implemented.",color=0xD4AF37),view=sub)
     async def verify(self,i): await i.response.send_modal(LabModal(self,"Verify Battle"))
     async def memory(self,i):
         rows=store.recent_battles(i.guild_id)
