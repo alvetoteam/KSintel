@@ -1,0 +1,2 @@
+## Offline validation
+Run `python -m battle_lab.validation` or select AI Laboratory → Validation. The anonymized reference case records observed totals and complete participant rows. Assumed T10/T11 mixtures are not confirmed profiles. No fitting to the observed result. Separate removal prediction from injury allocation; the observed 35% ceiling rule is local to this report. Sources for the community combat model are documented in adviser.py. Actual game mechanics may differ.

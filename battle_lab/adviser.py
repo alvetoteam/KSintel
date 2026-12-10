@@ -184,7 +184,9 @@ def advise(rows,raw):
     a=profile(data["attacker"],stats[0],"attacker"); b=profile(data["defender"],stats[1],"defender")
     baseline=simulate(a,b)
     lines=["**Experimental what-if (not a win guarantee)**",
-           "Baseline model: "+baseline["winner"].title()]
+           "Baseline model: "+baseline["winner"].title(),
+           "Modeled residents (attacker / defender): "+"/".join(f"{n:,}" for n in baseline["remaining"]),
+           "Modeled removed troops (not classified injuries): "+"/".join(f"{sum(p['counts'])-n:,}" for p,n in zip((a,b),baseline["remaining"]))]
     for side,p,name in ((0,a,"attacker"),(1,b,"defender")):
         pool=data[name].get("joiner_pool",list(p["joiners"]))
         q,r=optimize(a,b,side,pool)
