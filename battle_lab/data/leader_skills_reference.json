@@ -1,0 +1,645 @@
+{
+  "status": "partial_hero_catalog; community op mapping; fixed and simple expected effects only",
+  "op_source": "https://kingshotsim.com/skillmod",
+  "heroes": [
+    {
+      "name": "Triton",
+      "generation": 6,
+      "type": "infantry",
+      "source": "https://kingshot.cloud/heroes/triton",
+      "base_atk_def_at_5_stars": 540.43,
+      "widget_lth_hp_at_10": 133.5,
+      "skills": [
+        {
+          "name": "Command of Power",
+          "effects": [
+            {
+              "op": 112,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Warfare of Power",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Oath of Power",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ],
+              "scope": "own",
+              "types": [
+                "infantry"
+              ]
+            },
+            {
+              "op": 113,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ],
+              "scope": "own",
+              "types": [
+                "cavalry",
+                "archer"
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Whale Call",
+        "effects": [
+          {
+            "op": 112,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Sophia",
+      "generation": 6,
+      "type": "cavalry",
+      "source": "https://kingshot.cloud/heroes/sophia",
+      "base_atk_def_at_5_stars": 540.43,
+      "widget_lth_hp_at_10": 133.5,
+      "skills": [
+        {
+          "name": "Arcane Pact",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Terror - Deathblow",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                40,
+                80,
+                120,
+                160,
+                200
+              ],
+              "scope": "own",
+              "types": [
+                "cavalry"
+              ],
+              "duration": 1,
+              "period": 2
+            }
+          ],
+          "unmodeled": "Terror activation chance unspecified"
+        },
+        {
+          "name": "Terror - Annihilation",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                15,
+                30,
+                45,
+                60,
+                75
+              ]
+            }
+          ],
+          "unmodeled": "Requires Terror activation and targeting"
+        }
+      ],
+      "widget": {
+        "name": "Queen of Night",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Yang",
+      "generation": 6,
+      "type": "archer",
+      "source": "https://kingshot.cloud/heroes/yang",
+      "base_atk_def_at_5_stars": 540.43,
+      "widget_lth_hp_at_10": 133.5,
+      "skills": [
+        {
+          "name": "Avalanche",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "duration": 1,
+              "period": 4
+            }
+          ]
+        },
+        {
+          "name": "Ice Zone",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "chance": 40,
+              "scope": "own",
+              "types": [
+                "archer"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ambush",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Offensive Defense",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "attacker"
+      }
+    },
+    {
+      "name": "Charles",
+      "generation": 7,
+      "type": "infantry",
+      "source": "https://kingshot.cloud/heroes/charles",
+      "base_atk_def_at_5_stars": 650.52,
+      "widget_lth_hp_at_10": 160.5,
+      "skills": [
+        {
+          "name": "Intimidation",
+          "effects": [
+            {
+              "op": 203,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Iron Bodies",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Great Justice",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Shock and Awe",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Ava",
+      "generation": 7,
+      "type": "cavalry",
+      "source": "https://kingshot.cloud/heroes/ava",
+      "base_atk_def_at_5_stars": 650.52,
+      "widget_lth_hp_at_10": 160.5,
+      "skills": [
+        {
+          "name": "Dissolution",
+          "effects": [
+            {
+              "op": 212,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Chiaroscuro",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "duration": 2,
+              "period": 4
+            }
+          ]
+        },
+        {
+          "name": "Light and Cold",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Color Storm",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "attacker"
+      }
+    },
+    {
+      "name": "Lotte",
+      "generation": 9,
+      "type": "infantry",
+      "source": "https://kingshot.cloud/heroes/lotte",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Indefatigable",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Way of the Blades",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 211,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            }
+          ],
+          "unmodeled": "Attack-triggered duration and timing not validated"
+        },
+        {
+          "name": "Martial Inspiration",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Living Resolve",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Bayar",
+      "generation": 9,
+      "type": "cavalry",
+      "source": "https://kingshot.cloud/heroes/bayar",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Verdict of Sin",
+          "effects": [
+            {
+              "op": 203,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rallying Cry",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                12,
+                24,
+                36,
+                48,
+                60
+              ],
+              "duration": 1,
+              "period": 2
+            }
+          ]
+        },
+        {
+          "name": "Breaker Flail",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ],
+              "scope": "enemy",
+              "types": [
+                "infantry"
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Call to the Pious",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "attacker"
+      }
+    },
+    {
+      "name": "Theia",
+      "generation": 9,
+      "type": "archer",
+      "source": "https://kingshot.cloud/heroes/theia",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Forest Snare",
+          "effects": [
+            {
+              "op": 201,
+              "values": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ],
+              "chance": 20,
+              "duration": 3
+            }
+          ],
+          "unmodeled": "Multi-round proc refresh and stacking not verified"
+        },
+        {
+          "name": "Warding Wood",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Green Rage",
+          "effects": [
+            {
+              "op": 202,
+              "values": [
+                12,
+                24,
+                36,
+                48,
+                60
+              ],
+              "chance": 50
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Gift of the Guardian",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    }
+  ]
+}

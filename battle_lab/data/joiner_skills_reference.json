@@ -225,6 +225,111 @@
         ]
       },
       "source": "https://kingshot.cloud/heroes/howard"
+    },
+    {
+      "name": "Triton",
+      "skill": "Command of Power",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "112": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/triton"
+    },
+    {
+      "name": "Charles",
+      "skill": "Intimidation",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "203": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/charles"
+    },
+    {
+      "name": "Ava",
+      "skill": "Dissolution",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "212": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/ava"
+    },
+    {
+      "name": "Lotte",
+      "skill": "Indefatigable",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "111": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/lotte"
+    },
+    {
+      "name": "Bayar",
+      "skill": "Verdict of Sin",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "203": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshot.cloud/heroes/bayar"
     }
   ]
 }

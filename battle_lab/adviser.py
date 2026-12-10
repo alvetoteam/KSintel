@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 from .troop_model import parse_groups, class_stats
+from .hero_model import compile_leaders, match_effects
 
 TYPES=("infantry","cavalry","archer")
 STATS=("attack","defense","lethality","health")
@@ -76,7 +77,7 @@ def observed_stats(rows):
         raise ValueError("All 12 paired stat rows are required")
     return out
 
-def profile(data,stats):
+def profile(data,stats,mode=None):
     counts=data["counts"]
     tiers=data["tiers"]
     if not isinstance(counts,list) or len(counts)!=3 or any(type(n) is not int or n<0 for n in counts) or not 0<sum(counts)<=10_000_000:
@@ -91,15 +92,24 @@ def profile(data,stats):
     leader=data["leader_effects"]
     if not isinstance(leader,dict): raise ValueError("leader_effects must be an object")
     effects([leader])
+    compiled=(); omitted=(); leader_names=()
+    if data.get("leaders") is not None:
+        if leader or mode not in ("attacker","defender"):
+            raise ValueError("Named leaders cannot be combined with manual leader effects; specify battle side")
+        compiled,omitted=compile_leaders(data["leaders"],mode)
+        leader_names=tuple(r["name"] for r in data["leaders"])
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
-            "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers)}
+            "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),
+            "compiled":compiled,"omitted":omitted,"leader_names":leader_names}
 
 def simulate(a,b,limit=1800):
     n=[list(a["counts"]),list(b["counts"])]
     p=[a,b]
     amin=min(map(sum,n))
     mods=[effects([x["leader"]]+[joiner_effect(h) for h in x["joiners"]]) for x in p]
-    sm=[skillmod(mods[0],mods[1]),skillmod(mods[1],mods[0])]
+    sm=[[[skillmod(effects([mods[s]]+match_effects(p[s]["compiled"],t,u)),
+                         effects([mods[1-s]]+match_effects(p[1-s]["compiled"],u,t)))
+           for u in TYPES] for t in TYPES] for s in (0,1)]
     coeff=[[class_stats(t,g,x["stats"][t]) for t,g in zip(TYPES,x["groups"])] for x in p]
     for rnd in range(limit):
         if not sum(n[0]) or not sum(n[1]): break
@@ -117,7 +127,7 @@ def simulate(a,b,limit=1800):
                 for j,weight in targets:
                     bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
                     _,defense,cavdef,_=coeff[other][j]
-                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side]*weight/100
+                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight/100
         n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
@@ -166,7 +176,7 @@ def advise(rows,raw):
     data=json.loads(raw) if isinstance(raw,str) else raw
     if data.get("confirm_left_attacker") is not True:
         raise ValueError("Confirm that the report's left column is attacker")
-    a=profile(data["attacker"],stats[0]); b=profile(data["defender"],stats[1])
+    a=profile(data["attacker"],stats[0],"attacker"); b=profile(data["defender"],stats[1],"defender")
     baseline=simulate(a,b)
     lines=["**Experimental what-if (not a win guarantee)**",
            "Baseline model: "+baseline["winner"].title()]
@@ -176,5 +186,9 @@ def advise(rows,raw):
         ratio="/".join(f"{100*n/sum(q['counts']):.0f}" for n in q["counts"])
         heroes=", ".join(q["joiners"]) or "None"
         lines.append(f"**{name.title()} candidate:** {ratio} INF/CAV/ARC; {heroes}; tiers {' / '.join(q['tiers'])}; model: {r['winner']}.")
+        if p["leader_names"]:
+            lines.append("Confirmed leaders: "+", ".join(p["leader_names"]))
+        if p["omitted"]:
+            lines.append("Unmodeled active skills: "+", ".join(p["omitted"]))
     lines.append("Limitations: expected-value TG procs; mixed-tier composition held proportional; unsupported tiers/leader skills omitted. No calibrated win probabilities.")
     return "\n".join(lines)
