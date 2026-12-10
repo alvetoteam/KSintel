@@ -100,7 +100,8 @@ def profile(data,stats,mode=None):
         leader_names=tuple(r["name"] for r in data["leaders"])
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
             "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),
-            "compiled":compiled,"omitted":omitted,"leader_names":leader_names}
+            "compiled":compiled,"omitted":omitted,"leader_names":leader_names,
+            "restrict_existing_classes":data.get("restrict_existing_classes") is True}
 
 def simulate(a,b,limit=1800):
     n=[list(a["counts"]),list(b["counts"])]
@@ -160,6 +161,10 @@ def optimize(a,b,side,pool):
     # 10-point formation grid, current formation, and four candidate joiner sets.
     ratios=[(i,j,100-i-j) for i in range(10,101,10) for j in range(0,101-i,10)]
     formations={split(total,r) for r in ratios}
+    if p.get("restrict_existing_classes"):
+        ratios=[(i,j,100-i-j) for i in range(0,101,10) for j in range(0,101-i,10)]
+        formations={split(total,r) for r in ratios if all(not r[k] or p["counts"][k] for k in range(3))}
+        formations={f for f in formations if all(not f[k] or p["counts"][k] for k in range(3))}
     formations.add(p["counts"])
     for names in candidates(p,pool):
         for counts in sorted(formations):
@@ -185,7 +190,8 @@ def advise(rows,raw):
         q,r=optimize(a,b,side,pool)
         ratio="/".join(f"{100*n/sum(q['counts']):.0f}" for n in q["counts"])
         heroes=", ".join(q["joiners"]) or "None"
-        lines.append(f"**{name.title()} candidate:** {ratio} INF/CAV/ARC; {heroes}; tiers {' / '.join(q['tiers'])}; model: {r['winner']}.")
+        tiers=[v if not p.get("restrict_existing_classes") or p["counts"][i] else "not available" for i,v in enumerate(q["tiers"])]
+        lines.append(f"**{name.title()} candidate:** {ratio} INF/CAV/ARC; {heroes}; tiers {' / '.join(tiers)}; model: {r['winner']}.")
         if p["leader_names"]:
             lines.append("Confirmed leaders: "+", ".join(p["leader_names"]))
         if p["omitted"]:

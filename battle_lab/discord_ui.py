@@ -64,10 +64,8 @@ def split_report(text,limit=1700):
 async def deliver_report(i,desc,detail=None):
     """Keep the primary result private and visible without file uploads.
     Fall back to text if Discord rejects embeds; never repeat paid AI calls."""
-    text="**KSintel | Battle Analyzer**\n"+desc
-    if detail:
-        text+="\n\n**AI Vision | Experimental**\n"+detail
-    chunks=split_report(text)
+    chunks=split_report("**AI Vision | Experimental**\n"+detail) if detail else []
+    chunks+=split_report("**KSintel | Battle Analyzer | OCR**\n"+desc)
     mentions=discord.AllowedMentions.none()
     def embeds(parts,offset):
         return [discord.Embed(title=f"Battle Analyzer | Part {offset+n+1}",description=part,color=0xD4AF37) for n,part in enumerate(parts)]
@@ -107,6 +105,8 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
         vision=[]
         usage=[0,0]
         calls=0
+        hits=0
+        scope=(i.guild_id,i.user.id)
         ai_status=None
         stop_reason=None
         use_ai=bool(use_ai and ai_vision.ready())
@@ -132,23 +132,33 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                     continue
                 image_width=await asyncio.to_thread(verify_image,payload)
                 seen.add(digest)
+                ocr_page=None
                 try:
                     boxes=await asyncio.wait_for(read_boxes(payload),timeout=min(60,max(0,deadline-loop.time())))
-                    pages.append(interpret(boxes,image_width))
+                    ocr_page=interpret(boxes,image_width)
+                    pages.append(ocr_page)
                     del boxes
                 except Exception as exc:
                     errors+=1
                     log.warning("Battle Lab OCR page %s failed: %s",index,type(exc).__name__)
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
-                        encoded=await asyncio.to_thread(ai_vision.image_data,payload)
-                        calls+=1
-                        page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded),timeout=min(45,max(0,deadline-loop.time())))
-                        usage=[a+b for a,b in zip(usage,tokens)]
-                        if page is not None: vision.append(page)
+                        focus=ai_vision.page_focus(ocr_page)
+                        page=ai_vision.cached(scope,digest)
+                        if page is not None:
+                            hits+=1
+                            vision.append(page)
                         else:
-                            ai_status="Some AI pages returned invalid or incomplete JSON."
-                            log.warning("Battle Lab AI page %s: JSON not usable",index)
+                            encoded=await asyncio.to_thread(ai_vision.image_data,payload)
+                            calls+=1
+                            page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus),timeout=min(45,max(0,deadline-loop.time())))
+                            usage=[a+b for a,b in zip(usage,tokens)]
+                            if page is not None:
+                                vision.append(page)
+                                ai_vision.remember(scope,digest,page)
+                            else:
+                                ai_status="Some AI pages returned invalid or incomplete JSON."
+                                log.warning("Battle Lab AI page %s: JSON not usable (focus=%s)",index,focus)
                     except Exception as exc:
                         ai_active=False
                         ai_status=(str(exc) if isinstance(exc,ai_vision.VisionError) else type(exc).__name__)+"; remaining pages use OCR only."
@@ -184,5 +194,6 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
             except Exception as exc:
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
-            log.info("Battle Lab AI: calls=%d parsed=%d input=%d output=%d",calls,len(vision),*usage)
+            detail="**New AI requests:** "+str(calls)+" | cache hits: "+str(hits)+"\n"+detail
+            log.info("Battle Lab AI: calls=%d cache=%d parsed=%d input=%d output=%d",calls,hits,len(vision),*usage)
         await deliver_report(i,desc,detail)

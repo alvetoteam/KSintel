@@ -27,4 +27,23 @@ class VisionTests(unittest.TestCase):
     def test_malformed(self):
         with self.assertRaises(VisionError): parse_reply("not JSON")
         with self.assertRaises(VisionError): parse_reply("[]")
-        self.assertIsNone(parse_reply('{"left":{"counts":[true,2,3]}}')["left"]["counts"])
+        self.assertEqual(parse_reply('{"left":{"counts":[true,2,3]}}')["left"]["counts"],[None,2,3])
+
+    def test_zero_and_partial_counts(self):
+        from battle_lab.ai_vision import verified_counts, troop_counts
+        p=parse_reply('{"left":{"counts":[517587,506479,0]}}')
+        self.assertEqual(verified_counts(p["left"],1024066,[(517587,"10.8"),(506479,"10.4")]),[517587,506479,0])
+        p=parse_reply('{"left":{"counts":[650333,226226,null]}}')
+        self.assertEqual(troop_counts(p["left"],1401062),([650333,226226,524503],True))
+        with self.assertRaises(ValueError):
+            verified_counts(p["left"],1401062,[(650333,"10.8"),(226226,"10.4")])
+    def test_wrapped_json(self):
+        self.assertEqual(parse_reply('Result: {"winner":"left"}')["winner"],"left")
+        with self.assertRaises(VisionError): parse_reply('{"winner":"left"')
+    def test_cache_scope(self):
+        from battle_lab.ai_vision import remember,cached
+        with patch.dict(os.environ,{"OPENAI_BASE_URL":"https://bot-hosting.net/api/ai/v1","OPENAI_API_KEY":"test","BOTHOSTING_AI_MODEL":"test-model"},clear=True):
+            p=parse_reply('{"winner":"left"}')
+            remember((1,2),b"x",p)
+            self.assertEqual(cached((1,2),b"x"),p)
+            self.assertIsNone(cached((1,3),b"x"))

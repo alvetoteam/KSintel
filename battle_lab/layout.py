@@ -117,6 +117,10 @@ def summarize(pages):
             continue
         lines.append(f"**{side.title()} troop cards:** "+", ".join(f"{n:,} Lv.{lv}" for n,lv in group))
         lines.append("Card total matches squad total." if verified else "Card total unverified; incomplete or OCR mismatch.")
+        if not verified and total:
+            remaining=total[side=="right"]-sum(n for n,_ in group)
+            if remaining>0:
+                lines.append(f"Unaccounted troops: {remaining:,} (type and level unknown).")
         if verified and total:
             n=total[side=="right"]
             if n:
