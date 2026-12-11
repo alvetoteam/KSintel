@@ -114,6 +114,20 @@ def load():
 def refresh(dest=DEST):
     research={k:research_page(k,fetch(path)) for k,path in PAGES.items()}
     if {k:len(v) for k,v in research.items()}!=EXPECTED:raise ValueError("Incomplete research catalog")
+    # The primary site omits Fortified Mail VI's level table.
+    # Use the second site's explicit cumulative totals rather than interpolation.
+    for row in research["academy"]:
+        if row["name"]=="Fortified Mail VI" and not row["levels"]:
+            path="/data/research/academy-fortified-mail-vi/"
+            p=get(path)
+            tab=next(r for h,_,__,r in p.tables if h=="Requirements and results" and r[0][-1]=="Total effect")
+            levels=[]
+            for x in tab[1:]:
+                match=re.fullmatch(r"Cavalry Health \+(\d+(?:\.\d+)?)%",x[-1])
+                if not match:raise ValueError("Unexpected fallback research effect")
+                levels.append({"level":int(x[0]),"effect":"+"+match[1]+"%","total_pct":float(match[1])})
+            if [x["level"] for x in levels]!=list(range(1,7)):raise ValueError("Incomplete fallback")
+            row.update(levels=levels,row_mode="cumulative",max_level=6,source="https://ks-toolkit.com"+path)
     masters=category_paths("masters");pets=category_paths("pets")
     if len(masters)!=10 or len(pets)!=14:raise ValueError("Roster changed; review before refreshing")
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -136,6 +150,22 @@ def research_total(kind,name,level,obj=None):
     if level==0:return 0.
     if r["row_mode"] not in ("cumulative","incremental"):return None
     return next((x.get("total_pct") for x in r["levels"] if x["level"]==level),None)
+
+def search_reference(query):
+    """Compact reference candidates for the AI's retrieval path. No player inference."""
+    query=" ".join(query.casefold().replace("-"," ").split())
+    obj=load(); matches=[]
+    for group in ("masters","pets"):
+        for row in obj.get(group,[]):
+            label=row["name"].replace("-"," ")
+            if re.search(r"(?<!\w)"+re.escape(label)+r"(?!\w)",query):
+                summaries=[{"table":t["label"],"columns":t["columns"],"first":t["rows"][0],"last":t["rows"][-1]} for t in row["tables"] if t["rows"]]
+                matches.append(("Numeric reference: "+row["source"],json.dumps(summaries,ensure_ascii=False)))
+    for group,rows in obj.get("research",{}).items():
+        for row in rows:
+            if re.search(r"(?<!\w)"+re.escape(row["name"].casefold())+r"(?!\w)",query):
+                matches.append(("Research "+group+" / "+row["source"],json.dumps(row,ensure_ascii=False)))
+    return matches
 
 if __name__=="__main__":
     import sys

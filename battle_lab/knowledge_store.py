@@ -91,6 +91,8 @@ def knowledge(guild,query,limit=3500,path=None):
             label=str(row.get("name",row.get("type","")))
             if label and (q & terms(label)):
                 docs.append((name+" / "+label,json.dumps(row,ensure_ascii=False)))
+    from .combat_sources import search_reference
+    docs.extend(search_reference(query))
     with database(path) as db:
         notes=db.execute("SELECT topic,fact,source FROM notes WHERE guild=? ORDER BY updated DESC",(str(guild),)).fetchall()
     ranked=sorted(notes,key=lambda x:len(q & terms(x[0]+" "+x[1])),reverse=True)
