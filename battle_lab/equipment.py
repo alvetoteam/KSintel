@@ -41,13 +41,15 @@ def read_piece(row):
     stars=stars if type(stars) is int and 0<=stars<=3 else None
     charms=row.get("charms")
     charms=[n if type(n) is int and 0<=n<=22 else None for n in charms] if isinstance(charms,list) and len(charms)==3 else None
+    steps=row.get("charm_steps")
+    steps=[n if type(n) is int and 0<=n<=4 else None for n in steps] if isinstance(steps,list) and len(steps)==3 else None
     infusion=row.get("infusion")
     infusion=infusion if type(infusion) is int and 0<=infusion<=100 else None
     strength=row.get("strength_level")
     strength=strength if type(strength) is int and 0<=strength<=10000 else None
     progress=row.get("partial_step")
     progress=progress if type(progress) is int and 0<=progress<=4 else None
-    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms,"infusion":infusion,
+    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms,"charm_steps":steps,"infusion":infusion,
             "strength_level":strength,"partial_step":progress}
 
 def collect(entries):
@@ -61,7 +63,7 @@ def collect(entries):
         def unique(key):
             vals=[r[key] for r in rows if r[key] is not None]
             return vals[0] if vals and all(v==vals[0] for v in vals) else None
-        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms"),"infusion":unique("infusion"),"strength_level":unique("strength_level"),"partial_step":unique("partial_step")})
+        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms"),"charm_steps":unique("charm_steps"),"infusion":unique("infusion"),"strength_level":unique("strength_level"),"partial_step":unique("partial_step")})
     return result
 
 def piece_values(row):
