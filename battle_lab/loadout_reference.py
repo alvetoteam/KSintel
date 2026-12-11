@@ -96,7 +96,7 @@ def gear_page(slot,slug):
         expected=("Common","Uncommon","Rare","Epic","Mythic / Red")[j]
         if not label.endswith("("+expected+")"):raise ValueError("Gear rarity label mismatch")
         stat="lethality" if slot in ("helmet","boots") else "health"
-        index=rows[0].index("Expedition "+stat.title())
+        index=rows[0].index("Expedition Lethality" if stat=="lethality" else "Expedition Troop Health")
         key=":".join((TYPES[i],slot,COLORS[j]))
         levels={str(int(r[0])):{"base_power":number(r[1]),stat:number(r[index])} for r in rows[1:]}
         if set(levels)!=set(map(str,range((j+1)*20+1))):raise ValueError("Gear level gap")
