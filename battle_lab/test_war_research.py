@@ -7,7 +7,7 @@ class WarResearchTests(unittest.TestCase):
         self.assertEqual(len(obj["research"]["war_advanced"]),92)
         self.assertEqual(sum(len(r["levels"]) for r in obj["research"]["war_advanced"]),1010)
         self.assertEqual(research_total("war_advanced","Auric Mauls I",7),21)
-        self.assertEqual(research_total("alliance","Infantry Attack I",4),4)
+        self.assertIsNone(research_total("alliance","Infantry Attack I",4))  # Source cell is blank, not a verified 4%.
         for t,stats in maximum("war_advanced")["stats"].items():
             self.assertEqual(set(stats.values()),{210.})
         self.assertEqual(maximum("war_basic")["stats"]["infantry"],{"attack":40.,"defense":40.,"health":25.,"lethality":25.})

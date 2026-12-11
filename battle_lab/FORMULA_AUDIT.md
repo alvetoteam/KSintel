@@ -41,3 +41,6 @@ The three existing numeric importers now load/save under battle_lab/data, indepe
 
 ## Cross-project comparison and War Academy ledger
 See EXTERNAL_COMPARISON.md. Exact source level lookup for Basic and Advanced War Academy, capacity separate, alliance cumulative fallback validated against endpoints, class-specific and squad-wide research accumulated once. New reference lookup in AI knowledge. No external code copied; no production defaults changed.
+
+## Battle Optimizer
+Independent bounded grid for both sides; screen 3 seeds, compare 24 fixed-seed finalists, test an opponent response drawn from its shortlist. Fixed observed leaders/stat totals, known troop classes and grade proportions. Optional confirmed class inventory and joiner pool; without them any extra class troops are explicitly conditional. Minimum tested effective stat increase searches 25–300 points, not a proven minimum or physical upgrade. No outcome-based skill fitting is passed to the optimizer. A single report cannot prove alternate hero availability or predictive accuracy. Alliance Infantry Attack I level 4 remains unknown because source cell is blank. No live host change.

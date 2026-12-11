@@ -100,6 +100,9 @@ def from_report(vision,pages,chosen,*,auto_adopt=True):
     p=[profile(data[s],stats[i],s) for i,s in enumerate(SIDES)]
     actual=observed_actual(pages,vision,chosen,[sum(x["counts"]) for x in p])
     result=audit(p,actual,auto_adopt=auto_adopt)
+    from .battle_optimizer import optimize_report
+    try:result["optimizer"]=optimize_report(p)
+    except (ValueError,KeyError,TypeError) as exc:result["optimizer"]={"blocked":str(exc)}
     from .ai_vision import merge
     from .equipment_audit import audit as equipment_audit
     from .battle_effects import report_audit
@@ -122,6 +125,10 @@ def format_hypotheses(r):
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
     acceptance=r.get("acceptance",{})
     lines.append("Acceptance target: <=0.9% per side; baseline "+("PASS" if acceptance.get("baseline_pass") else "NOT MET")+"; selected fit "+("PASS" if acceptance.get("selected_fit_pass") else "NOT MET")+". Post-report selection is not independent validation.")
+    if r.get("optimizer"):
+        from .battle_optimizer import format_optimizer
+        opt=r["optimizer"]
+        lines.append("Optimizer blocked: "+opt["blocked"] if "blocked" in opt else format_optimizer(opt))
     if r.get("battle_effects"):
         lines.append("Battle effects: "+str(len(r["battle_effects"]["effects"]))+" directional observed rows; no double counting.")
     sel=r.get("selection")
