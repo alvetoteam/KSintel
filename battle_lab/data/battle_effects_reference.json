@@ -1,0 +1,689 @@
+{
+  "schema": 1,
+  "as_of": "2026-12-11",
+  "source_locations": {
+    "official_combat": "https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9125-combat-faq-1783436100/",
+    "official_battlefield_buffs": "https://centurygames.helpshift.com/hc/en/140-kingshot/faq/9469-which-buffs-take-effect-on-the-battlefield/",
+    "formula": "https://kingshotsim.com/stat-bonuses",
+    "pets": "https://ks-toolkit.com/guides/pet-ranking/",
+    "skins": "https://ks-toolkit.com/data/cosmetics/skins-and-bonuses/",
+    "island": "https://ks-toolkit.com/data/oasis/oasis-island-fountain-of-life/",
+    "island_decorations": "https://ks-toolkit.com/data/oasis/oasis-island-decorations/",
+    "island_wonders": "https://ks-toolkit.com/data/oasis/oasis-island-wonders/",
+    "tyrant": "https://ks-toolkit.com/data/events/flamedragon-tyrant/",
+    "outpost": "https://ks-toolkit.com/guides/outpost-battle/",
+    "city": "https://kingshotcalculator.com/blog/how-special-bonuses-work",
+    "research": "https://kingshotdata.com/research/",
+    "war_academy": "https://kingshotdata.com/war-academy-research/",
+    "advanced_research": "https://kingshotdata.com/advanced-truegold-research/",
+    "alliance": "https://kingshotdata.com/alliance-tech/",
+    "masters": "https://kingshotdata.com/category/masters/",
+    "hero": "https://kingshotdata.com/category/heroes/"
+  },
+  "categories": [
+    {
+      "id": "troop_base",
+      "layer": "troop",
+      "location": "data/troop_progression_reference.json",
+      "note": "Type, tier, TG; hidden coefficients only where sourced"
+    },
+    {
+      "id": "troop_skill",
+      "layer": "hidden",
+      "location": "data/troop_skills_reference.json",
+      "note": "Target and troop eligibility; no attacks from absent class"
+    },
+    {
+      "id": "hero_expedition",
+      "layer": "hidden",
+      "location": "data/leader_skills_reference.json",
+      "note": "Both sides; general skills may work without matching troops"
+    },
+    {
+      "id": "joiner",
+      "layer": "hidden",
+      "location": "data/joiner_skills_reference.json",
+      "note": "Four selected first skills; timing and stacking matter"
+    },
+    {
+      "id": "widget_passive",
+      "layer": "passive",
+      "location": "data/equipment_progression_reference.json",
+      "note": "Role widget skill separate; match report inclusion"
+    },
+    {
+      "id": "governor_gear",
+      "layer": "passive",
+      "location": "data/equipment_progression_reference.json",
+      "note": "Attack/defense, set, infusion and substep"
+    },
+    {
+      "id": "charms",
+      "layer": "passive",
+      "location": "data/equipment_progression_reference.json",
+      "note": "Health/lethality and substeps"
+    },
+    {
+      "id": "hero_gear",
+      "layer": "passive",
+      "location": "data/equipment_progression_reference.json",
+      "note": "Enhancement, mastery, red imbuement"
+    },
+    {
+      "id": "research",
+      "layer": "passive",
+      "location": "combat_sources.py",
+      "note": "Academy, War Academy, advanced TG and alliance; numerical full importer exists; not bundled"
+    },
+    {
+      "id": "pets_passive",
+      "layer": "passive",
+      "location": "data/snapshot/pets.json",
+      "note": "Attack/defense by pet level; refinement is class-specific health/lethality"
+    },
+    {
+      "id": "pet_skill",
+      "layer": "active",
+      "location": "data/battle_effects_reference.json",
+      "note": "Own buffs and enemy penalties, activation must be observed"
+    },
+    {
+      "id": "masters",
+      "layer": "passive_or_event",
+      "location": "master_combat.py",
+      "note": "Event-specific skills and capacity; affinity/research separately"
+    },
+    {
+      "id": "skins",
+      "layer": "passive",
+      "location": "data/battle_effects_reference.json",
+      "note": "Owned skins; cap each stat"
+    },
+    {
+      "id": "island",
+      "layer": "passive",
+      "location": "data/battle_effects_reference.json",
+      "note": "Fountain cumulative, placed decorations limited, owned wonders"
+    },
+    {
+      "id": "territory",
+      "layer": "territory",
+      "location": "data/battle_effects_reference.json",
+      "note": "Garrison inside allied territory, attack/defense"
+    },
+    {
+      "id": "city_buff",
+      "layer": "active",
+      "location": "data/battle_effects_reference.json",
+      "note": "Only one rank per stat; negative targets opponent"
+    },
+    {
+      "id": "outpost",
+      "layer": "passive_or_event",
+      "location": "data/battle_effects_reference.json",
+      "note": "Ownership and capture/protection state"
+    },
+    {
+      "id": "position",
+      "layer": "passive_or_event",
+      "location": "data/battle_effects_reference.json",
+      "note": "King/High King appointments; check event rules and actual title"
+    },
+    {
+      "id": "tyrant",
+      "layer": "passive_or_event",
+      "location": "data/battle_effects_reference.json",
+      "note": "One granted title; can stack with normal title"
+    },
+    {
+      "id": "turret",
+      "layer": "active",
+      "location": "data/battle_effects_reference.json",
+      "note": "Use observed turret percent, not constant"
+    },
+    {
+      "id": "vip",
+      "layer": "passive",
+      "location": "data/snapshot/vip.json",
+      "note": "Snapshot levels only, stat readout required"
+    },
+    {
+      "id": "kingdom_event",
+      "layer": "event",
+      "location": "battle_event.py",
+      "note": "Phase and battle mode must be explicit"
+    },
+    {
+      "id": "capacity",
+      "layer": "capacity",
+      "location": "master_combat.py",
+      "note": "Never change historical initial totals"
+    },
+    {
+      "id": "casualty_allocation",
+      "layer": "outcome",
+      "location": "data/battle_effects_reference.json",
+      "note": "Infirmary/target/role affect classification, not damage"
+    },
+    {
+      "id": "hero_ownership",
+      "layer": "passive",
+      "location": "data/battle_effects_reference.json",
+      "note": "Helga and Amadeus all-account passives"
+    },
+    {
+      "id": "eternal_domain",
+      "layer": "passive_or_event",
+      "location": "data/battle_effects_reference.json",
+      "note": "Official battlefield eligibility; observed values needed"
+    }
+  ],
+  "pets": [
+    {
+      "name": "Moose",
+      "skill": "Horror Stare",
+      "stat": "health",
+      "recipient": "enemy",
+      "levels": [
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        5
+      ],
+      "kingdom_day": 72,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/moose/"
+    },
+    {
+      "name": "Grizzly Bear",
+      "skill": "The Howler",
+      "stat": "lethality",
+      "recipient": "enemy",
+      "levels": [
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        4.5,
+        5
+      ],
+      "kingdom_day": 113,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/grizzly-bear/"
+    },
+    {
+      "name": "Giant Rhino",
+      "skill": "Wild Charge",
+      "stat": "attack",
+      "recipient": "own",
+      "levels": [
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "kingdom_day": 197,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/giant-rhino/"
+    },
+    {
+      "name": "Mighty Bison",
+      "skill": "Fearless Roar",
+      "stat": "deployment_capacity",
+      "recipient": "own",
+      "levels": [
+        1500,
+        3000,
+        4500,
+        6000,
+        7500,
+        9000,
+        10500,
+        12000,
+        13500,
+        15000
+      ],
+      "kingdom_day": 197,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/mighty-bison/"
+    },
+    {
+      "name": "Great Moose",
+      "skill": "Antler Impact",
+      "stat": "rally_capacity",
+      "recipient": "own",
+      "levels": [
+        60000,
+        70000,
+        80000,
+        90000,
+        100000,
+        110000,
+        120000,
+        130000,
+        140000,
+        150000
+      ],
+      "kingdom_day": 281,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/great-moose/"
+    },
+    {
+      "name": "Alpha Black Panther",
+      "skill": "Deadly Bite",
+      "stat": "lethality",
+      "recipient": "own",
+      "levels": [
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "kingdom_day": 281,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/alpha-black-panther/"
+    },
+    {
+      "name": "Regal White Lion",
+      "skill": "Territorial Power",
+      "stat": "defense",
+      "recipient": "own",
+      "levels": [
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "kingdom_day": 365,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/regal-white-lion/"
+    },
+    {
+      "name": "Ironclad War Elephant",
+      "skill": "Elephant's Guard",
+      "stat": "health",
+      "recipient": "own",
+      "levels": [
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "kingdom_day": 365,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/ironclad-war-elephant/"
+    },
+    {
+      "name": "Ironclad War Bear",
+      "skill": "Ursa's Rage",
+      "stat": "defense",
+      "recipient": "enemy",
+      "levels": [
+        2.5,
+        3,
+        3.5,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "kingdom_day": 449,
+      "duration_seconds": 7200,
+      "cooldown_seconds": 72000,
+      "source": "https://ks-toolkit.com/data/pets/ironclad-war-bear/"
+    }
+  ],
+  "pet_roster": [
+    {
+      "name": "Gray Wolf",
+      "max_level": 50,
+      "passive_rows": 50,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Lynx",
+      "max_level": 60,
+      "passive_rows": 60,
+      "missing_attack_defense": 0,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Bison",
+      "max_level": 60,
+      "passive_rows": 60,
+      "missing_attack_defense": 0,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Cheetah",
+      "max_level": 70,
+      "passive_rows": 70,
+      "missing_attack_defense": 0,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Moose",
+      "max_level": 70,
+      "passive_rows": 70,
+      "missing_attack_defense": 0,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Grizzly Bear",
+      "max_level": 80,
+      "passive_rows": 80,
+      "missing_attack_defense": 2,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Lion",
+      "max_level": 80,
+      "passive_rows": 80,
+      "missing_attack_defense": 2,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Alpha Black Panther",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Giant Rhino",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Great Moose",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Ironclad War Elephant",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Mighty Bison",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Regal White Lion",
+      "max_level": 100,
+      "passive_rows": 100,
+      "missing_attack_defense": 1,
+      "source": "data/snapshot/pets.json"
+    },
+    {
+      "name": "Ironclad War Bear",
+      "max_level": 100,
+      "passive_rows": 0,
+      "source": "https://ks-toolkit.com/data/pets/ironclad-war-bear/"
+    }
+  ],
+  "account_passives": [
+    {
+      "name": "Helga",
+      "skill": "Power of the Deer",
+      "stats": [
+        "attack",
+        "defense"
+      ],
+      "by_star": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    {
+      "name": "Amadeus",
+      "skill": "Born Leader",
+      "stats": [
+        "health",
+        "lethality"
+      ],
+      "by_star": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15
+      ]
+    }
+  ],
+  "skin_caps": {
+    "attack": 150,
+    "defense": 150,
+    "health": 150,
+    "lethality": 150
+  },
+  "fountain": [
+    {
+      "level": 2,
+      "deployment_capacity": 1000
+    },
+    {
+      "level": 4,
+      "defense": 5
+    },
+    {
+      "level": 6,
+      "attack": 5
+    },
+    {
+      "level": 8,
+      "deployment_capacity": 3000
+    },
+    {
+      "level": 9,
+      "health": 5
+    },
+    {
+      "level": 10,
+      "lethality": 5
+    }
+  ],
+  "territory": {
+    "attack": 10,
+    "defense": 10,
+    "scope": "garrison in allied territory",
+    "layer": "territory"
+  },
+  "city_buff": {
+    "ranks": [
+      10,
+      20
+    ],
+    "own_stats": [
+      "attack",
+      "defense",
+      "health",
+      "lethality"
+    ],
+    "enemy_stats": [
+      "attack",
+      "defense",
+      "health",
+      "lethality"
+    ],
+    "rule": "Rank II replaces I; apply only observed or confirmed active items, verify specific availability."
+  },
+  "titles": [
+    {
+      "name": "King",
+      "stats": {
+        "attack": 5,
+        "defense": 5,
+        "health": 5,
+        "lethality": 5
+      },
+      "source": "https://kingshotcalculator.com/blog/how-special-bonuses-work"
+    },
+    {
+      "name": "Flamedragon Tyrant",
+      "stats": {
+        "attack": 10,
+        "defense": 10,
+        "health": 10,
+        "lethality": 10
+      },
+      "deployment_capacity": 5000
+    },
+    {
+      "name": "Bloodwyrm Warlord",
+      "stats": {
+        "health": 20
+      },
+      "deployment_capacity": 2000
+    },
+    {
+      "name": "Wyrmbreath Overlord",
+      "stats": {
+        "lethality": 20
+      },
+      "deployment_capacity": 2000
+    },
+    {
+      "name": "Dragonscale Guard",
+      "stats": {
+        "defense": 20
+      },
+      "deployment_capacity": 2000
+    },
+    {
+      "name": "Dragontooth General",
+      "stats": {
+        "attack": 20
+      },
+      "deployment_capacity": 2000
+    }
+  ],
+  "fd_skills": [
+    {
+      "name": "Dragonscale Armor",
+      "role": "defender",
+      "target": [
+        "palace",
+        "aerie"
+      ],
+      "stats": {
+        "attack": 15,
+        "defense": 15
+      },
+      "duration_seconds": 1800,
+      "layer": "active"
+    },
+    {
+      "name": "Banner of Dragonroar",
+      "rally_capacity_pct": 25,
+      "deployment_capacity_pct": 25,
+      "duration_seconds": 1800,
+      "layer": "capacity"
+    },
+    {
+      "name": "Dragonblood Healing",
+      "target": [
+        "palace",
+        "aerie"
+      ],
+      "condition": "winner",
+      "severely_injured_healed_pct": 50,
+      "duration_seconds": 600,
+      "layer": "outcome"
+    },
+    {
+      "name": "Dragonsoul Revival",
+      "target": [
+        "town"
+      ],
+      "casualties_to_infirmary_pct": 50,
+      "duration_seconds": 600,
+      "layer": "outcome"
+    },
+    {
+      "name": "Firebreath Shield",
+      "role": "defender",
+      "target": [
+        "town"
+      ],
+      "deaths_inflicted_up_pct": 50,
+      "severely_injured_down_pct": 50,
+      "duration_seconds": 600,
+      "layer": "outcome"
+    }
+  ],
+  "casualty_rules": [
+    {
+      "target": "town",
+      "role": "attacker",
+      "death_share_pct": 35,
+      "source": "official_combat"
+    },
+    {
+      "target": "king_castle",
+      "rule": "Casualties go to infirmary until full; overflow deaths",
+      "source": "official_combat"
+    }
+  ],
+  "notes": [
+    "All values are reference facts or community estimates as labeled, not evidence of activation.",
+    "Do not add visible sources to observed Stat Bonuses; only reconstructed future scenarios with complete confirmed inputs may apply them.",
+    "Explicit report row source and recipient control both sides. Missing or ambiguous values stay unknown.",
+    "No independent validation of hidden server formula; no invented coefficients. Source page locations are indexed separately."
+  ]
+}

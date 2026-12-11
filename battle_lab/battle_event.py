@@ -9,6 +9,7 @@ LABELS={
  "swordland":("swordland showdown","swordland summit league"),
  "bear":("bear hunt","bear trap"),
  "caravan_raid":("caravan raid","caravan defense"),
+ "flamedragon":("flamedragon tyrant","flamedragon battlefield"),
  "eternity":("eternity's reach","eternitys reach","eternity’s reach"),
 }
 def detect(texts):

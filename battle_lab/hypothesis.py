@@ -6,7 +6,7 @@ from statistics import mean
 from .adviser import simulate
 
 SEEDS=tuple(range(24))
-THRESHOLD=5.0
+THRESHOLD=0.9
 TERROR_GRID=(.1,.25,.5)
 SIDES=("attacker","defender")
 
@@ -101,6 +101,9 @@ def from_report(vision,pages,chosen,*,auto_adopt=True):
     result=audit(p,actual,auto_adopt=auto_adopt)
     from .ai_vision import merge
     from .equipment_audit import audit as equipment_audit
+    from .battle_effects import report_audit
+    left_role=merge(vision,"left",chosen).get("role")
+    result["battle_effects"]=report_audit(pages,left_role)
     result["equipment_reconciliation"]={}
     for side in ("left","right"):
         s=merge(vision,side,chosen)
@@ -116,6 +119,9 @@ def format_hypotheses(r):
            "Actual residents: "+"/".join(f"{v:,}" for v in r["actual"]),
            f"Baseline worst-side error: {b['error']:.2f}% across {len(r['seeds'])} fixed seeds.",
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
+    lines.append("Acceptance target: <=0.9% per side; baseline "+("PASS" if b["error"]<=THRESHOLD and max(b["side_errors"])<=THRESHOLD and not b["unresolved"] else "NOT MET")+". Post-report selection is not independent validation.")
+    if r.get("battle_effects"):
+        lines.append("Battle effects: "+str(len(r["battle_effects"]["effects"]))+" directional observed rows; no double counting.")
     sel=r.get("selection")
     if sel:
         s=sel["selected"]

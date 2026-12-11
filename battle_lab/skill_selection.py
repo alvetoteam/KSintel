@@ -1,6 +1,6 @@
 """Automatic report-local inference; no global rules learned from one outcome."""
-MATCH_PCT=5.
-MIN_GAIN_PP=1.
+MATCH_PCT=.9
+MIN_GAIN_PP=.1
 
 def select(baseline,candidates,enabled=True):
     # Match both armies, not a percentage copied from the hero description.

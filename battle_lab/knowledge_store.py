@@ -80,6 +80,8 @@ def knowledge(guild,query,limit=3500,path=None):
     rules=json.loads((ROOT/"combat_rules_reference.json").read_text())
     docs=[("Combat rules (repository reference)",json.dumps(rules["official"],ensure_ascii=False)),
           ("Model limitations",json.dumps(rules["warnings"],ensure_ascii=False))]
+    from .battle_effects import search_reference as battle_effects
+    docs.extend(battle_effects(query))
     from .master_combat import search_reference as master_reference
     docs.extend(master_reference(query))
     from .equipment_reference import search_reference as equipment_reference
