@@ -74,11 +74,14 @@ def parse_groups(data,counts,tiers):
         raise ValueError("Invalid default Truegold grades")
     return tuple(tuple(out[t]) or ((v,g,1),) for t,v,g in zip(TYPES,tiers,default))
 
-def class_stats(kind,groups,bonus,roll_for=None):
+def class_stats(kind,groups,bonus,roll_for=None,*,tg_base=False):
     total=sum(n for _,_,n in groups)
     atk=0.; invdef=0.; invcavdef=0.; bypass=0.
     for tier,tg,n in groups:
         q=BASE[kind,tier]; w=n/total
+        if tg_base:
+            from .tg_audit import base_stats
+            q=base_stats(kind,tier,tg)
         off,protect,skip,cavdef=factors(kind,tier,tg,roll_for)
         a=q["attack"]*(1+bonus["attack"]/100)*q["lethality"]*(1+bonus["lethality"]/100)/100
         d=q["defense"]*(1+bonus["defense"]/100)*q["health"]*(1+bonus["health"]/100)/100
@@ -88,6 +91,6 @@ def class_stats(kind,groups,bonus,roll_for=None):
         bypass+=w*skip
     return atk,1/invdef,1/invcavdef,bypass
 
-def round_class_stats(kind,groups,bonus,roll_for):
+def round_class_stats(kind,groups,bonus,roll_for,*,tg_base=False):
     """Diagnostic per-class shared roll; exact mixed-group/attack scope unknown."""
-    return class_stats(kind,groups,bonus,roll_for)
+    return class_stats(kind,groups,bonus,roll_for,tg_base=tg_base)

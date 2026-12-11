@@ -69,6 +69,9 @@ def audit(profiles,actual):
     result["candidates"]=sorted(candidates,key=lambda r:(r["error"],r["label"]))
     from .mechanics_audit import audit as mechanics_audit
     result["mechanics_audit"]=mechanics_audit(profiles,actual)
+    from .tg_audit import audit as tg_audit
+    try:result["tg_audit"]=tg_audit(profiles,actual)
+    except ValueError as exc:result["tg_blocked"]=str(exc)
     return result
 
 def from_report(vision,pages,chosen):
@@ -90,6 +93,9 @@ def format_hypotheses(r):
     for x in r["candidates"][:5]:
         lines.append(f"{x['label']}: error {x['error']:.2f}% | improvement {x['improvement_pp']:+.2f} pp | mean residents "+"/".join(f"{v:,}" for v in x["mean_residents"]))
     if not r["candidates"]:lines.append("No extra hypothesis tested: threshold not exceeded or no eligible modeled skill.")
+    if r.get("tg_audit"):
+        from .tg_audit import format_audit as format_tg
+        lines.append(format_tg(r["tg_audit"]))
     if r.get("mechanics_audit"):
         from .mechanics_audit import format_audit
         lines.append(format_audit(r["mechanics_audit"]))

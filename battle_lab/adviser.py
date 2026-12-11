@@ -143,7 +143,7 @@ def damage_deaths(damage):
 
 def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=()):
     mechanics=frozenset(mechanics)
-    if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103"}:
+    if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103","tg_base"}:
         raise ValueError("Unknown diagnostic mechanics")
     if legacy and mechanics:raise ValueError("Legacy replay has fixed mechanics")
     if {"yang_op101","yang_op103"}<=mechanics:raise ValueError("Conflicting op hypotheses")
@@ -165,7 +165,7 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
                            effects([mods[1-s]]+match_effects(resolved[1-s],u,t)))
                  for u in TYPES] for t in TYPES] for s in (0,1)]
     sm=modifiers([x["compiled"] for x in p]) if legacy else None
-    coeff=[[class_stats(t,g,x["stats"][t]) for t,g in zip(TYPES,x["groups"])] for x in p]
+    coeff=[[class_stats(t,g,x["stats"][t],tg_base="tg_base" in mechanics and bool(x["counts"][i])) for i,(t,g) in enumerate(zip(TYPES,x["groups"]))] for x in p]
     rounds=0
     misses=[0,0]
     for rnd in range(limit):
@@ -192,8 +192,8 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
             sm=modifiers([x[0] for x in resolved])
             incoming_factor=tuple(x[1] for x in resolved)
         if "round_troop_procs" in mechanics:
-            coeff=[[round_class_stats(t,g,x["stats"][t],lambda key,s=s,t=t:keyed_roll(seed,s,rnd+1,t+":"+key))
-                    for t,g in zip(TYPES,x["groups"])] for s,x in enumerate(p)]
+            coeff=[[round_class_stats(t,g,x["stats"][t],lambda key,s=s,t=t:keyed_roll(seed,s,rnd+1,t+":"+key),tg_base="tg_base" in mechanics and bool(x["counts"][i]))
+                    for i,(t,g) in enumerate(zip(TYPES,x["groups"]))] for s,x in enumerate(p)]
         active_terror=None
         if terror_hypothesis is not None:
             owner,prob=terror_hypothesis
