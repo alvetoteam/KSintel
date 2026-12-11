@@ -10,6 +10,7 @@ from .interpret import interpret, format_report
 from . import ai_vision
 from . import knowledge_store as knowledge
 from . import lab_client
+from .joiner_select import JoinerSelection, candidates, ordered_roles
 
 log=logging.getLogger(__name__)
 slots=asyncio.Semaphore(1)
@@ -25,28 +26,38 @@ class UploadReport(discord.ui.Modal):
         self.callback=callback
         self.upload=discord.ui.FileUpload(required=True,min_values=1,max_values=FIRST_UPLOAD_MAX)
         self.extra_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=MAX_FILES-FIRST_UPLOAD_MAX)
-        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Battle Overview MUST be first. Then upload remaining pages in order.",component=self.upload))
+        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Nine-page battle: Overview, Heroes/Gear, Masters, Troops/Stats, Buffs, then four Joiner pages.",component=self.upload))
         self.add_item(discord.ui.Label(text="Additional screenshots (optional, up to 5)",description="Up to 15 images and 40 MiB combined across both fields.",component=self.extra_upload))
         self.joiner_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=4)
-        self.add_item(discord.ui.Label(text="Joiner pages (optional, exactly 4)",description="Upload in order: Attacker 1, Attacker 2, Defender 1, Defender 2. All screenshots must be from the same battle.",component=self.joiner_upload))
+        self.add_item(discord.ui.Label(text="Joiner pages (optional, exactly 4)",description="Alternative to putting all 9 pages in the first field: upload 4 pages here, first side twice, then opposite side twice.",component=self.joiner_upload))
         self.simulation=discord.ui.TextInput(style=discord.TextStyle.paragraph,required=False,max_length=3500,placeholder="Optional confirmed profile JSON; see Battle Lab README")
         self.add_item(discord.ui.Label(text="Experimental simulation profile (optional)",component=self.simulation))
         self.ai_mode=None
         if ai_allowed:
-            self.ai_mode=discord.ui.TextInput(default="ON",required=True,max_length=3)
-            self.add_item(discord.ui.Label(text="AI analysis (ON / OFF)",description="ON sends screenshots to AI, spends tokens and saves a local report summary. OFF uses OCR only.",component=self.ai_mode))
+            self.ai_mode=discord.ui.Select(required=True,placeholder="Select analysis mode and first Joiner side",options=[
+                discord.SelectOption(label="9-page battle — Attacker pages 6–7",value="attacker"),
+                discord.SelectOption(label="9-page battle — Defender pages 6–7",value="defender"),
+                discord.SelectOption(label="Other reports — AI ON",value="general"),
+                discord.SelectOption(label="OCR only — AI OFF",value="off")])
+            self.add_item(discord.ui.Label(text="Report mode",description="AI sends images to the configured AI service, spends tokens and saves a report summary. OCR only does not.",component=self.ai_mode))
     async def on_submit(self,interaction):
-        mode=str(self.ai_mode.value).strip().upper() if self.ai_mode else "OFF"
-        if mode not in ("ON","OFF"):
-            return await interaction.response.send_message("Enter ON or OFF for AI analysis.",ephemeral=True)
+        mode=self.ai_mode.values[0] if self.ai_mode and self.ai_mode.values else "off"
         report=list(self.upload.values or [])+list(self.extra_upload.values or [])
         joiners=list(self.joiner_upload.values or [])
         if joiners and len(joiners)!=4:
             return await interaction.response.send_message("Upload exactly 4 Joiner pages: Attacker 1/2, Defender 1/2.",ephemeral=True)
-        if joiners and mode!="ON":
-            return await interaction.response.send_message("Joiner portrait reading requires AI analysis ON.",ephemeral=True)
-        roles={len(report)+n+1:role for n,role in enumerate(("attacker","attacker","defender","defender"))} if joiners else {}
-        await self.callback(interaction,report+joiners,str(self.simulation.value or "").strip(),mode=="ON",joiner_roles=roles)
+        simulation=str(self.simulation.value or "").strip()
+        if mode in ("attacker","defender"):
+            if len(report+joiners)!=9 or (joiners and len(report)!=5):
+                return await interaction.response.send_message("Use exactly nine ordered pages, or five report pages plus four Joiner pages.",ephemeral=True)
+            if simulation:
+                return await interaction.response.send_message("Leave manual simulation JSON empty when using the nine-page Joiner selection workflow.",ephemeral=True)
+            roles=ordered_roles(9,mode)
+        elif joiners:
+            return await interaction.response.send_message("Choose the first Joiner side in Report mode.",ephemeral=True)
+        else:
+            roles={}
+        await self.callback(interaction,report+joiners,simulation,mode!="off",joiner_roles=roles)
 
 def verify_image(payload):
     with Image.open(io.BytesIO(payload)) as img:
@@ -156,9 +167,9 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
                     log.warning("Battle Lab OCR page %s failed: %s",index,type(exc).__name__)
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
-                        focus="participants_"+joiner_roles[index] if index in joiner_roles else ai_vision.page_focus(ocr_page,index)
+                        focus="participants_"+joiner_roles[index] if index in joiner_roles else ai_vision.ordered_focus(index) if joiner_roles else ai_vision.page_focus(ocr_page,index)
                         reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
-                        cache_digest=hashlib.sha256(digest+b"hero-compare-v4-joiners:"+focus.encode()+reference.encode()).digest()
+                        cache_digest=hashlib.sha256(digest+b"hero-compare-v5-ordered:"+focus.encode()+reference.encode()).digest()
                         page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1
@@ -203,9 +214,27 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
         if stop_reason:
             desc="**Partial report:** "+stop_reason+"\n\n"+desc
         detail=None
+        selected_joiners=None
+        if use_ai and joiner_roles and available() and not stop_reason:
+            # Reserve time for report delivery inside the original interaction token lifetime.
+            wait=min(120,max(0,deadline-loop.time()-55))
+            if wait>=10:
+                view=JoinerSelection(i.user.id,i.guild_id,candidates(vision),available,timeout=wait)
+                try:
+                    await i.edit_original_response(content=view.message(),embeds=[],view=view,allowed_mentions=discord.AllowedMentions.none())
+                    await asyncio.wait_for(view.done.wait(),timeout=wait)
+                    selected_joiners=view.result
+                except (asyncio.TimeoutError,discord.HTTPException):
+                    pass
+                finally:
+                    view.stop()
+                    try:await i.edit_original_response(view=None)
+                    except discord.HTTPException:pass
+            if not selected_joiners:
+                ai_status=(ai_status+"; " if ai_status else "")+"Joiner selection not confirmed; observations only."
         if use_ai:
             try:
-                detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason))
+                detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason or (joiner_roles and not selected_joiners)),selected_joiners)
             except Exception as exc:
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."

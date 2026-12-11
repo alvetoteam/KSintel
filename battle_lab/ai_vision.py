@@ -67,6 +67,9 @@ def remember(scope,digest,page):
     _CACHE.move_to_end(key)
     while len(_CACHE)>CACHE_MAX: _CACHE.popitem(last=False)
 
+def ordered_focus(index):
+    return {1:"overview",2:"gear_heroes",3:"masters",4:"troops",5:"special_bonuses"}.get(index,"general")
+
 def page_focus(ocr,index=None):
     if ocr and "battle details" in ocr.get("sections",[]): return "participants"
     if index==1: return "overview"
@@ -105,6 +108,10 @@ def prompt(focus="general"):
     if focus.startswith("participants"):
         role=focus.removeprefix("participants_") if focus!="participants" else "unknown"
         return common+" Battle Details participant list ONLY. Assigned side: "+role+". Output top-level page_type: battle_details only if that title/panel is visible; visible_role: attacker/defender ONLY if the heading is visible; participants:[{player:exact visible player name including alliance tag,first_portrait_visible:boolean,first_hero:recognized name of LEFTMOST hero under that player's header ONLY,hero_level:visible hero level,first_skill_level:1-5 ONLY if the first Expedition skill level is explicitly visible,skill_level_explicit:boolean,first_skill_active:boolean only if explicit active marker,active_marker_explicit:boolean,leader_marker_explicit:boolean only if explicit rally leader marker}]. Include collapsed players with unknown hero; never borrow another player's portraits. Three portraits under a participant are ordered left to right; ignore second and third for joiner skill. Lv.80 and stars are NOT skill level. List order is NOT proof of activation. Do not return leader kits, counts, gear or left/right armies for this page. Known heroes: "+", ".join(sorted(CATALOG))+"."
+    if focus=="masters":
+        return common+" Masters comparison only. Report clearly visible Master names, level, Expertise and skill levels separately for left and right as short notes. No inference of unseen skill effects, heroes or troop counts."
+    if focus=="special_bonuses":
+        return common+" Notes on Special Bonuses only. OCR is responsible for signed exact percentages. Note visible source labels without guessing or calculating extra bonuses. These values are already included in Stat Bonuses; no double counting."
     if focus=="overview":
         return common+' First uploaded page. Read Battle Overview ONLY: top-level winner left/right; left/right role (attacker/defender based on visible sword/shield), leader_name and bonus_source names separately. No troop counts or formation ratios. OCR handles totals and outcomes. Ignore cropped equipment below.'
     if focus=="equipment":
@@ -217,7 +224,7 @@ def consensus(values):
     if not values: return None
     return values[0] if all(v==values[0] for v in values) else None
 
-def merge(results,side):
+def merge(results,side,selected_joiners=None):
     entries=[p[side] for p in results]
     result={k:consensus([p[k] for p in entries]) for k in ("role","leaders","joiners","groups")}
     arrays=[p["counts"] for p in entries if p["counts"]]
@@ -238,6 +245,8 @@ def merge(results,side):
         result["joiners"]=info["active"]
     elif participant_pages:
         result["joiners"]=None
+    if selected_joiners and result["role"] in selected_joiners:
+        result["joiners"]=selected_joiners[result["role"]]
     return result
 
 def troop_counts(s,total):
@@ -260,9 +269,9 @@ def verified_counts(s,total,card):
         raise ValueError("AI counts do not match full OCR troop cards")
     return counts
 
-def automatic_profile(results,pages):
+def automatic_profile(results,pages,selected_joiners=None):
     from .adviser import BASE, valid_joiner, observed_stats, profile
-    sides={s:merge(results,s) for s in ("left","right")}
+    sides={s:merge(results,s,selected_joiners) for s in ("left","right")}
     if {s["role"] for s in sides.values()}!={"attacker","defender"}: raise ValueError("Attacker/defender roles not explicit")
     if {p.get("kind") for p in pages if p.get("kind")!="unknown"}!={"battle"}: raise ValueError("Battle report not verified")
     total,cards=reconcile(pages)
@@ -289,10 +298,14 @@ def automatic_profile(results,pages):
     profile(data["defender"],stats[1],"defender")
     return rows,data
 
-def format_vision(results,pages,usage,calls,status,manual=False):
+def format_vision(results,pages,usage,calls,status,manual=False,selected_joiners=None):
     lines=["**AI screenshots:** "+str(len(results))+" parsed (including cached pages); "+str(calls)+" new requests",
            "**Model tokens:** "+str(usage[0])+" input / "+str(usage[1])+" output / "+str(sum(usage))+" total (hosting debit may differ)."]
     if status: lines.append("**AI status:** "+status)
+    if selected_joiners:
+        lines.append("**User-confirmed active Joiners (first Expedition skill only)**")
+        for role in ("attacker","defender"):
+            lines.append(role.title()+": "+", ".join(f"{x['name']} Lv.{x['level']}" for x in selected_joiners[role]))
     if not results: return "\n".join(lines)
     lines.append("AI readings are provisional; verify portraits and levels in the report.")
     winner=consensus([x["winner"] for x in results])
@@ -301,7 +314,7 @@ def format_vision(results,pages,usage,calls,status,manual=False):
     if winner: lines.append("**AI winner:** "+winner.title()+(" (matches OCR banner)" if winner==ocr_winner else " (conflicts with OCR banner)" if ocr_winner else " (not OCR-verified)"))
     totals,cards=reconcile(pages)
     for idx,side in enumerate(("left","right")):
-        s=merge(results,side)
+        s=merge(results,side,selected_joiners)
         lines.append("**"+side.title()+" / "+(s["role"] or "role unconfirmed")+"**")
         if s.get("leader_name"): lines.append("Battle leader: "+s["leader_name"])
         if s.get("bonus_source"): lines.append("Bonus Source: "+s["bonus_source"])
@@ -325,12 +338,14 @@ def format_vision(results,pages,usage,calls,status,manual=False):
             lead=next((merge(results,s).get("leader_name") for s in ("left","right") if merge(results,s).get("role")==role),None)
             info=joiner_pages.collect(participant_pages,role,lead)
             lines.append(role.title()+": "+str(len(info["rows"]))+" distinct participants")
+            if selected_joiners:info["active"]=selected_joiners[role]
             lines.extend(joiner_pages.format_rows(info))
     notes=list(dict.fromkeys(n for p in results for n in p["notes"]))[:8]
     if notes: lines.append("**Visible observations:** "+"; ".join(notes))
+    if manual and not selected_joiners:lines.append("No automatic simulation: required confirmation was skipped or manual mode is in use.")
     if not manual:
         try:
-            rows,data=automatic_profile(results,pages)
+            rows,data=automatic_profile(results,pages,selected_joiners)
             from .adviser import observed_stats,profile,simulate
             stats=observed_stats(rows)
             p=[profile(data[s],stats[j],s) for j,s in enumerate(("attacker","defender"))]
