@@ -53,3 +53,39 @@ class SpecialBonusesTests(unittest.TestCase):
         p=interpret(boxes,832)
         self.assertEqual(len(p["special_bonuses"]["rows"]),11)
         self.assertIn("Rally Lethality: +30% / +0%",format_report([p],1))
+
+    def test_pet_panel_from_img_0774(self):
+        # Human-transcribed visible rows and approximate OCR geometry.
+        rows=[("Defender Squads' Lethality","+0.0%","+15.0%"),
+              ("Defender Squads' Health","+0.0%","+15.0%"),
+              ("Rally Squads' Lethality","+22.5%","+0.0%"),
+              ("Enemy Defense Penalty (Pet)","-4.0%","-0.0%"),
+              ("Enemy Lethality Penalty (Pet)","-5.0%","-0.0%"),
+              ("Enemy Health Penalty (Pet)","-5.0%","-0.0%"),
+              ("Attack Bonus (Pet Skill)","+10.0%","+0.0%"),
+              ("Defense Bonus (Pet Skill)","+8.0%","+0.0%"),
+              ("Lethality Bonus (Pet Skill)","+10.0%","+0.0%"),
+              ("Health Bonus (Pet Skill)","+7.0%","+0.0%")]
+        items=fixture()[:2]
+        for j,(label,a,b) in enumerate(rows):
+            y=616+67.5*j
+            items.extend([(label,(416,y,24)),(a,(125,y,24)),(b,(710,y,24))])
+        items.extend([("Squads' Lethality",(416,1278,17)),("(From Turret)",(416,1303,17)),("+15.0%",(125,1291,24)),("+8.0%",(710,1291,24))])
+        p=read_panel(items)
+        self.assertEqual(len(p["rows"]),11)
+        self.assertFalse(p["unread"])
+        self.assertTrue(p["included_in_stat_bonuses"])
+        e=effects_by_role(p,"attacker")
+        pets=[x for x in e if x["source"]=="pet_skill" and x["active"]]
+        self.assertEqual(len(pets),7)
+        self.assertEqual({(x["recipient"],x["stat"]):x["percent"] for x in pets},
+                         {("defender","defense"):-4,("defender","lethality"):-5,("defender","health"):-5,
+                          ("attacker","attack"):10,("attacker","defense"):8,("attacker","lethality"):10,("attacker","health"):7})
+        self.assertEqual(next(x for x in e if x["key"]=="rally_lethality" and x["active"])["percent"],22.5)
+        self.assertEqual(next(x for x in p["rows"] if x["key"]=="turret_lethality")["right"],8)
+        # An overlapping page can contain ordinary bonuses for the same stat.
+        ordinary=read_panel(fixture())
+        ordinary["rows"]=[r for r in ordinary["rows"] if r["key"] in ("squad_attack","enemy_defense")]
+        merged=merge_panels([{"special_bonuses":p},{"special_bonuses":ordinary}])
+        self.assertEqual(len(merged["rows"]),13)
+        self.assertFalse(merged["conflicts"])
