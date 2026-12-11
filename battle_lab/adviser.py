@@ -100,6 +100,7 @@ def profile(data,stats,mode=None):
     if not isinstance(tiers,list) or len(tiers)!=3 or any((t,v) not in BASE for t,v in zip(TYPES,tiers)):
         raise ValueError("Unknown base tier; use exact reference labels, not TG badges")
     names=data["joiners"]
+    from .duration_skills import SUPPORTED_JOINERS,leader_specs
     if not isinstance(names,list) or len(names)>4 or any(not valid_joiner(n) for n in names):
         raise ValueError("Use up to four supported joiners (Name or Name@level)")
     # Require explicit acknowledgment of simplified leader effects. They must
@@ -132,6 +133,7 @@ def profile(data,stats,mode=None):
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
             "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),"stat_audit":stat_audit,
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,"terror_levels":terror_levels,
+            "duration_specs":leader_specs(data.get("leaders"),mode),
             "restrict_existing_classes":data.get("restrict_existing_classes") is True,"widget_audit":data.get("widget_audit")}
 
 def keyed_roll(seed,side,round_number,key):
@@ -147,9 +149,11 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
     # Default: resolve troop strength before all combat arithmetic.
     # Explicit mechanics are retained solely for historical/sensitivity comparisons.
     mechanics=frozenset(("keyed_rolls","tg_base") if mechanics is None and not legacy else mechanics or ())
-    if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103","tg_base"}:
+    if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103","tg_base","duration_refresh","duration_no_refresh"}:
         raise ValueError("Unknown diagnostic mechanics")
     if legacy and mechanics:raise ValueError("Legacy replay has fixed mechanics")
+    if {"duration_refresh","duration_no_refresh"}<=mechanics:raise ValueError("Conflicting duration policies")
+    duration_enabled=bool(mechanics & {"duration_refresh","duration_no_refresh"})
     if {"yang_op101","yang_op103"}<=mechanics:raise ValueError("Conflicting op hypotheses")
     # Seed is reproducible, not the actual game's unknown RNG state.
     rng=[random.Random(seed),random.Random(seed+1)]
@@ -167,7 +171,13 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
         from .troop_strength import strength_ledger
         strength=[strength_ledger(x) for x in p]
     amin=min(map(sum,n))
-    mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
+    from .duration_skills import resolve as resolve_duration,joiner_specs,SUPPORTED_JOINERS
+    extra_joiners=[[v for v in x["joiners"] if not valid_joiner(v)] for x in p]
+    if any(extra_joiners) and (not duration_enabled or any(v.partition("@")[0] not in SUPPORTED_JOINERS for vs in extra_joiners for v in vs)):
+        raise ValueError("Unsupported joiner: explicit duration diagnostic required")
+    mods=[effects([x["leader"]]+active_joiner_effects([v for v in x["joiners"] if valid_joiner(v)])) for x in p]
+    duration_state=[{},{}]
+    duration_specs=[list(x.get("duration_specs",[]))+joiner_specs(extra_joiners[i]) for i,x in enumerate(p)]
     def directional_effects(resolved,s,t,u):
         return (effects([mods[s]]+match_effects(resolved[s],t,u)),
                 effects([mods[1-s]]+match_effects(resolved[1-s],u,t)))
@@ -203,6 +213,8 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
                     if ambush is not None:
                         if roll is None:raise ValueError("Pity diagnostic requires keyed rolls")
                         misses[s]=0 if roll("Yang:Ambush")*100<ambush[4] else misses[s]+1
+                if duration_enabled:
+                    active+=resolve_duration(duration_specs[s],rnd+1,duration_state[s],lambda key,s=s:keyed_roll(seed,s,rnd+1,key),"duration_refresh" in mechanics)
                 resolved.append((active,factor))
             resolved_rows=[x[0] for x in resolved]
             sm=modifiers(resolved_rows)
@@ -252,7 +264,7 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
         rounds+=1
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
-    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds,"troop_strength":strength,"strength_first":strength is not None,"stat_audit":[x.get("stat_audit",{"source":"legacy"}) for x in p],"round_trace":trace, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
+    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds,"troop_strength":strength,"strength_first":strength is not None,"stat_audit":[x.get("stat_audit",{"source":"legacy"}) for x in p],"round_trace":trace,"duration_policy":next((x for x in ("duration_refresh","duration_no_refresh") if x in mechanics),None), "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
 
 def split(total,ratio):
     a=total*ratio[0]//100; b=total*ratio[1]//100
