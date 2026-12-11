@@ -141,8 +141,10 @@ def keyed_roll(seed,side,round_number,key):
 def damage_deaths(damage):
     return math.ceil(damage)
 
-def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=()):
-    mechanics=frozenset(mechanics)
+def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=None):
+    # Default: resolve troop strength before all combat arithmetic.
+    # Explicit mechanics are retained solely for historical/sensitivity comparisons.
+    mechanics=frozenset(("keyed_rolls","tg_base") if mechanics is None and not legacy else mechanics or ())
     if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103","tg_base"}:
         raise ValueError("Unknown diagnostic mechanics")
     if legacy and mechanics:raise ValueError("Legacy replay has fixed mechanics")
@@ -158,6 +160,10 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
         side,prob=terror_hypothesis
         if legacy or side not in (0,1) or prob not in (.1,.25,.5) or not p[side].get("terror_levels") or not p[side]["terror_levels"][0]:
             raise ValueError("Unverified Terror hypothesis requires eligible Sophia leader")
+    strength=None
+    if "tg_base" in mechanics:
+        from .troop_strength import strength_ledger
+        strength=[strength_ledger(x) for x in p]
     amin=min(map(sum,n))
     mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
     def modifiers(resolved):
@@ -231,7 +237,7 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
         rounds+=1
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
-    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
+    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds,"troop_strength":strength,"strength_first":strength is not None, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
 
 def split(total,ratio):
     a=total*ratio[0]//100; b=total*ratio[1]//100
@@ -286,6 +292,9 @@ def advise(rows,raw):
            "Baseline model: "+baseline["winner"].title(),
            "Modeled residents (attacker / defender): "+"/".join(f"{n:,}" for n in baseline["remaining"]),
            "Modeled removed troops (not classified injuries): "+"/".join(f"{sum(p['counts'])-n:,}" for p,n in zip((a,b),baseline["remaining"]))]
+    if baseline["troop_strength"]:
+        from .troop_strength import format_strength
+        lines.insert(1,format_strength(baseline["troop_strength"]))
     for side,p,name in ((0,a,"attacker"),(1,b,"defender")):
         pool=data[name].get("joiner_pool",list(p["joiners"]))
         q,r=optimize(a,b,side,pool)

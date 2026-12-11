@@ -8,3 +8,6 @@ The official Combat FAQ confirms simultaneous turns, class-specific targeting an
 
 ## TG6–TG10 progression catalog
 30 T10/T11 display-stat and skill rows, including 18 community hidden-stat estimates for TG6–TG8. TG9 and TG10 hidden base values remain null, not extrapolated. AI knowledge retrieval reads the new catalog. T11 is independent of Truegold grade and requires War Academy research. No production simulation coefficients or observed report totals silently changed.
+
+## Strength-first default
+Normal simulate() now resolves type/tier/TG base coefficient ledger before applying report bonuses, troop skills and round damage, using keyed skill streams. Unknown hidden coefficients block calculation instead of falling back to TG0. Explicit diagnostic mechanics=() and legacy=True preserve prior comparison cases; no display power multiplier. Missing classes produce no attacks. Hypothesis scoring now uses the strength-first baseline and 24 fixed seeds. Mixed-group depletion and community hidden coefficients remain unvalidated.

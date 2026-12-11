@@ -80,8 +80,8 @@ def class_stats(kind,groups,bonus,roll_for=None,*,tg_base=False):
     for tier,tg,n in groups:
         q=BASE[kind,tier]; w=n/total
         if tg_base:
-            from .tg_audit import base_stats
-            q=base_stats(kind,tier,tg)
+            from .troop_strength import resolve_base
+            q=resolve_base(kind,tier,tg)
         off,protect,skip,cavdef=factors(kind,tier,tg,roll_for)
         a=q["attack"]*(1+bonus["attack"]/100)*q["lethality"]*(1+bonus["lethality"]/100)/100
         d=q["defense"]*(1+bonus["defense"]/100)*q["health"]*(1+bonus["health"]/100)/100

@@ -5,7 +5,7 @@ Predetermined scenarios and seeds; no selection of a lucky RNG seed.
 from statistics import mean
 from .adviser import simulate
 
-SEEDS=tuple(range(6))
+SEEDS=tuple(range(24))
 THRESHOLD=5.0
 TERROR_GRID=(.1,.25,.5)
 SIDES=("attacker","defender")
@@ -45,9 +45,11 @@ def audit(profiles,actual):
                 "side_errors":[round(mean(e[i] for e in errors),2) for i in (0,1)],
                 "error":round(mean(max(e) for e in errors),2),
                 "unresolved":sum(r["winner"]=="unresolved" for r in runs)}
-    base=score("Baseline: verified inputs / modeled skills",profiles)
+    base=score("Baseline: resolved troop strength / modeled skills",profiles)
+    from .troop_strength import strength_ledger
+    strength=[strength_ledger(p) for p in profiles]
     result={"actual":list(actual),"totals":list(totals),"baseline":base,"threshold_pct":THRESHOLD,
-            "seeds":list(SEEDS),"candidates":[],"confirmed":False,
+            "seeds":list(SEEDS),"troop_strength":strength,"candidates":[],"confirmed":False,
             "metric":"Mean worst-side absolute removed-troop error across fixed seeds; zero removals use initial troops.",
             "note":"Improvement supports investigation only, not proof of activation. No automatic promotion."}
     if base["error"]<=THRESHOLD:return result
@@ -90,6 +92,8 @@ def format_hypotheses(r):
            "Actual residents: "+"/".join(f"{v:,}" for v in r["actual"]),
            f"Baseline worst-side error: {b['error']:.2f}% across {len(r['seeds'])} fixed seeds.",
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
+    from .troop_strength import format_strength
+    if r.get("troop_strength"):lines.insert(1,format_strength(r["troop_strength"]))
     for x in r["candidates"][:5]:
         lines.append(f"{x['label']}: error {x['error']:.2f}% | improvement {x['improvement_pp']:+.2f} pp | mean residents "+"/".join(f"{v:,}" for v in x["mean_residents"]))
     if not r["candidates"]:lines.append("No extra hypothesis tested: threshold not exceeded or no eligible modeled skill.")

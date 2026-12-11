@@ -17,7 +17,8 @@ class MixedTroopTests(unittest.TestCase):
     def test_groups(self):
         stats={t:{s:1000 for s in STATS} for t in TYPES}
         p=profile({"counts":[1000,1000,1000],"tiers":["T10"]*3,"joiners":[],"leader_effects":{},"groups":[{"type":t,"tier":"T10","truegold":8,"count":600} for t in TYPES]+[{"type":t,"tier":"T9","truegold":7,"count":400} for t in TYPES]},stats)
-        self.assertEqual(simulate(p,p)["winner"],"draw")
+        with self.assertRaises(ValueError):simulate(p,p)
+        self.assertEqual(simulate(p,p,mechanics=())["winner"],"draw")
         self.assertEqual(len(p["groups"][0]),2)
     def test_unknown_tier(self):
         with self.assertRaises(ValueError):

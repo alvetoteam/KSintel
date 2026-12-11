@@ -356,6 +356,8 @@ def format_vision(results,pages,usage,calls,status,manual=False,selected_joiners
             stats=observed_stats(rows)
             p=[profile(data[s],stats[j],s) for j,s in enumerate(("attacker","defender"))]
             replay=simulate(*p)
+            from .troop_strength import format_strength
+            lines.append(format_strength(replay["troop_strength"]))
             lines.append("**Experimental baseline only:** "+replay["winner"]+"; residents "+"/".join(f"{n:,}" for n in replay["remaining"]))
             lines.append("**Recommendation gate: NOT VALIDATED.** Independent passive ledger, exact participant tiers, skill coverage, outcome comparison and held-out validation required. No optimized win claim.")
         except (ValueError,KeyError,TypeError,OverflowError) as exc:
