@@ -13,7 +13,7 @@ def save_case(guild,user,digests,pages,vision,chosen,gate,path=None):
     key=hashlib.sha256(json.dumps(ids,separators=(",",":")).encode()).hexdigest()
     # Never pass outcome totals to the predictor; observed text previews may also
     # contain outcomes, so retain only whitelisted input fields.
-    allowed=("page_index","kind","is_overview","squads","troop_cards","observations","special_bonuses","sections")
+    allowed=("page_index","kind","is_overview","squads","troop_cards","observations","special_bonuses","sections","battle_event")
     evidence={"schema":SCHEMA,"ocr":[{k:p[k] for k in allowed if k in p} for p in pages],
               "vision":[{"page_index":p.get("page_index"),**{s:{k:v for k,v in p[s].items() if k in ("role","leader_name","bonus_source","equipment","hero_comparison","ratios","leaders","groups","counts")} for s in ("left","right")}} for p in vision],
               "master_notes":[n for p in vision if p.get("page_index")==3 for n in p.get("notes",[])],

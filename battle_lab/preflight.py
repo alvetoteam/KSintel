@@ -64,6 +64,9 @@ def check_report(vision,pages,chosen,interrupted=None):
     check("12 paired Stat Bonuses",stats_ok,"Page 4: all 12 paired stat bonuses without conflicts")
     panel=merge_panels(pages)
     check("Special Bonuses read",bool(panel and panel.get("included_in_stat_bonuses") and panel.get("rows") and not panel.get("conflicts") and not panel.get("unread")),"Page 5: exact signed special-bonus rows and inclusion notice")
+    from .battle_event import merge_events
+    event=merge_events(pages)
+    check("Battle event evidence",bool(event["event"]),"Battle event/phase not explicit or conflicting; confirm before calculating event-specific Master effects")
     check("Masters structured data",False,"Page 3: Master names, skill levels and exact effects need structured verification; currently notes only")
     if interrupted:missing.append(str(interrupted))
     return {"checks":checks,"missing":missing,"engine_blockers":list(ENGINE_BLOCKERS),"ready":not missing and not ENGINE_BLOCKERS}

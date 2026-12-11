@@ -3,6 +3,7 @@ import re
 import math
 from .layout import paired_counts, troop_cards, summarize, overview
 from .special_bonuses import read_panel,merge_panels,format_panel
+from .battle_event import detect,format_event
 
 PERCENT=re.compile(r"(?<![\d.])([+-]?\d{1,6}(?:\.\d{1,3})?)\s*%")
 LABEL=re.compile(r"\b(infantry|cavalry|archers?)\s+(attack|defense|defence|health|lethality)\b",re.I)
@@ -57,7 +58,7 @@ def interpret(boxes,image_width=None):
             b=min(right)[1]
             observations.append((match.group(1).title()+" "+match.group(2).title(),a,b))
     special=read_panel(items)
-    return {"special_bonuses":special,"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width),"overview_outcome":overview(items),"is_overview":any(t.casefold().strip()=="battle overview" for t,_ in items),"outcomes":{label:pair for label in ("Losses","Injured","Lightly Injured","Residents") if (pair:=paired_counts(items,label)) is not None},"sections":[label for label in ("battle details","governor gear","governor charm","hero comparison","troop power comparison","stat bonuses") if label in lower]}
+    return {"battle_event":detect([t for t,_ in items]),"special_bonuses":special,"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width),"overview_outcome":overview(items),"is_overview":any(t.casefold().strip()=="battle overview" for t,_ in items),"outcomes":{label:pair for label in ("Losses","Injured","Lightly Injured","Residents") if (pair:=paired_counts(items,label)) is not None},"sections":[label for label in ("battle details","governor gear","governor charm","hero comparison","troop power comparison","stat bonuses") if label in lower]}
 
 def format_report(pages,total,errors=0,simulation=None):
     kinds={p["kind"] for p in pages if p["kind"]!="unknown"}
@@ -94,6 +95,7 @@ def format_report(pages,total,errors=0,simulation=None):
         lines.append("Observed advantages are not proof of cause; attack/defense roles require confirmation.")
     else:
         lines.append("No reliably paired stat rows detected.")
+    lines.append(format_event(pages))
     lines.extend(format_panel(merge_panels(pages)))
     if simulation and kinds=={"battle"}:
         from .adviser import advise
