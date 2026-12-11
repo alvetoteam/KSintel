@@ -83,7 +83,7 @@ def knowledge(guild,query,limit=3500,path=None):
     from .loadout_reference import load
     for hero in load()["heroes"].values():
         if q & terms(hero["name"]):
-            facts={"name":hero["name"],"stars":hero["stars"],"expedition":hero["expedition"],"widget":hero["widget"]}
+            facts={"name":hero["name"],"stars":hero["stars"],"expedition":hero["expedition"],"widget_expedition":hero["widget"]["expedition"] if hero["widget"] else []}
             docs.append(("Community numeric reference: "+hero["source"],json.dumps(facts,ensure_ascii=False)))
     for name in ("hero_roster_reference.json","leader_skills_reference.json","joiner_skills_reference.json","troop_skills_reference.json"):
         obj=json.loads((ROOT/name).read_text())
@@ -96,9 +96,10 @@ def knowledge(guild,query,limit=3500,path=None):
     with database(path) as db:
         notes=db.execute("SELECT topic,fact,source FROM notes WHERE guild=? ORDER BY updated DESC",(str(guild),)).fetchall()
     ranked=sorted(notes,key=lambda x:len(q & terms(x[0]+" "+x[1])),reverse=True)
-    for topic,fact,source in ranked:
-        if q & terms(topic+" "+fact):
-            docs.append(("Admin note (not independently verified): "+topic+"; source "+source,fact))
+    # Preserve scoped corrections even when a larger reference catalog fills the context.
+    relevant=[("Admin note (not independently verified): "+topic+"; source "+source,fact)
+              for topic,fact,source in ranked if q & terms(topic+" "+fact)]
+    docs=docs[:2]+relevant+docs[2:]
     lines=[]; used=0
     for label,body in docs:
         line=label+": "+body
