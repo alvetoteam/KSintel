@@ -43,7 +43,8 @@ def audit(levels,groups=GROUPS,reference=None):
     for group in groups:
         rows=obj.get("research",{}).get(group)
         if not rows:raise ValueError("Research reference unavailable: "+group)
-        supplied=levels.get(group,{})
+        # Operator policy for the studied alliances: Alliance Tech is always maxed.
+        supplied=levels.get(group,{r["name"]:r["max_level"] for r in rows} if group=="alliance" else {})
         if not isinstance(supplied,dict) or set(supplied)-{r["name"] for r in rows}:raise ValueError("Unknown research node")
         for row in rows:
             name=row["name"];kind=relevant(row)
@@ -67,11 +68,17 @@ def maximum(group,reference=None):
     obj=load() if reference is None else reference
     rows=obj["research"][group]
     return audit({group:{r["name"]:r["levels"][-1]["level"] for r in rows if r["levels"]}},(group,),obj)
+def alliance_reference(reference=None):
+    r=audit({},("alliance",),reference)
+    return {**r,"status":"operator_assumed_max_for_both_sides","applies_to":["attacker","defender"],"included_in_report_stats":True}
 def search_reference(query):
     import json
     q=query.casefold()
-    if not any(s in q for s in ("war academy","advanced truegold","war research","research","اكاديمي","أكاديمي")):return []
+    if not any(s in q for s in ("war academy","advanced truegold","war research","research","alliance","allaince","اكاديمي","أكاديمي","تحالف")):return []
     docs=[]
+    if load().get("research",{}).get("alliance"):
+        r=alliance_reference()
+        docs.append(("Alliance Tech policy (operator assumption, both sides)",json.dumps({"stats":r["stats"],"missing":r["missing"],"included_in_report_stats":True},separators=(",",":"))))
     for g in ("war_basic","war_advanced"):
         if not load().get("research",{}).get(g):continue
         r=maximum(g)

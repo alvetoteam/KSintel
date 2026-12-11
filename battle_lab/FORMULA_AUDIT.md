@@ -44,3 +44,6 @@ See EXTERNAL_COMPARISON.md. Exact source level lookup for Basic and Advanced War
 
 ## Battle Optimizer
 Independent bounded grid for both sides; screen 3 seeds, compare 24 fixed-seed finalists, test an opponent response drawn from its shortlist. Fixed observed leaders/stat totals, known troop classes and grade proportions. Optional confirmed class inventory and joiner pool; without them any extra class troops are explicitly conditional. Minimum tested effective stat increase searches 25–300 points, not a proven minimum or physical upgrade. No outcome-based skill fitting is passed to the optimizer. A single report cannot prove alternate hero availability or predictive accuracy. Alliance Infantry Attack I level 4 remains unknown because source cell is blank. No live host change.
+
+## Alliance Tech policy
+Operator confirms all studied alliances are maxed. Default research audit uses all alliance nodes at their published maximum, with 16 combat nodes resolved by matching maximum table endpoints. Each class receives 5 class-specific plus 5 all-squad percentage points for each stat. Blank intermediate cells remain unknown. Report-local attribution only: do not add/subtract from observed combat totals. Rally Expansion participant slots are not troop capacity. Both sides use the same policy. Explicit levels can still be provided for a future non-max scenario.

@@ -1,5 +1,5 @@
 import unittest
-from battle_lab.war_research import audit,maximum,capacity_values
+from battle_lab.war_research import audit,maximum,capacity_values,alliance_reference
 from battle_lab.combat_sources import load,research_total
 class WarResearchTests(unittest.TestCase):
     def test_snapshot(self):
@@ -20,3 +20,13 @@ class WarResearchTests(unittest.TestCase):
         self.assertTrue(r["missing"])
         self.assertEqual(maximum("war_advanced")["capacity"],{"rally":200000,"deployment":60000})
         self.assertEqual(maximum("war_basic")["capacity"],{"rally":100500,"deployment":3000})
+    def test_alliance_max(self):
+        self.assertEqual(research_total("alliance","Infantry Attack I",5),5)
+        self.assertIsNone(research_total("alliance","Infantry Attack I",4))
+        a=alliance_reference()
+        self.assertTrue(a["complete"])
+        self.assertEqual(len(a["accepted"]),16)
+        self.assertEqual(a["applies_to"],["attacker","defender"])
+        self.assertTrue(a["included_in_report_stats"])
+        for stats in a["stats"].values():self.assertEqual(set(stats.values()),{10.})
+        self.assertEqual(a["capacity"],{"rally":0,"deployment":0})

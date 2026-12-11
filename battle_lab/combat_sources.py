@@ -150,6 +150,11 @@ def research_total(kind,name,level,obj=None):
     if level==0:return 0.
     if r["row_mode"] in ("cumulative","incremental"):
         return next((x.get("total_pct") for x in r["levels"] if x["level"]==level),None)
+    # Explicitly documented maximum endpoint can be resolved even if an intermediate cell is blank.
+    if kind=="alliance" and level==r.get("max_level"):
+        endpoint=re.search(r"\bto\s+\+?(\d+(?:\.\d+)?)%\s*$",r["effect_label"])
+        cell=next((decimal_value(x["effect"]) for x in r["levels"] if x["level"]==level),None)
+        if endpoint and cell is not None and cell==Decimal(endpoint[1]):return float(cell)
     _,values=mode_and_totals(r["effect_label"],r["levels"])
     return next((v for x,v in zip(r["levels"],values) if x["level"]==level),None) if values is not None else None
 

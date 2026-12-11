@@ -108,6 +108,9 @@ def from_report(vision,pages,chosen,*,auto_adopt=True):
     from .battle_effects import report_audit
     left_role=merge(vision,"left",chosen).get("role")
     result["battle_effects"]=report_audit(pages,left_role)
+    from .war_research import alliance_reference
+    try:result["alliance_tech"]=alliance_reference()
+    except (ValueError,KeyError) as exc:result["alliance_tech"]={"blocked":str(exc)}
     result["equipment_reconciliation"]={}
     for side in ("left","right"):
         s=merge(vision,side,chosen)
@@ -129,6 +132,9 @@ def format_hypotheses(r):
         from .battle_optimizer import format_optimizer
         opt=r["optimizer"]
         lines.append("Optimizer blocked: "+opt["blocked"] if "blocked" in opt else format_optimizer(opt))
+    if r.get("alliance_tech"):
+        a=r["alliance_tech"]
+        lines.append("Alliance Tech: "+("reference unavailable: "+a["blocked"] if "blocked" in a else "MAX assumed for both sides; "+str(len(a["accepted"]))+" resolved combat nodes; already included in report bonuses."))
     if r.get("battle_effects"):
         lines.append("Battle effects: "+str(len(r["battle_effects"]["effects"]))+" directional observed rows; no double counting.")
     sel=r.get("selection")
