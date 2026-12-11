@@ -8,7 +8,7 @@ from functools import lru_cache
 from .combat_sources import fetch,plain
 from .loadout_reference import Tables
 from .hero_model import CATALOG
-DEST=Path("data/combat_properties.json")
+DEST=Path(__file__).resolve().parent/"data"/"combat_properties.json"
 SITE="https://kingshotdata.com"
 # Talent = slot 0. Skill numbers retain original UI order.
 MASTER_RULES={

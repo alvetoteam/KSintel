@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from .loadout_reference import Tables,get
 
-DEST=Path("data/combat_sources.json")
+DEST=Path(__file__).resolve().parent/"data"/"combat_sources.json"
 SITE="https://kingshotdata.com"
 PAGES={"academy":"/research/","war_basic":"/war-academy-research/",
        "war_advanced":"/advanced-truegold-research/","alliance":"/alliance-tech/"}

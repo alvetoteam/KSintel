@@ -1,0 +1,82 @@
+name: Import and persist Battle Lab numeric reference pack
+on:
+  push:
+    branches: [battle-lab]
+    paths:
+      - '.github/workflows/battle-reference-pack.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/battle-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        dataset: [combat_sources, combat_properties, loadout_reference]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m battle_lab.reference_refresh ${{ matrix.dataset }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-${{ matrix.dataset }}
+          path: battle_lab/data/${{ matrix.dataset }}.json
+          if-no-files-found: error
+  persist:
+    needs: import
+    if: always() && github.ref == 'refs/heads/battle-lab'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: battle-lab
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reference-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/numeric-reference
+      - name: Verify source data and retain successful imports only
+        env:
+          REF_DIR: ${{ runner.temp }}/numeric-reference
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          from battle_lab import combat_sources,combat_properties,loadout_reference
+          src=Path(os.environ["REF_DIR"])
+          dest=Path("battle_lab/data")
+          modules={"combat_sources":combat_sources,"combat_properties":combat_properties,"loadout_reference":loadout_reference}
+          for name,module in modules.items():
+              path=src/(name+".json")
+              if not path.is_file():
+                  print("NOT_IMPORTED",name)
+                  continue
+              obj=json.loads(path.read_bytes())
+              c=module.coverage(obj)
+              if name=="combat_sources":
+                  assert c["research"]==module.EXPECTED and c["masters"]==10 and c["pets"]==14
+              elif name=="combat_properties":
+                  assert c["heroes"]==40 and c["primary_skills"]==108 and c["widget_skills"]==28 and c["masters"]==10 and not c["order_discrepancies"]
+              else:
+                  assert c["heroes"]==40 and c["widget_levels"]==280 and c["gear_tables"]==60
+              print("VERIFIED_IMPORT",name,hashlib.sha256(path.read_bytes()).hexdigest(),json.dumps(c))
+              shutil.copyfile(path,dest/path.name)
+          PY
+      - name: Commit only imported reference JSON
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for name in combat_sources combat_properties loadout_reference; do
+            if [ -f "battle_lab/data/$name.json" ]; then git add "battle_lab/data/$name.json"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'Persist validated numeric combat reference snapshots'
+            git push origin HEAD:refs/heads/battle-lab
+          fi

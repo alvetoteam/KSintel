@@ -13,7 +13,7 @@ from decimal import Decimal
 from functools import lru_cache
 
 ROOT=Path(__file__).parent/"data"
-DEST=Path("data/loadout_reference.json")
+DEST=Path(__file__).resolve().parent/"data"/"loadout_reference.json"
 BASE="https://ks-toolkit.com"
 SLOTS={"helmet":"head","armor":"chest","gloves":"hands","boots":"feet"}
 TYPES=("infantry","cavalry","archer")

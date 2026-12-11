@@ -30,7 +30,7 @@ def observed_actual(pages,vision,chosen,totals):
     return tuple(rows[-1][i] for i in indexes)
 
 def audit(profiles,actual,*,auto_adopt=True):
-    from .skill_selection import select
+    from .skill_selection import select,meets_target
     if len(profiles)!=2 or len(actual)!=2:raise ValueError("Two sides required")
     totals=tuple(sum(p["counts"]) for p in profiles)
     if any(type(x) is not int or not 0<=x<=n for x,n in zip(actual,totals)):raise ValueError("Invalid actual totals")
@@ -57,7 +57,7 @@ def audit(profiles,actual,*,auto_adopt=True):
             "seeds":list(SEEDS),"troop_strength":strength,"candidates":[],"confirmed":False,
             "metric":"Mean worst-side absolute removed-troop error across fixed seeds; zero removals use initial troops.",
             "note":"A qualifying enabled skill can be automatically selected for this report, not globally confirmed.",
-            "selection":select(base,[],auto_adopt)}
+            "selection":select(base,[],auto_adopt),"acceptance":{"target_pct":THRESHOLD,"baseline_pass":meets_target(base),"selected_fit_pass":meets_target(base),"validated_prediction":False}}
     if base["error"]<=THRESHOLD:return result
     candidates=[]
     # Re-test uncertain round skill mappings one at a time, not fixed passive bonuses.
@@ -84,6 +84,7 @@ def audit(profiles,actual,*,auto_adopt=True):
         row["improvement_pp"]=round(base["error"]-row["error"],2)
     result["candidates"]=sorted(candidates,key=lambda r:(r["error"],r["label"]))
     result["selection"]=select(base,result["candidates"],auto_adopt)
+    result["acceptance"]["selected_fit_pass"]=meets_target(result["selection"]["selected"])
     from .mechanics_audit import audit as mechanics_audit
     result["mechanics_audit"]=mechanics_audit(profiles,actual)
     from .tg_audit import audit as tg_audit
@@ -119,7 +120,8 @@ def format_hypotheses(r):
            "Actual residents: "+"/".join(f"{v:,}" for v in r["actual"]),
            f"Baseline worst-side error: {b['error']:.2f}% across {len(r['seeds'])} fixed seeds.",
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
-    lines.append("Acceptance target: <=0.9% per side; baseline "+("PASS" if b["error"]<=THRESHOLD and max(b["side_errors"])<=THRESHOLD and not b["unresolved"] else "NOT MET")+". Post-report selection is not independent validation.")
+    acceptance=r.get("acceptance",{})
+    lines.append("Acceptance target: <=0.9% per side; baseline "+("PASS" if acceptance.get("baseline_pass") else "NOT MET")+"; selected fit "+("PASS" if acceptance.get("selected_fit_pass") else "NOT MET")+". Post-report selection is not independent validation.")
     if r.get("battle_effects"):
         lines.append("Battle effects: "+str(len(r["battle_effects"]["effects"]))+" directional observed rows; no double counting.")
     sel=r.get("selection")

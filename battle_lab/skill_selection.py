@@ -19,3 +19,8 @@ def select(baseline,candidates,enabled=True):
             "selected":dict(chosen),"match_pct":MATCH_PCT,"min_gain_pp":MIN_GAIN_PP,
             "reason":"Skill-enabled replay met the matching criteria" if adopted else "Auto selection disabled" if not enabled else "No eligible skill improved both-army fit enough",
             "confirmed":False,"scope":"report_only","note":"Selected model is an inferred fit, not proof of actual activation or a new global probability."}
+
+def meets_target(row):
+    return (row["error"]<=MATCH_PCT and max(row["side_errors"])<=MATCH_PCT
+            and row["mean_bias_pct"]<=MATCH_PCT and not row["unresolved"]
+            and row["winner_agreement"]==1.)
