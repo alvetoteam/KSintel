@@ -275,7 +275,7 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
             explanations=0
-            if pages and available() and not stop_reason and ai_active and deadline-loop.time()>45 and (gate is None or gate["ready"]):
+            if pages and available() and not stop_reason and ai_active and deadline-loop.time()>45 and (gate is None or gate["ready"] or gate.get("hypotheses",{}).get("selection",{}).get("adopted")):
                 try:
                     answer,a,b,finish=await asyncio.wait_for(lab_client.explain_battle(i.guild_id,desc,detail),timeout=42)
                     usage[0]+=a; usage[1]+=b; explanations=1

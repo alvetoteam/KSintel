@@ -1,4 +1,4 @@
-"""Bounded post-battle hypothesis audit. No automatic calibration or rules changes.
+"""Bounded post-battle hypothesis audit with automatic report-local selection.
 Observed results are only passed to the scorer, never to simulate().
 Predetermined scenarios and seeds; no selection of a lucky RNG seed.
 """
@@ -29,17 +29,22 @@ def observed_actual(pages,vision,chosen,totals):
     if tuple(raw[i] for i in indexes)!=tuple(totals):raise ValueError("Profile total mismatch")
     return tuple(rows[-1][i] for i in indexes)
 
-def audit(profiles,actual):
+def audit(profiles,actual,*,auto_adopt=True):
+    from .skill_selection import select
     if len(profiles)!=2 or len(actual)!=2:raise ValueError("Two sides required")
     totals=tuple(sum(p["counts"]) for p in profiles)
     if any(type(x) is not int or not 0<=x<=n for x,n in zip(actual,totals)):raise ValueError("Invalid actual totals")
     removed=tuple(n-a for n,a in zip(totals,actual))
     # Use observed removals for each side; if zero, normalize by initial troops.
     denom=tuple(r or n for r,n in zip(removed,totals))
-    def score(label,p,terror=None):
-        runs=[simulate(*p,seed=s,terror_hypothesis=terror) for s in SEEDS]
+    expected_winner="attacker" if actual[0] and not actual[1] else "defender" if actual[1] and not actual[0] else "draw" if not any(actual) else None
+    def score(label,p,terror=None,action=None,mechanics=None):
+        runs=[simulate(*p,seed=s,terror_hypothesis=terror,mechanics=mechanics) for s in SEEDS]
         errors=[[100*abs(r["remaining"][i]-actual[i])/denom[i] for i in (0,1)] for r in runs]
-        return {"label":label,"status":"hypothesis_only",
+        means=[round(mean(r["remaining"][i] for r in runs)) for i in (0,1)]
+        return {"label":label,"status":"hypothesis_only","action":action or {"kind":"baseline"},
+                "mean_bias_pct":round(max(100*abs(v-a)/d for v,a,d in zip(means,actual,denom)),2),
+                "winner_agreement":sum(expected_winner is None or r["winner"]==expected_winner for r in runs)/len(runs),
                 "mean_residents":[round(mean(r["remaining"][i] for r in runs)) for i in (0,1)],
                 "resident_ranges":[[min(r["remaining"][i] for r in runs),max(r["remaining"][i] for r in runs)] for i in (0,1)],
                 "side_errors":[round(mean(e[i] for e in errors),2) for i in (0,1)],
@@ -51,7 +56,8 @@ def audit(profiles,actual):
     result={"actual":list(actual),"totals":list(totals),"baseline":base,"threshold_pct":THRESHOLD,
             "seeds":list(SEEDS),"troop_strength":strength,"candidates":[],"confirmed":False,
             "metric":"Mean worst-side absolute removed-troop error across fixed seeds; zero removals use initial troops.",
-            "note":"Improvement supports investigation only, not proof of activation. No automatic promotion."}
+            "note":"A qualifying enabled skill can be automatically selected for this report, not globally confirmed.",
+            "selection":select(base,[],auto_adopt)}
     if base["error"]<=THRESHOLD:return result
     candidates=[]
     # Re-test uncertain round skill mappings one at a time, not fixed passive bonuses.
@@ -61,14 +67,23 @@ def audit(profiles,actual):
         for key in keys:
             if len(candidates)>=6:break
             q=list(profiles);q[side]={**p,"compiled":tuple(r for r in p["compiled"] if len(r)==4 or r[-1]!=key)}
-            candidates.append(score(SIDES[side]+": omit "+key,q))
+            candidates.append(score(SIDES[side]+": omit "+key,q,action={"kind":"omit_skill","side":side,"skill":key}))
     for side,p in enumerate(profiles):
         if p.get("terror_levels") and p["terror_levels"][0]:
             for prob in TERROR_GRID:
-                candidates.append(score(SIDES[side]+": Sophia Terror; assumed "+str(int(prob*100))+"% per 2 turns; front-class mark, multiplicative stacking",profiles,(side,prob)))
+                candidates.append(score(SIDES[side]+": Sophia Terror; assumed "+str(int(prob*100))+"% per 2 turns; front-class mark, multiplicative stacking",profiles,(side,prob),action={"kind":"enable_skill","side":side,"skill":"Sophia:Terror","parameters":{"terror_hypothesis":[side,prob]}}))
+    # Try one eligible missing duration skill at a time with both predeclared policies.
+    for side,p in enumerate(profiles):
+        for spec in p.get("duration_specs",[]):
+            for policy in ("duration_refresh","duration_no_refresh"):
+                q=[{**x,"duration_specs":[]} for x in profiles]
+                q[side]["duration_specs"]=[spec]
+                flags=("keyed_rolls","tg_base",policy)
+                candidates.append(score(SIDES[side]+": enable "+spec[0]+" / "+policy,q,action={"kind":"enable_skill","side":side,"skill":spec[0],"parameters":{"duration_spec":list(spec),"mechanics":list(flags)}},mechanics=flags))
     for row in candidates:
         row["improvement_pp"]=round(base["error"]-row["error"],2)
     result["candidates"]=sorted(candidates,key=lambda r:(r["error"],r["label"]))
+    result["selection"]=select(base,result["candidates"],auto_adopt)
     from .mechanics_audit import audit as mechanics_audit
     result["mechanics_audit"]=mechanics_audit(profiles,actual)
     from .tg_audit import audit as tg_audit
@@ -76,14 +91,14 @@ def audit(profiles,actual):
     except ValueError as exc:result["tg_blocked"]=str(exc)
     return result
 
-def from_report(vision,pages,chosen):
+def from_report(vision,pages,chosen,*,auto_adopt=True):
     from .ai_vision import automatic_profile
     from .adviser import observed_stats,profile
     rows,data=automatic_profile(vision,pages,chosen)
     stats=observed_stats(rows)
     p=[profile(data[s],stats[i],s) for i,s in enumerate(SIDES)]
     actual=observed_actual(pages,vision,chosen,[sum(x["counts"]) for x in p])
-    result=audit(p,actual)
+    result=audit(p,actual,auto_adopt=auto_adopt)
     from .ai_vision import merge
     from .equipment_audit import audit as equipment_audit
     result["equipment_reconciliation"]={}
@@ -101,6 +116,10 @@ def format_hypotheses(r):
            "Actual residents: "+"/".join(f"{v:,}" for v in r["actual"]),
            f"Baseline worst-side error: {b['error']:.2f}% across {len(r['seeds'])} fixed seeds.",
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
+    sel=r.get("selection")
+    if sel:
+        s=sel["selected"]
+        lines.extend(["**Auto skill selection: "+("ADOPTED FOR THIS REPORT" if sel["adopted"] else "BASELINE RETAINED")+"**",s["label"],f"Selected error: {s['error']:.2f}% | mean residents "+"/".join(f"{v:,}" for v in s["mean_residents"]),sel["reason"],sel["note"]])
     from .troop_strength import format_strength
     if r.get("troop_strength"):lines.insert(1,format_strength(r["troop_strength"]))
     if r.get("equipment_reconciliation"):
@@ -116,7 +135,7 @@ def format_hypotheses(r):
     if r.get("mechanics_audit"):
         from .mechanics_audit import format_audit
         lines.append(format_audit(r["mechanics_audit"]))
-    lines.append("Hypotheses are not confirmed activations. Validate on independent reports; never fit hidden probabilities or add event bonuses without evidence.")
+    lines.append("Selected skill activation is inferred for this report only. Keep the baseline and validate on independent reports before changing global mechanics.")
     return "\n".join(lines)
 
 if __name__=="__main__":
