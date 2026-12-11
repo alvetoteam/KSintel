@@ -6,7 +6,7 @@ class LeaderTests(unittest.TestCase):
     def entries(self):
         return [{"name":n,"levels":[5,5,5],"widget":5} for n in ("Triton","Ava","Yang")]
     def test_catalog(self):
-        self.assertEqual(len(CATALOG),8)
+        self.assertEqual(len(CATALOG),9)
         self.assertEqual(JOINERS["Ava"],{212:25})
     def test_scope_and_widget(self):
         a,omitted=compile_leaders(self.entries(),"attacker")
