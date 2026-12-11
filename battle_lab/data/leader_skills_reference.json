@@ -968,6 +968,13 @@
                 20
               ]
             }
+          ],
+          "reference_name_variants": [
+            {
+              "name": "Enchanting Dance",
+              "source": "https://ks-toolkit.com/data/heroes/rosa/",
+              "status": "secondary source naming discrepancy; primary name retained"
+            }
           ]
         },
         {
