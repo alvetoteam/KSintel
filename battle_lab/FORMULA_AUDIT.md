@@ -11,3 +11,6 @@ The official Combat FAQ confirms simultaneous turns, class-specific targeting an
 
 ## Strength-first default
 Normal simulate() now resolves type/tier/TG base coefficient ledger before applying report bonuses, troop skills and round damage, using keyed skill streams. Unknown hidden coefficients block calculation instead of falling back to TG0. Explicit diagnostic mechanics=() and legacy=True preserve prior comparison cases; no display power multiplier. Missing classes produce no attacks. Hypothesis scoring now uses the strength-first baseline and 24 fixed seeds. Mixed-group depletion and community hidden coefficients remain unvalidated.
+
+## Tier / Truegold skill isolation
+Strength ledger records each exact group, eligible skill level and expected factors separately. For T10 and T11 at equal TG, skill eligibility is identical per KingShot Toolkit troop references; T11 changes base stats via War Academy unlock, not TG grade. Higher skill levels replace earlier entries. Tests cover all 30 progression rows, no TG8 skill on TG7 T11, TG10 replacement and per-group weighted coefficients. Historical RAC/KOR reference composition explicitly marked hypothetical, not reconstructed from exact participant counts. Mixed class depletion remains an approximation; TG9/TG10 hidden coefficients unavailable.

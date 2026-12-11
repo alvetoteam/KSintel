@@ -23,6 +23,7 @@ def widget_audit():
 def reference_profiles(leaders=True,joiners=True):
     p=profiles(levels=5,joiners=(joiners,joiners))
     for i,names in enumerate(LEADERS):
+        p[i]["composition_status"]="hypothetical_T10_T11_mix_and_uniform_TG_not_exact_report"
         if leaders:
             # Raw widget +10 has level-five expedition skill, but its visible
             # role contribution is already in the report's Stat Bonuses.

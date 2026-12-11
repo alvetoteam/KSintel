@@ -19,13 +19,16 @@ SKILLS=json.loads((DATA/"troop_skills_reference.json").read_text(encoding="utf-8
 def grade(tier):
     return int(tier[1:].split(".")[0])
 
-def active(kind,tier,tg):
+def active_skill_rows(kind,tier,tg):
     out={}
     for row in SKILLS:
         if row["type"]==kind and grade(tier)>=row["min_tier"] and tg>=row["min_truegold"]:
             if row["name"] not in out or row["level"]>out[row["name"]]["level"]:
                 out[row["name"]]=row
-    return {name:r["effect"] for name,r in out.items()}
+    return out
+
+def active(kind,tier,tg):
+    return {name:r["effect"] for name,r in active_skill_rows(kind,tier,tg).items()}
 
 def factors(kind,tier,tg,roll_for=None):
     s=active(kind,tier,tg)
