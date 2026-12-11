@@ -20,7 +20,7 @@ def widget_audit():
             rows.append((MODES[side],name,w["name"],w["mode"]==MODES[side]))
     return rows
 
-def scenario(leaders=True,joiners=True):
+def scenario(leaders=True,joiners=True,*,legacy=False,seed=0):
     p=profiles(levels=5,joiners=(joiners,joiners))
     for i,names in enumerate(LEADERS):
         if leaders:
@@ -29,9 +29,9 @@ def scenario(leaders=True,joiners=True):
             entries=[{"name":n,"levels":[5,5,5],"widget":0} for n in names]
             p[i]["compiled"],p[i]["omitted"]=compile_leaders(entries,MODES[i])
             p[i]["leader_names"]=names
-    result=simulate(*p)
+    result=simulate(*p,legacy=legacy,seed=seed)
     remaining=result["remaining"]
-    return {"winner":result["winner"],"residents":remaining,
+    return {"winner":result["winner"],"residents":remaining,"rounds":result["rounds"],"model":result["model"],"seed":result["seed"],
             "removed":[n-r for n,r in zip(TOTALS,remaining)],
             "attacker_removed_error_pct":round(100*abs(remaining[0]-ACTUAL_REMAINING[0])/(TOTALS[0]-ACTUAL_REMAINING[0]),2),
             "omitted":[list(x["omitted"]) for x in p]}
@@ -40,7 +40,9 @@ def report():
     return {"leaders":LEADERS,"joiners":JOINERS,"expedition_level":5,
             "widget_raw_level":10,"widget_roles":widget_audit(),
             "joiners_only":scenario(False,True),"leaders_only":scenario(True,False),
-            "both":scenario(True,True),"validated":False,"status":"legacy_hypothetical_sensitivity_only",
+            "both":scenario(True,True),"legacy_both":scenario(True,True,legacy=True),
+            "seeded_cases":[scenario(True,True,seed=s) for s in range(20)],
+            "validated":False,"status":"seeded_round_hypothesis_not_exact_replay",
             "limitations":"Mixed tier assumptions; expected-value skill mappings; Sophia Terror omitted; exact per-round triggers and Masters effects unverified. Widgets not added again."}
 
 if __name__=="__main__":

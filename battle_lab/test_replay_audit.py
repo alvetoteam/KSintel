@@ -24,5 +24,6 @@ class ReplayAuditTests(unittest.TestCase):
     def test_reference(self):
         r=reference_audit()
         self.assertEqual(r["recommendation_status"],"WITHHELD")
-        self.assertEqual(r["comparison"][0]["difference"],112766)
+        self.assertEqual(r["legacy_comparison"][0]["difference"],112766)
+        self.assertEqual(r["comparison"],reference_audit()["comparison"])
         self.assertEqual(compare([100,100],[100,0],[100,0])[0]["removed_error_pct"],None)

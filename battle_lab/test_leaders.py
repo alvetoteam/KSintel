@@ -1,5 +1,5 @@
 import unittest
-from battle_lab.hero_model import CATALOG,compile_leaders,match_effects
+from battle_lab.hero_model import CATALOG,compile_leaders,match_effects,round_effects
 from battle_lab.adviser import profile, simulate, TYPES, STATS, JOINERS
 
 class LeaderTests(unittest.TestCase):
@@ -27,3 +27,21 @@ class LeaderTests(unittest.TestCase):
         self.assertEqual(len(a["leader_names"]),3)
         self.assertIn(simulate(a,b)["winner"],("attacker","defender","draw","unresolved"))
         with self.assertRaises(ValueError): profile({**d,"leader_effects":{101:25}},stats,"attacker")
+
+    def test_sophia_rounds(self):
+        class Fixed:
+            def __init__(self,v): self.v=v
+            def random(self): return self.v
+        entries=[{"name":n,"levels":[5,5,5],"widget":0} for n in ("Charles","Sophia","Wee & Woo")]
+        compiled,omitted=compile_leaders(entries,"defender")
+        self.assertTrue(any("Terror" in v for v in omitted))
+        arcane=tuple(r for r in compiled if r[-1]=="Sophia:Arcane Pact")
+        self.assertEqual(round_effects(arcane,1,Fixed(.39)),((),.5))
+        self.assertEqual(round_effects(arcane,1,Fixed(.40)),((),1.))
+    def test_periodic(self):
+        import random
+        compiled,_=compile_leaders(self.entries(),"attacker")
+        avalanche=tuple(r for r in compiled if r[-1]=="Yang:Avalanche")
+        self.assertEqual(round_effects(avalanche,3,random.Random(0))[0],())
+        self.assertEqual(match_effects(round_effects(avalanche,4,random.Random(0))[0],"infantry","cavalry"),[{103:100}])
+        self.assertEqual(round_effects(avalanche,5,random.Random(0))[0],())

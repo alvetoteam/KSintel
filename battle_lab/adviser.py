@@ -9,9 +9,10 @@ Truegold procs and mixed-tier blends are approximate; unknown leader skills are 
 import itertools
 import json
 import math
+import random
 from pathlib import Path
 from .troop_model import parse_groups, class_stats
-from .hero_model import compile_leaders, match_effects
+from .hero_model import compile_leaders, match_effects, round_effects
 
 TYPES=("infantry","cavalry","archer")
 STATS=("attack","defense","lethality","health")
@@ -129,18 +130,28 @@ def profile(data,stats,mode=None):
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,
             "restrict_existing_classes":data.get("restrict_existing_classes") is True}
 
-def simulate(a,b,limit=1800):
+def simulate(a,b,limit=1800,*,seed=0,legacy=False):
+    # Seed is reproducible, not the actual game's unknown RNG state.
+    rng=[random.Random(seed),random.Random(seed+1)]
     n=[list(a["counts"]),list(b["counts"])]
     p=[a,b]
     amin=min(map(sum,n))
     mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
-    sm=[[[skillmod(effects([mods[s]]+match_effects(p[s]["compiled"],t,u)),
-                         effects([mods[1-s]]+match_effects(p[1-s]["compiled"],u,t)))
-           for u in TYPES] for t in TYPES] for s in (0,1)]
+    def modifiers(resolved):
+        return [[[skillmod(effects([mods[s]]+match_effects(resolved[s],t,u)),
+                           effects([mods[1-s]]+match_effects(resolved[1-s],u,t)))
+                 for u in TYPES] for t in TYPES] for s in (0,1)]
+    sm=modifiers([x["compiled"] for x in p]) if legacy else None
     coeff=[[class_stats(t,g,x["stats"][t]) for t,g in zip(TYPES,x["groups"])] for x in p]
+    rounds=0
     for rnd in range(limit):
         if not sum(n[0]) or not sum(n[1]): break
         incoming=[[0.0]*3 for _ in range(2)]
+        incoming_factor=(1.,1.)
+        if not legacy:
+            resolved=[round_effects(x["compiled"],rnd+1,rng[s]) for s,x in enumerate(p)]
+            sm=modifiers([x[0] for x in resolved])
+            incoming_factor=tuple(x[1] for x in resolved)
         for side in (0,1):
             other=1-side
             front=next(i for i,v in enumerate(n[other]) if v)
@@ -154,11 +165,12 @@ def simulate(a,b,limit=1800):
                 for j,weight in targets:
                     bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
                     _,defense,cavdef,_=coeff[other][j]
-                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight/100
+                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]/100
         n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
+        rounds+=1
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
-    return {"winner":winner,"remaining":(left,right)}
+    return {"winner":winner,"remaining":(left,right),"rounds":rounds, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
 
 def split(total,ratio):
     a=total*ratio[0]//100; b=total*ratio[1]//100
@@ -224,5 +236,5 @@ def advise(rows,raw):
             lines.append("Confirmed leaders: "+", ".join(p["leader_names"]))
         if p["omitted"]:
             lines.append("Unmodeled active skills: "+", ".join(p["omitted"]))
-    lines.append("Limitations: expected-value TG procs; mixed-tier composition held proportional; unsupported tiers/leader skills omitted. No calibrated win probabilities.")
+    lines.append("Limitations: seeded round leader procs, unverified timing/roll scope; expected-value joiner/TG procs; mixed-tier composition held proportional; unsupported tiers/leader skills omitted. No calibrated win probabilities.")
     return "\n".join(lines)

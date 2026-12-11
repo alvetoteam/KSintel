@@ -100,7 +100,8 @@ def reference_audit():
     # The scenario uses observed stat totals and hypothetical group composition.
     result=scenario(True,True)
     comparison=compare(TOTALS,result["residents"],ACTUAL_REMAINING)
-    return {"case":"RAC vs KOR (stored reference)","comparison":comparison,
+    legacy=compare(TOTALS,scenario(True,True,legacy=True)["residents"],ACTUAL_REMAINING)
+    return {"case":"RAC vs KOR (stored reference)","comparison":comparison,"legacy_comparison":legacy,
             "observed_outcomes":{"injured":ACTUAL_INJURED,"lightly_injured":ACTUAL_LIGHT},
             "visible_participant_checks":verify_observed(),"missing":list(REQUIRED),
             "passive_layers_unreconstructed":list(LAYERS),
@@ -118,7 +119,7 @@ def format_audit():
     lines.append(f"Visible participant totals {v['reconciled']}/{v['participants']}; injury split checks {v['row_matches']}/{v['rows']}. Not full army coverage.")
     from .troop_evidence import format_evidence
     lines.append(format_evidence())
-    lines.append("The error above is a legacy hypothetical sensitivity result, NOT a new replay from exact troop groups.")
+    lines.append("The error above is a seeded-round hypothesis, NOT an exact replay. Legacy mean model retained separately for comparison.")
     lines.append("Missing replay evidence: "+", ".join(r["missing"])+".")
     lines.append("Passive ledger must be built from confirmed sources (unknown is not zero).")
     lines.append("Exact replay cannot be guaranteed: hidden RNG and publisher engine unavailable. Test on independent reports before recommending changes.")
