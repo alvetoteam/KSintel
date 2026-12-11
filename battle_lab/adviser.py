@@ -10,8 +10,9 @@ import itertools
 import json
 import math
 import random
+import hashlib
 from pathlib import Path
-from .troop_model import parse_groups, class_stats
+from .troop_model import parse_groups, class_stats, round_class_stats
 from .hero_model import compile_leaders, match_effects, round_effects
 
 TYPES=("infantry","cavalry","archer")
@@ -132,7 +133,20 @@ def profile(data,stats,mode=None):
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,"terror_levels":terror_levels,
             "restrict_existing_classes":data.get("restrict_existing_classes") is True}
 
-def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None):
+def keyed_roll(seed,side,round_number,key):
+    """Stable common random numbers: removing one skill cannot reroll another."""
+    raw=f"{seed}|{side}|{round_number}|{key}".encode()
+    return int.from_bytes(hashlib.blake2b(raw,digest_size=8).digest(),"big")/2**64
+
+def damage_deaths(damage):
+    return math.ceil(damage)
+
+def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=()):
+    mechanics=frozenset(mechanics)
+    if mechanics-{"keyed_rolls","discrete_bypass","fatigue","round_troop_procs","ambush_pity","yang_op101","yang_op103"}:
+        raise ValueError("Unknown diagnostic mechanics")
+    if legacy and mechanics:raise ValueError("Legacy replay has fixed mechanics")
+    if {"yang_op101","yang_op103"}<=mechanics:raise ValueError("Conflicting op hypotheses")
     # Seed is reproducible, not the actual game's unknown RNG state.
     rng=[random.Random(seed),random.Random(seed+1)]
     n=[list(a["counts"]),list(b["counts"])]
@@ -153,14 +167,33 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None):
     sm=modifiers([x["compiled"] for x in p]) if legacy else None
     coeff=[[class_stats(t,g,x["stats"][t]) for t,g in zip(TYPES,x["groups"])] for x in p]
     rounds=0
+    misses=[0,0]
     for rnd in range(limit):
         if not sum(n[0]) or not sum(n[1]): break
         incoming=[[0.0]*3 for _ in range(2)]
         incoming_factor=(1.,1.)
         if not legacy:
-            resolved=[round_effects(x["compiled"],rnd+1,rng[s]) for s,x in enumerate(p)]
+            resolved=[]
+            for s,x in enumerate(p):
+                compiled=x["compiled"]
+                if "yang_op101" in mechanics or "yang_op103" in mechanics:
+                    op=101 if "yang_op101" in mechanics else 103
+                    compiled=tuple((op,*r[1:]) if len(r)>4 and r[-1]=="Yang:Ambush" else r for r in compiled)
+                if "ambush_pity" in mechanics:
+                    compiled=tuple((*r[:4],min(100,r[4]*(1+misses[s])),*r[5:]) if len(r)>4 and r[-1]=="Yang:Ambush" else r for r in compiled)
+                roll=(lambda key,s=s: keyed_roll(seed,s,rnd+1,key)) if "keyed_rolls" in mechanics else None
+                active,factor=round_effects(compiled,rnd+1,rng[s],roll_for=roll)
+                if "ambush_pity" in mechanics:
+                    ambush=next((r for r in compiled if len(r)>4 and r[-1]=="Yang:Ambush"),None)
+                    if ambush is not None:
+                        if roll is None:raise ValueError("Pity diagnostic requires keyed rolls")
+                        misses[s]=0 if roll("Yang:Ambush")*100<ambush[4] else misses[s]+1
+                resolved.append((active,factor))
             sm=modifiers([x[0] for x in resolved])
             incoming_factor=tuple(x[1] for x in resolved)
+        if "round_troop_procs" in mechanics:
+            coeff=[[round_class_stats(t,g,x["stats"][t],lambda key,s=s,t=t:keyed_roll(seed,s,rnd+1,t+":"+key))
+                    for t,g in zip(TYPES,x["groups"])] for s,x in enumerate(p)]
         active_terror=None
         if terror_hypothesis is not None:
             owner,prob=terror_hypothesis
@@ -182,7 +215,9 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None):
                 # Expected-value approximation, not independent RNG trials.
                 attack,_,_,bypass=coeff[side][i]
                 if i==1 and front!=2 and n[other][2] and bypass:
-                    targets=[(front,1-bypass),(2,bypass)]
+                    if "discrete_bypass" in mechanics:
+                        targets=[(2 if keyed_roll(seed,side,rnd+1,"cavalry:Ambusher")<bypass else front,1.)]
+                    else:targets=[(front,1-bypass),(2,bypass)]
                 for j,weight in targets:
                     bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
                     _,defense,cavdef,_=coeff[other][j]
@@ -191,12 +226,12 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None):
                         deathblow,annihilation=p[side]["terror_levels"]
                         # Stacking is a declared hypothesis, not an official formula.
                         terror_factor=(1+.15*annihilation)*(1+.4*deathblow if i==1 else 1.)
-                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor/100
-        n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
+                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor*(1-rnd*.0001 if "fatigue" in mechanics else 1)/100
+        n=[[max(0,v-damage_deaths(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
         rounds+=1
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
-    return {"winner":winner,"remaining":(left,right),"rounds":rounds, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
+    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
 
 def split(total,ratio):
     a=total*ratio[0]//100; b=total*ratio[1]//100

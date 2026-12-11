@@ -53,7 +53,7 @@ def match_effects(compiled,own,enemy):
         out.append({op:v})
     return out
 
-def round_effects(compiled,round_number,rng):
+def round_effects(compiled,round_number,rng,*,roll_for=None):
     """Resolve one round, sharing a roll across the effects of a skill.
     Periodic effects start at their first stated period; precise trigger phase,
     roll scope and the ordering of concurrent skills are not publisher-verified.
@@ -70,7 +70,7 @@ def round_effects(compiled,round_number,rng):
         if round_number<period or (round_number-period)%period>=duration:
             continue
         if chance<100:
-            if key not in rolls: rolls[key]=rng.random()*100<chance
+            if key not in rolls: rolls[key]=(roll_for(key) if roll_for else rng.random())*100<chance
             if not rolls[key]: continue
         if key=="Sophia:Arcane Pact":
             incoming_factor*=1-v/100

@@ -27,26 +27,29 @@ def active(kind,tier,tg):
                 out[row["name"]]=row
     return {name:r["effect"] for name,r in out.items()}
 
-def factors(kind,tier,tg):
+def factors(kind,tier,tg,roll_for=None):
     s=active(kind,tier,tg)
     pct=lambda x,k:x.get(k,0)/100
+    def chance(row,name):
+        p=pct(row,"chance_pct")
+        return float(roll_for(name)<p) if roll_for else p
     offense=1.; protection=1.; bypass=0.; cavdef=1.
     if kind=="infantry":
         shield=s.get("Unyielding Shield",{})
         upgrade=s.get("Immortalists",{})
-        protection=(1+pct(upgrade,"defense_up_pct"))/(1-pct(shield,"chance_pct")*(pct(shield,"damage_reduction_pct")+pct(upgrade,"extra_shield_reduction_pct")))
+        protection=(1+pct(upgrade,"defense_up_pct"))/(1-chance(shield,"Unyielding Shield")*(pct(shield,"damage_reduction_pct")+pct(upgrade,"extra_shield_reduction_pct")))
         cavdef=1+pct(s.get("Bands of Steel",{}),"defense_up_pct")
     elif kind=="cavalry":
         lance=s.get("Assault Lance",{})
         ward=s.get("Warding Impaler",{})
-        offense=1+pct(lance,"chance_pct")*(lance.get("damage_multiplier",1)-1)
-        protection=1/(1-pct(ward,"chance_pct")*(1-ward.get("incoming_damage_multiplier",1)))
+        offense=1+chance(lance,"Assault Lance")*(lance.get("damage_multiplier",1)-1)
+        protection=1/(1-chance(ward,"Warding Impaler")*(1-ward.get("incoming_damage_multiplier",1)))
         bypass=pct(s.get("Ambusher",{}),"chance_pct")
     else:
         volley=s.get("Volley",{})
         wind=s.get("Howling Wind",{})
         upgrade=s.get("Truegold Wind",{})
-        offense=(1+pct(volley,"chance_pct")*(volley.get("attacks",1)-1))*(1+pct(upgrade,"base_attack_up_pct"))*(1+pct(wind,"chance_pct")*(pct(wind,"extra_damage_pct")+pct(upgrade,"extra_wind_damage_pct")))
+        offense=(1+chance(volley,"Volley")*(volley.get("attacks",1)-1))*(1+pct(upgrade,"base_attack_up_pct"))*(1+chance(wind,"Howling Wind")*(pct(wind,"extra_damage_pct")+pct(upgrade,"extra_wind_damage_pct")))
     return offense,protection,bypass,cavdef
 
 def parse_groups(data,counts,tiers):
@@ -71,12 +74,12 @@ def parse_groups(data,counts,tiers):
         raise ValueError("Invalid default Truegold grades")
     return tuple(tuple(out[t]) or ((v,g,1),) for t,v,g in zip(TYPES,tiers,default))
 
-def class_stats(kind,groups,bonus):
+def class_stats(kind,groups,bonus,roll_for=None):
     total=sum(n for _,_,n in groups)
     atk=0.; invdef=0.; invcavdef=0.; bypass=0.
     for tier,tg,n in groups:
         q=BASE[kind,tier]; w=n/total
-        off,protect,skip,cavdef=factors(kind,tier,tg)
+        off,protect,skip,cavdef=factors(kind,tier,tg,roll_for)
         a=q["attack"]*(1+bonus["attack"]/100)*q["lethality"]*(1+bonus["lethality"]/100)/100
         d=q["defense"]*(1+bonus["defense"]/100)*q["health"]*(1+bonus["health"]/100)/100
         atk+=w*a*off
@@ -84,3 +87,7 @@ def class_stats(kind,groups,bonus):
         invcavdef+=w/(d*protect*cavdef)
         bypass+=w*skip
     return atk,1/invdef,1/invcavdef,bypass
+
+def round_class_stats(kind,groups,bonus,roll_for):
+    """Diagnostic per-class shared roll; exact mixed-group/attack scope unknown."""
+    return class_stats(kind,groups,bonus,roll_for)

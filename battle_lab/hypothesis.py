@@ -67,6 +67,8 @@ def audit(profiles,actual):
     for row in candidates:
         row["improvement_pp"]=round(base["error"]-row["error"],2)
     result["candidates"]=sorted(candidates,key=lambda r:(r["error"],r["label"]))
+    from .mechanics_audit import audit as mechanics_audit
+    result["mechanics_audit"]=mechanics_audit(profiles,actual)
     return result
 
 def from_report(vision,pages,chosen):
@@ -88,6 +90,9 @@ def format_hypotheses(r):
     for x in r["candidates"][:5]:
         lines.append(f"{x['label']}: error {x['error']:.2f}% | improvement {x['improvement_pp']:+.2f} pp | mean residents "+"/".join(f"{v:,}" for v in x["mean_residents"]))
     if not r["candidates"]:lines.append("No extra hypothesis tested: threshold not exceeded or no eligible modeled skill.")
+    if r.get("mechanics_audit"):
+        from .mechanics_audit import format_audit
+        lines.append(format_audit(r["mechanics_audit"]))
     lines.append("Hypotheses are not confirmed activations. Validate on independent reports; never fit hidden probabilities or add event bonuses without evidence.")
     return "\n".join(lines)
 
