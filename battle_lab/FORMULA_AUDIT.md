@@ -38,3 +38,6 @@ Offline battle_effects_reference.json indexes 26 factor families with source loc
 
 ## Persisted numeric imports and acceptance gate
 The three existing numeric importers now load/save under battle_lab/data, independent of working directory. Explicit reference-pack workflow collects each independently, checks coverage before committing successful snapshots only, and never touches production, credentials or databases. No recurring refresh. A 0.9% mean-fit alone does not meet the acceptance gate: ensemble error, both side errors, mean bias, winner agreement and resolved rounds are all checked; a selected replay is never independent validation.
+
+## Cross-project comparison and War Academy ledger
+See EXTERNAL_COMPARISON.md. Exact source level lookup for Basic and Advanced War Academy, capacity separate, alliance cumulative fallback validated against endpoints, class-specific and squad-wide research accumulated once. New reference lookup in AI knowledge. No external code copied; no production defaults changed.

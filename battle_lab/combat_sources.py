@@ -148,8 +148,10 @@ def research_total(kind,name,level,obj=None):
     r=next((x for x in obj.get("research",{}).get(kind,[]) if x["name"].casefold()==name.casefold()),None)
     if r is None:return None
     if level==0:return 0.
-    if r["row_mode"] not in ("cumulative","incremental"):return None
-    return next((x.get("total_pct") for x in r["levels"] if x["level"]==level),None)
+    if r["row_mode"] in ("cumulative","incremental"):
+        return next((x.get("total_pct") for x in r["levels"] if x["level"]==level),None)
+    _,values=mode_and_totals(r["effect_label"],r["levels"])
+    return next((v for x,v in zip(r["levels"],values) if x["level"]==level),None) if values is not None else None
 
 def search_reference(query):
     """Compact reference candidates for the AI's retrieval path. No player inference."""
