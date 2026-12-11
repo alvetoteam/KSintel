@@ -71,7 +71,7 @@ class LabView(discord.ui.View):
         super().__init__(timeout=600)
         self.uid=i.user.id; self.gid=i.guild_id
         self.check=authorize; self.home_callback=home
-        for label,fn in (("Ask Knowledge",self.ask),("Save Correction",self.correct),("Hero Library",self.heroes),("Battle Memory",self.memory),("Verify Battle",self.verify),("AI Testing",self.test),("Tool Test",self.tool),("Token Usage",self.usage),("Validation",self.validation),("Buff Impact",self.buff_impact),("Back",self.back)):
+        for label,fn in (("Ask Knowledge",self.ask),("Save Correction",self.correct),("Hero Library",self.heroes),("Battle Memory",self.memory),("Verify Battle",self.verify),("AI Testing",self.test),("Tool Test",self.tool),("Token Usage",self.usage),("Validation",self.validation),("Replay Audit",self.replay_audit),("Buff Impact",self.buff_impact),("Back",self.back)):
             b=discord.ui.Button(label=label,style=discord.ButtonStyle.primary if label in ("Ask Knowledge","AI Testing") else discord.ButtonStyle.secondary)
             b.callback=fn; self.add_item(b)
     def authorized(self,i):
@@ -113,6 +113,14 @@ class LabView(discord.ui.View):
         async with slots:
             if not self.authorized(i): return await i.edit_original_response(content="Service paused.")
             report=await asyncio.to_thread(format_report)
+        await deliver_report(i,report)
+    async def replay_audit(self,i):
+        if slots.locked(): return await i.response.send_message("Battle Lab is busy.",ephemeral=True)
+        await i.response.defer(ephemeral=True,thinking=True)
+        from .replay_audit import format_audit
+        async with slots:
+            if not self.authorized(i): return await i.edit_original_response(content="Service paused.")
+            report=await asyncio.to_thread(format_audit)
         await deliver_report(i,report)
     async def validation(self,i):
         if slots.locked(): return await i.response.send_message("Battle Lab is busy.",ephemeral=True)

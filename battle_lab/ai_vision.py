@@ -308,9 +308,12 @@ def format_vision(results,pages,usage,calls,status,manual=False):
     if not manual:
         try:
             rows,data=automatic_profile(results,pages)
-            from .adviser import advise
-            lines.append("**AI-extracted experimental profile:** OCR counts checked; hero and tier readings still require human verification.")
-            lines.append(advise(rows,data))
+            from .adviser import observed_stats,profile,simulate
+            stats=observed_stats(rows)
+            p=[profile(data[s],stats[j],s) for j,s in enumerate(("attacker","defender"))]
+            replay=simulate(*p)
+            lines.append("**Experimental baseline only:** "+replay["winner"]+"; residents "+"/".join(f"{n:,}" for n in replay["remaining"]))
+            lines.append("**Recommendation gate: NOT VALIDATED.** Independent passive ledger, exact participant tiers, skill coverage, outcome comparison and held-out validation required. No optimized win claim.")
         except (ValueError,KeyError,TypeError,OverflowError) as exc:
             lines.append("**Automatic simulation withheld:** "+str(exc)[:160]+".")
             lines.append("No reliable win forecast from incomplete screenshots; manual confirmed profile remains available.")
