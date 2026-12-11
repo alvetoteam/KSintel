@@ -12,3 +12,13 @@ class TGTests(unittest.TestCase):
         r=audit(reference_profiles(),ACTUAL_REMAINING)
         self.assertFalse(r["validated"])
         print("TG_AUDIT",r)
+
+    def test_progression_coverage(self):
+        from battle_lab.troop_progression import ROWS,lookup,search_reference
+        self.assertEqual(len(ROWS),30)
+        self.assertEqual(sum(r["combat_base"] is not None for r in ROWS.values()),18)
+        self.assertEqual(base_stats("archer","T11",6)["attack"],3008)
+        self.assertEqual(lookup("infantry","T11",10)["display"]["power"],148)
+        self.assertIsNone(lookup("infantry","T11",10)["combat_base"])
+        self.assertEqual(next(s for s in lookup("infantry","T11",10)["skills"] if s["name"]=="Immortalists")["level"],2)
+        self.assertTrue(search_reference("TG7 TG8 infantry T11"))
