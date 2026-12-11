@@ -11,6 +11,9 @@ from . import ai_vision
 from . import knowledge_store as knowledge
 from . import lab_client
 from .joiner_select import JoinerSelection, candidates, ordered_roles
+from .hero_grid import HeroGrid
+from .preflight import check_report, format_check
+from .training_cases import save_case
 
 log=logging.getLogger(__name__)
 slots=asyncio.Semaphore(1)
@@ -26,16 +29,15 @@ class UploadReport(discord.ui.Modal):
         self.callback=callback
         self.upload=discord.ui.FileUpload(required=True,min_values=1,max_values=FIRST_UPLOAD_MAX)
         self.extra_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=MAX_FILES-FIRST_UPLOAD_MAX)
-        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Nine-page battle: Overview, Heroes/Gear, Masters, Troops/Stats, Buffs, then four Joiner pages.",component=self.upload))
+        self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Standard training: 5 pages — Overview, Heroes/Gear/Charms, Masters, Troops/Stats, Special Bonuses.",component=self.upload))
         self.add_item(discord.ui.Label(text="Additional screenshots (optional, up to 5)",description="Up to 15 images and 40 MiB combined across both fields.",component=self.extra_upload))
-        self.joiner_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=4)
-        self.add_item(discord.ui.Label(text="Joiner pages (optional, exactly 4)",description="Alternative to putting all 9 pages in the first field: upload 4 pages here, first side twice, then opposite side twice.",component=self.joiner_upload))
         self.simulation=discord.ui.TextInput(style=discord.TextStyle.paragraph,required=False,max_length=3500,placeholder="Optional confirmed profile JSON; see Battle Lab README")
         self.add_item(discord.ui.Label(text="Experimental simulation profile (optional)",component=self.simulation))
         self.ai_mode=None
         if ai_allowed:
-            self.ai_mode=discord.ui.Select(required=True,placeholder="Select analysis mode and first Joiner side",options=[
-                discord.SelectOption(label="9-page battle — Attacker pages 6–7",value="attacker"),
+            self.ai_mode=discord.ui.Select(required=True,placeholder="Select report mode",options=[
+                discord.SelectOption(label="5-page training — choose Joiners",value="five",default=True),
+                discord.SelectOption(label="Optional 9-page — Attacker first",value="attacker"),
                 discord.SelectOption(label="9-page battle — Defender pages 6–7",value="defender"),
                 discord.SelectOption(label="Other reports — AI ON",value="general"),
                 discord.SelectOption(label="OCR only — AI OFF",value="off")])
@@ -43,21 +45,17 @@ class UploadReport(discord.ui.Modal):
     async def on_submit(self,interaction):
         mode=self.ai_mode.values[0] if self.ai_mode and self.ai_mode.values else "off"
         report=list(self.upload.values or [])+list(self.extra_upload.values or [])
-        joiners=list(self.joiner_upload.values or [])
-        if joiners and len(joiners)!=4:
-            return await interaction.response.send_message("Upload exactly 4 Joiner pages: Attacker 1/2, Defender 1/2.",ephemeral=True)
         simulation=str(self.simulation.value or "").strip()
+        roles={}
+        five=mode=="five"
+        if five and len(report)!=5:
+            return await interaction.response.send_message("Upload exactly five ordered report pages. No Joiner screenshots required.",ephemeral=True)
         if mode in ("attacker","defender"):
-            if len(report+joiners)!=9 or (joiners and len(report)!=5):
-                return await interaction.response.send_message("Use exactly nine ordered pages, or five report pages plus four Joiner pages.",ephemeral=True)
-            if simulation:
-                return await interaction.response.send_message("Leave manual simulation JSON empty when using the nine-page Joiner selection workflow.",ephemeral=True)
+            if len(report)!=9:return await interaction.response.send_message("Optional nine-page mode needs nine images.",ephemeral=True)
             roles=ordered_roles(9,mode)
-        elif joiners:
-            return await interaction.response.send_message("Choose the first Joiner side in Report mode.",ephemeral=True)
-        else:
-            roles={}
-        await self.callback(interaction,report+joiners,simulation,mode!="off",joiner_roles=roles)
+        if (five or roles) and simulation:
+            return await interaction.response.send_message("Leave experimental JSON empty in guided mode.",ephemeral=True)
+        await self.callback(interaction,report,simulation,mode!="off",joiner_roles=roles,manual_joiners=five)
 
 def verify_image(payload):
     with Image.open(io.BytesIO(payload)) as img:
@@ -116,7 +114,7 @@ async def deliver_report(i,desc,detail=None):
     log.info("Battle Lab result delivered privately (%s parts)",len(chunks))
     return True
 
-async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,joiner_roles=None):
+async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,joiner_roles=None,manual_joiners=False):
     joiner_roles=joiner_roles or {}
     if not 1<=len(attachments)<=MAX_FILES or sum(a.size for a in attachments)>MAX_TOTAL or any(a.size>MAX_IMAGE for a in attachments):
         return await i.response.send_message(f"Upload 1–{MAX_FILES} screenshots, up to 10 MiB each and 40 MiB combined.",ephemeral=True)
@@ -138,6 +136,24 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
         errors=0
         loop=asyncio.get_running_loop()
         deadline=loop.time()+REPORT_TIMEOUT
+        selected_joiners=None
+        image_digests=[]
+        if manual_joiners:
+            if len(attachments)!=5 or not use_ai or not available():
+                return await i.edit_original_response(content="Five-page training requires five images and available AI analysis.",view=None)
+            view=HeroGrid(i.user.id,i.guild_id,available)
+            try:
+                await i.edit_original_response(content=view.message(),embeds=[],view=view,allowed_mentions=discord.AllowedMentions.none())
+                await asyncio.wait_for(view.done.wait(),timeout=120)
+                selected_joiners=view.result
+            except (asyncio.TimeoutError,discord.HTTPException):pass
+            finally:
+                view.stop()
+                try:await i.edit_original_response(view=None)
+                except discord.HTTPException:pass
+            if not selected_joiners or not available():
+                return await i.edit_original_response(content="Not complete: confirm four Joiners and skill levels for both sides. No AI image requests or simulation started.",view=None)
+            await i.edit_original_response(content="Joiners confirmed. Reading all five pages…",view=None)
         for index,a in enumerate(attachments,1):
             if not available():
                 stop_reason="Resource protection or manual pause; returning completed pages."
@@ -151,6 +167,7 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
                 if len(payload)>MAX_IMAGE:
                     raise ValueError("Image too large")
                 digest=hashlib.sha256(payload).digest()
+                image_digests.append((index,digest.hex()))
                 if digest in seen:
                     continue
                 image_width=await asyncio.to_thread(verify_image,payload)
@@ -167,20 +184,20 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
                     log.warning("Battle Lab OCR page %s failed: %s",index,type(exc).__name__)
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
-                        focus="participants_"+joiner_roles[index] if index in joiner_roles else ai_vision.ordered_focus(index) if joiner_roles else ai_vision.page_focus(ocr_page,index)
+                        focus="participants_"+joiner_roles[index] if index in joiner_roles else ai_vision.ordered_focus(index) if joiner_roles or manual_joiners else ai_vision.page_focus(ocr_page,index)
                         reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
-                        cache_digest=hashlib.sha256(digest+b"hero-compare-v5-ordered:"+focus.encode()+reference.encode()).digest()
+                        cache_digest=hashlib.sha256(digest+b"hero-compare-v6-training:"+focus.encode()+reference.encode()).digest()
                         page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1
-                            vision.append(page)
+                            vision.append(dict(page,page_index=index))
                         else:
                             encoded=await asyncio.to_thread(ai_vision.image_data,payload,focus)
                             calls+=1
                             page,tokens=await asyncio.wait_for(ai_vision.inspect(encoded,focus,reference),timeout=min(45,max(0,deadline-loop.time())))
                             usage=[a+b for a,b in zip(usage,tokens)]
                             if page is not None:
-                                vision.append(page)
+                                vision.append(dict(page,page_index=index))
                                 ai_vision.remember(scope,cache_digest,page)
                             else:
                                 ai_status="Some AI pages returned invalid or incomplete JSON."
@@ -214,8 +231,7 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
         if stop_reason:
             desc="**Partial report:** "+stop_reason+"\n\n"+desc
         detail=None
-        selected_joiners=None
-        if use_ai and joiner_roles and available() and not stop_reason:
+        if use_ai and joiner_roles and not manual_joiners and available() and not stop_reason:
             # Reserve time for report delivery inside the original interaction token lifetime.
             wait=min(120,max(0,deadline-loop.time()-55))
             if wait>=10:
@@ -232,14 +248,24 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
                     except discord.HTTPException:pass
             if not selected_joiners:
                 ai_status=(ai_status+"; " if ai_status else "")+"Joiner selection not confirmed; observations only."
+        gate=None
+        if manual_joiners:
+            gate=check_report(vision,pages,selected_joiners,stop_reason)
+            try:
+                case=await asyncio.to_thread(save_case,i.guild_id,i.user.id,image_digests,pages,vision,selected_joiners,gate)
+                desc="**Training case:** "+case[:12]+" | observations saved; no validated prediction.\n\n"+desc
+            except Exception as exc:
+                log.warning("Training case save failed: %s",type(exc).__name__)
+                desc="Training case could not be saved.\n\n"+desc
         if use_ai:
             try:
-                detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason or (joiner_roles and not selected_joiners)),selected_joiners)
+                detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason or (joiner_roles and not selected_joiners) or (gate and not gate["ready"])),selected_joiners)
+                if gate:detail=format_check(gate)+"\n\n"+detail
             except Exception as exc:
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."
             explanations=0
-            if pages and available() and not stop_reason and ai_active and deadline-loop.time()>45:
+            if pages and available() and not stop_reason and ai_active and deadline-loop.time()>45 and (gate is None or gate["ready"]):
                 try:
                     answer,a,b,finish=await asyncio.wait_for(lab_client.explain_battle(i.guild_id,desc,detail),timeout=42)
                     usage[0]+=a; usage[1]+=b; explanations=1
