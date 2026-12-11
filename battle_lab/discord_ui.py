@@ -27,6 +27,8 @@ class UploadReport(discord.ui.Modal):
         self.extra_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=MAX_FILES-FIRST_UPLOAD_MAX)
         self.add_item(discord.ui.Label(text="Report screenshots (1–10)",description="Battle Overview MUST be first. Then upload remaining pages in order.",component=self.upload))
         self.add_item(discord.ui.Label(text="Additional screenshots (optional, up to 5)",description="Up to 15 images and 40 MiB combined across both fields.",component=self.extra_upload))
+        self.joiner_upload=discord.ui.FileUpload(required=False,min_values=0,max_values=4)
+        self.add_item(discord.ui.Label(text="Joiner pages (optional, exactly 4)",description="Upload in order: Attacker 1, Attacker 2, Defender 1, Defender 2. All screenshots must be from the same battle.",component=self.joiner_upload))
         self.simulation=discord.ui.TextInput(style=discord.TextStyle.paragraph,required=False,max_length=3500,placeholder="Optional confirmed profile JSON; see Battle Lab README")
         self.add_item(discord.ui.Label(text="Experimental simulation profile (optional)",component=self.simulation))
         self.ai_mode=None
@@ -37,7 +39,14 @@ class UploadReport(discord.ui.Modal):
         mode=str(self.ai_mode.value).strip().upper() if self.ai_mode else "OFF"
         if mode not in ("ON","OFF"):
             return await interaction.response.send_message("Enter ON or OFF for AI analysis.",ephemeral=True)
-        await self.callback(interaction,list(self.upload.values or [])+list(self.extra_upload.values or []),str(self.simulation.value or "").strip(),mode=="ON")
+        report=list(self.upload.values or [])+list(self.extra_upload.values or [])
+        joiners=list(self.joiner_upload.values or [])
+        if joiners and len(joiners)!=4:
+            return await interaction.response.send_message("Upload exactly 4 Joiner pages: Attacker 1/2, Defender 1/2.",ephemeral=True)
+        if joiners and mode!="ON":
+            return await interaction.response.send_message("Joiner portrait reading requires AI analysis ON.",ephemeral=True)
+        roles={len(report)+n+1:role for n,role in enumerate(("attacker","attacker","defender","defender"))} if joiners else {}
+        await self.callback(interaction,report+joiners,str(self.simulation.value or "").strip(),mode=="ON",joiner_roles=roles)
 
 def verify_image(payload):
     with Image.open(io.BytesIO(payload)) as img:
@@ -96,7 +105,8 @@ async def deliver_report(i,desc,detail=None):
     log.info("Battle Lab result delivered privately (%s parts)",len(chunks))
     return True
 
-async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
+async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,joiner_roles=None):
+    joiner_roles=joiner_roles or {}
     if not 1<=len(attachments)<=MAX_FILES or sum(a.size for a in attachments)>MAX_TOTAL or any(a.size>MAX_IMAGE for a in attachments):
         return await i.response.send_message(f"Upload 1–{MAX_FILES} screenshots, up to 10 MiB each and 40 MiB combined.",ephemeral=True)
     if slots.locked():
@@ -146,9 +156,9 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False):
                     log.warning("Battle Lab OCR page %s failed: %s",index,type(exc).__name__)
                 if ai_active and available() and deadline-loop.time()>2:
                     try:
-                        focus=ai_vision.page_focus(ocr_page,index)
+                        focus="participants_"+joiner_roles[index] if index in joiner_roles else ai_vision.page_focus(ocr_page,index)
                         reference=await asyncio.to_thread(knowledge.knowledge,i.guild_id,"battle "+focus+" "+" ".join((ocr_page or {}).get("heroes",[]))+" "+" ".join((ocr_page or {}).get("preview",[]))[:500],1600)
-                        cache_digest=hashlib.sha256(digest+b"hero-compare-v3:"+focus.encode()+reference.encode()).digest()
+                        cache_digest=hashlib.sha256(digest+b"hero-compare-v4-joiners:"+focus.encode()+reference.encode()).digest()
                         page=ai_vision.cached(scope,cache_digest)
                         if page is not None:
                             hits+=1

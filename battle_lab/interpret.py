@@ -57,7 +57,7 @@ def interpret(boxes,image_width=None):
             b=min(right)[1]
             observations.append((match.group(1).title()+" "+match.group(2).title(),a,b))
     special=read_panel(items)
-    return {"special_bonuses":special,"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width),"overview_outcome":overview(items),"is_overview":any(t.casefold().strip()=="battle overview" for t,_ in items),"outcomes":{label:pair for label in ("Losses","Injured","Lightly Injured","Residents") if (pair:=paired_counts(items,label)) is not None},"sections":[label for label in ("governor gear","governor charm","hero comparison","troop power comparison","stat bonuses") if label in lower]}
+    return {"special_bonuses":special,"kind":kind,"winners":sorted(wins),"heroes":names,"observations":observations,"text_count":len(items),"preview":[t for t,_ in items[:15]],"squads":paired_counts(items,"Squad"),"troop_cards":troop_cards(items,image_width),"overview_outcome":overview(items),"is_overview":any(t.casefold().strip()=="battle overview" for t,_ in items),"outcomes":{label:pair for label in ("Losses","Injured","Lightly Injured","Residents") if (pair:=paired_counts(items,label)) is not None},"sections":[label for label in ("battle details","governor gear","governor charm","hero comparison","troop power comparison","stat bonuses") if label in lower]}
 
 def format_report(pages,total,errors=0,simulation=None):
     kinds={p["kind"] for p in pages if p["kind"]!="unknown"}

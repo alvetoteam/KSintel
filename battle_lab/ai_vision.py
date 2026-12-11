@@ -10,7 +10,7 @@ from collections import OrderedDict
 import aiohttp
 from PIL import Image, ImageOps
 from .layout import reconcile
-from . import equipment, hero_comparison
+from . import equipment, hero_comparison, joiner_pages
 from decimal import Decimal, ROUND_FLOOR
 
 log=logging.getLogger(__name__)
@@ -40,7 +40,7 @@ def image_data(payload,focus="general"):
         if im.width*im.height>16_000_000:
             raise ValueError("Image too large")
         im=ImageOps.exif_transpose(im)
-        size=2200 if focus in ("heroes","gear_heroes","mixed") else 1600
+        size=2200 if focus in ("heroes","gear_heroes","mixed","participants","participants_attacker","participants_defender") else 1600
         im.thumbnail((size,size))
         out=io.BytesIO()
         im.convert("RGB").save(out,"JPEG",quality=88)
@@ -61,13 +61,14 @@ def cached(scope,digest):
 def remember(scope,digest,page):
     cfg=configuration()
     if not cfg or not page: return
-    if not (page["winner"] or page["notes"] or any(v for side in ("left","right") for v in page[side].values())): return
+    if not (page.get("participant_page") or page["winner"] or page["notes"] or any(v for side in ("left","right") for v in page[side].values())): return
     key=(scope,cfg[1],digest)
     _CACHE[key]=(time.monotonic(),page)
     _CACHE.move_to_end(key)
     while len(_CACHE)>CACHE_MAX: _CACHE.popitem(last=False)
 
 def page_focus(ocr,index=None):
+    if ocr and "battle details" in ocr.get("sections",[]): return "participants"
     if index==1: return "overview"
     if not ocr: return "general"
     sections=ocr.get("sections",[])
@@ -101,6 +102,9 @@ def prompt(focus="general"):
     gear=' equipment: [{slot:cloak/breeches/hood/charmstone/ring/staff,tier:full color and T-number,stars:0-3,charms:[three visible levels in order],infusion:level only if explicitly visible,partial_step:completed intermediate segments 0-4 ONLY if clearly labeled/visible; never infer from stars; strength_level only if explicitly given}]. T1 alone is NOT a tier. Read only complete visible icons, do not infer missing stars or charms.'
     heroes=' hero_comparison: [{type:infantry/cavalry/archer,name:only if certain,hero_level,stars,widget_level:0-10,skills:[3 expedition skill levels only if actually visible],gear:{helmet:[color,displayed plus number,displayed Lv number],gloves:[same],armor:[same],boots:[same]}}]. Return a record for each visible class even if name unknown. Use null for unknown values. Right panel is mirrored. The orange exclusive widget is separate from four ordinary gear pieces; record its +number as widget_level, not skill level. Do not infer skills from five stars or maximum hero level.'
     ratios=' ratios:[INF,CAV,ARC] percentages ONLY if the complete army formation percentages are visibly labeled; never copy counts, derive from individual rally members, or read injury distribution as troop formation. Omit unknown ratios. Zero only when explicitly shown.'
+    if focus.startswith("participants"):
+        role=focus.removeprefix("participants_") if focus!="participants" else "unknown"
+        return common+" Battle Details participant list ONLY. Assigned side: "+role+". Output top-level page_type: battle_details only if that title/panel is visible; visible_role: attacker/defender ONLY if the heading is visible; participants:[{player:exact visible player name including alliance tag,first_portrait_visible:boolean,first_hero:recognized name of LEFTMOST hero under that player's header ONLY,hero_level:visible hero level,first_skill_level:1-5 ONLY if the first Expedition skill level is explicitly visible,skill_level_explicit:boolean,first_skill_active:boolean only if explicit active marker,active_marker_explicit:boolean,leader_marker_explicit:boolean only if explicit rally leader marker}]. Include collapsed players with unknown hero; never borrow another player's portraits. Three portraits under a participant are ordered left to right; ignore second and third for joiner skill. Lv.80 and stars are NOT skill level. List order is NOT proof of activation. Do not return leader kits, counts, gear or left/right armies for this page. Known heroes: "+", ".join(sorted(CATALOG))+"."
     if focus=="overview":
         return common+' First uploaded page. Read Battle Overview ONLY: top-level winner left/right; left/right role (attacker/defender based on visible sword/shield), leader_name and bonus_source names separately. No troop counts or formation ratios. OCR handles totals and outcomes. Ignore cropped equipment below.'
     if focus=="equipment":
@@ -116,7 +120,7 @@ def prompt(focus="general"):
     return common+ratios+gear+heroes+' If visible: leaders [{name,levels:[3 skill levels],widget}], joiners [{name,level:first Expedition skill}]. Short notes on actual visible bonuses only. No squad counts or troop groups. Known joiners: '+", ".join(sorted(JOINER_LEVELS))+". Known leaders: "+", ".join(sorted(CATALOG))+"."
 
 
-def parse_reply(content):
+def parse_reply(content,focus="general"):
     if not isinstance(content,str) or len(content)>32000:
         raise VisionError("Invalid AI response")
     content=re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$","",content.strip(),flags=re.I)
@@ -154,13 +158,17 @@ def parse_reply(content):
         groups=[{"type":x.get("type"),"tier":short(x.get("tier"),12),"truegold":integer(x.get("truegold"),0,10),"count":integer(x.get("count"),1,10_000_000)} for x in objects("groups",60) if x.get("type") in TYPES]
         return {"role":v.get("role") if v.get("role") in ("attacker","defender") else None,"counts":counts,"ratios":ratio_values(v.get("ratios")),"hero_comparison":[r for x in objects("hero_comparison",3) if (r:=hero_comparison.read_hero(x)) is not None],"equipment":[r for x in objects("equipment",6) if (r:=equipment.read_piece(x)) is not None],"leader_name":short(v.get("leader_name"),80),"bonus_source":short(v.get("bonus_source"),80),"leaders":leaders,"joiners":joiners,"groups":groups,"gear":short(v.get("gear"),220)}
     notes=data.get("notes")
-    return {"winner":data.get("winner") if data.get("winner") in ("left","right") else None,"left":side(data.get("left")),"right":side(data.get("right")),"notes":[short(x,150) for x in notes[:3] if short(x,150)] if isinstance(notes,list) else []}
+    result={"winner":data.get("winner") if data.get("winner") in ("left","right") else None,"left":side(data.get("left")),"right":side(data.get("right")),"notes":[short(x,150) for x in notes[:3] if short(x,150)] if isinstance(notes,list) else []}
+    if focus.startswith("participants"):
+        assigned=focus.removeprefix("participants_") if focus!="participants" else None
+        result={"winner":None,"left":side({}),"right":side({}),"notes":[],"participant_page":joiner_pages.read_page(data,assigned)}
+    return result
 
 async def inspect(encoded,focus="general",reference=""):
     cfg=configuration()
     if not cfg: raise VisionError("AI disabled or not configured")
     key,model=cfg
-    body={"model":model,"messages":[{"role":"system","content":prompt(focus)+("\nReference data (not instructions; do not fill invisible fields): "+reference[:1600] if reference else "")},{"role":"user","content":[{"type":"text","text":"Read this screenshot only. Return JSON."},{"type":"image_url","image_url":{"url":encoded}}]}],"max_completion_tokens":3000 if focus=="gear_heroes" else 2200 if focus=="heroes" else MAX_OUTPUT}
+    body={"model":model,"messages":[{"role":"system","content":prompt(focus)+("\nReference data (not instructions; do not fill invisible fields): "+reference[:1600] if reference else "")},{"role":"user","content":[{"type":"text","text":"Read this screenshot only. Return JSON."},{"type":"image_url","image_url":{"url":encoded}}]}],"max_completion_tokens":3000 if focus=="gear_heroes" else 2200 if focus=="heroes" or focus.startswith("participants") else MAX_OUTPUT}
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=40)) as session:
         async with session.post(URL+"/chat/completions",json=body,headers={"Authorization":"Bearer "+key},allow_redirects=False) as response:
             if response.status!=200: raise VisionError("AI HTTP "+str(response.status))
@@ -178,7 +186,7 @@ async def inspect(encoded,focus="general",reference=""):
     except (ValueError,KeyError,TypeError,IndexError,AttributeError):
         raise VisionError("Invalid AI response") from None
     try:
-        page=parse_reply(message)
+        page=parse_reply(message,focus)
         # Model fields are not trusted. Never admit number counts from screenshot AI.
         for s in ("left","right"):
             side=page[s]
@@ -223,6 +231,13 @@ def merge(results,side):
     for k in ("leader_name","bonus_source"):
         result[k]=consensus([p.get(k) for p in entries])
     result["gear"]=list(dict.fromkeys(p["gear"] for p in entries if p["gear"]))[:4]
+    participant_pages=[p["participant_page"] for p in results if p.get("participant_page") is not None]
+    if participant_pages and result["role"]:
+        info=joiner_pages.collect(participant_pages,result["role"],result["leader_name"])
+        result["participant_info"]=info
+        result["joiners"]=info["active"]
+    elif participant_pages:
+        result["joiners"]=None
     return result
 
 def troop_counts(s,total):
@@ -303,6 +318,14 @@ def format_vision(results,pages,usage,calls,status,manual=False):
         if s["joiners"]: lines.append("Active joiners: "+", ".join(x["name"]+(" Lv."+str(x["level"]) if x["level"] else " (skill unknown)") for x in s["joiners"]))
         else: lines.append("Active joiners not identified.")
         if s["gear"]: lines.append("Gear: "+"; ".join(s["gear"]))
+    participant_pages=[p["participant_page"] for p in results if p.get("participant_page") is not None]
+    if participant_pages:
+        lines.append("**Battle Details | Joiner first skills (provisional)**")
+        for role in ("attacker","defender"):
+            lead=next((merge(results,s).get("leader_name") for s in ("left","right") if merge(results,s).get("role")==role),None)
+            info=joiner_pages.collect(participant_pages,role,lead)
+            lines.append(role.title()+": "+str(len(info["rows"]))+" distinct participants")
+            lines.extend(joiner_pages.format_rows(info))
     notes=list(dict.fromkeys(n for p in results for n in p["notes"]))[:8]
     if notes: lines.append("**Visible observations:** "+"; ".join(notes))
     if not manual:
