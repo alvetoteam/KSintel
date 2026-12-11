@@ -640,6 +640,112 @@
         ],
         "mode": "defender"
       }
+    },
+    {
+      "name": "Wee & Woo",
+      "generation": 7,
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/wee-woo/",
+      "base_atk_def_at_5_stars": 650.52,
+      "widget_lth_hp_at_10": 160.5,
+      "skills": [
+        {
+          "name": "Artillerymen",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 101,
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Chain Shelling",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ],
+              "scope": "enemy",
+              "types": [
+                "archer"
+              ]
+            },
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ],
+              "scope": "enemy",
+              "types": [
+                "infantry"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Boom Boom",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Landmines",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
     }
   ]
 }
