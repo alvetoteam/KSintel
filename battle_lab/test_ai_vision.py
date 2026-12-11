@@ -97,3 +97,15 @@ class VisionTests(unittest.TestCase):
         self.assertEqual(infusion_multiplier(50),Decimal("1.75"))
         slots=("cloak","breeches","hood","charmstone","ring","staff")
         self.assertEqual(governor_set([{"slot":s,"tier":"Red T2","stars":0} for s in slots]),{"attack":Decimal("16.5"),"defense":Decimal("16.5")})
+
+    def test_governor_partial_evidence(self):
+        from battle_lab.equipment import read_piece,piece_values,collect
+        from decimal import Decimal
+        r=read_piece({"slot":"ring","tier":"Mythic T3","stars":0,"partial_step":1,"strength_level":77})
+        self.assertEqual(r["tier"],"gold t3")
+        self.assertEqual(r["strength_level"],77)
+        v=piece_values(r)
+        self.assertEqual(v["attack"],Decimal("87.89"))
+        self.assertEqual(v["gear_power"],2109360)
+        self.assertIsNone(piece_values(dict(r,partial_step=2))["attack"])
+        self.assertIsNone(collect([r,dict(r,partial_step=2)])[0]["partial_step"])

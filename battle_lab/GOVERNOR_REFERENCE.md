@@ -1,0 +1,6 @@
+# Governor reference audit
+- Full-grade snapshots: 58 grades, 22 charm levels. Latest Red T6 values remain community references, not verified for every kingdom.
+- Image index: 40 heroes, 348 gear grade/slot candidates, 66 charm class/level candidates. Asset filenames use archery, labels use archer. Fingerprints are candidates only, no original art saved. A refresh must retain full coverage before writing.
+- MightPulse public schema: https://api.mightpulse.com/ documents strength_level, equipid and icon. No authenticated API request or key used. Do not equate strength_level to a substep or assume icon alone reveals progress.
+- The October 2026 update introduced intermediate upgrades at Mythic T2 three stars onward, and deployment capacity on legendary or higher (https://kingshot.wiki/governor-gear). Full step distribution and capacity ladder remain unverified.
+- The previously reviewed game recording shows Mythic T3 0 stars next partial preview: 87.38 -> 87.89 percent Attack/Defense; power 2097120 + 12240. Only this one intermediate value is supported; others are explicitly unknown. Full grade lookup is a baseline when partial progress is not visible. Do not add contributions to observed Stat Bonuses.

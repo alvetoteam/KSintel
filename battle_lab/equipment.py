@@ -33,13 +33,22 @@ def read_piece(row):
     if not slot: return None
     tier=row.get("tier")
     tier=tier.strip()[:30] if isinstance(tier,str) else None
+    if tier:
+        # In-game rarity labels differ from the snapshot color keys.
+        tier=tier.casefold().replace("legendary","red").replace("mythic","gold").replace("epic","purple")
+        tier=tier.replace(" t0","")
     stars=row.get("stars")
     stars=stars if type(stars) is int and 0<=stars<=3 else None
     charms=row.get("charms")
     charms=[n if type(n) is int and 0<=n<=22 else None for n in charms] if isinstance(charms,list) and len(charms)==3 else None
     infusion=row.get("infusion")
     infusion=infusion if type(infusion) is int and 0<=infusion<=100 else None
-    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms,"infusion":infusion}
+    strength=row.get("strength_level")
+    strength=strength if type(strength) is int and 0<=strength<=10000 else None
+    progress=row.get("partial_step")
+    progress=progress if type(progress) is int and 0<=progress<=4 else None
+    return {"slot":slot,"tier":tier,"stars":stars,"charms":charms,"infusion":infusion,
+            "strength_level":strength,"partial_step":progress}
 
 def collect(entries):
     """Merge per-slot evidence; conflicting fields remain unknown."""
@@ -52,7 +61,7 @@ def collect(entries):
         def unique(key):
             vals=[r[key] for r in rows if r[key] is not None]
             return vals[0] if vals and all(v==vals[0] for v in vals) else None
-        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms"),"infusion":unique("infusion")})
+        result.append({"slot":slot,"tier":unique("tier"),"stars":unique("stars"),"charms":unique("charms"),"infusion":unique("infusion"),"strength_level":unique("strength_level"),"partial_step":unique("partial_step")})
     return result
 
 def piece_values(row):
@@ -61,10 +70,24 @@ def piece_values(row):
     charms=row.get("charms")
     valid=charms is not None and all(n in levels for n in charms)
     factor=infusion_multiplier(row.get("infusion"))
+    attack=Decimal(step["bonuses"]["attack"].rstrip("%")) if step else None
+    defense=Decimal(step["bonuses"]["defense"].rstrip("%")) if step else None
+    power=step["power_total"] if step else None
+    progress=row.get("partial_step")
+    key=((row.get("tier") or "").casefold(),row.get("stars"))
+    # One verified intermediate preview from the user's in-game recording.
+    # Never interpret API strength_level as a partial step without a mapping.
+    status="full-grade reference; intermediate progress not known" if progress is None else "full grade"
+    if progress not in (None,0):
+        if key==("gold t3",0) and progress==1:
+            attack=defense=Decimal("87.89")
+            power=2109360
+            status="one-step preview from game recording"
+        else:
+            attack=defense=power=None
+            status="intermediate value unverified"
     return {"slot":row["slot"],"class":SLOTS[row["slot"]],"infusion_multiplier":factor,
-            "attack":Decimal(step["bonuses"]["attack"].rstrip("%")) if step else None,
-            "defense":Decimal(step["bonuses"]["defense"].rstrip("%")) if step else None,
-            "gear_power":step["power_total"] if step else None,
+            "attack":attack,"defense":defense,"gear_power":power,"progress_status":status,
             "gear_confidence":step.get("confidence") if step else None,
             "health":sum(levels[n][0] for n in charms) if valid else None,
             "lethality":sum(levels[n][0] for n in charms) if valid else None,
@@ -86,7 +109,9 @@ def format_equipment(entries):
         inf=f"Infusion Lv.{r['infusion']} x{factor:.3f}" if factor is not None else "Infusion unknown"
         if factor is not None and v["attack"] is not None:
             inf+=f"; infused ATK +{v['attack']*factor:.2f}%, DEF +{v['defense']*factor:.2f}%"
-        lines.append(f"{label} ({v['class']}): {tier}; charms {charms}; {g}; {c}; {inf}.")
+        progress=r.get("partial_step")
+        strength=r.get("strength_level")
+        lines.append(f"{label} ({v['class']}): {tier}; charms {charms}; {g}; {c}; {inf}; partial step {progress if progress is not None else '?'}; API strength {strength if strength is not None else '?'}; {v['progress_status']}.")
     for typ in ("infantry","cavalry","archer"):
         a=[v for v in values if v["class"]==typ]
         if len(a)==2:

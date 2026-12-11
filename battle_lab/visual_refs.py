@@ -55,12 +55,14 @@ def discover():
     # verify each asset by actually fetching/decoding it before indexing.
     for key,r in list(rows.items()):
         if r["kind"]=="gear" and r["label"].startswith("infantry_gear_1 "):
-            for slot in ("infantry_gear_2","cavalry_gear_1","cavalry_gear_2"):
+            for slot in ("infantry_gear_2","cavalry_gear_1","cavalry_gear_2","archer_gear_1","archer_gear_2"):
                 label=r["label"].replace("infantry_gear_1",slot)
-                url=r["url"].replace("infantry_gear_1",slot)
+                url=r["url"].replace("infantry_gear_1",slot.replace("archer_","archery_"))
                 rows[("gear",label,url)]={**r,"label":label,"url":url}
-    url="https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl22.webp"
-    rows[("charm","cavalry Lv.22",url)]={"kind":"charm","label":"cavalry Lv.22","url":url,"source":"https://kingshotoptimizer.com/charms/references/"}
+    for typ,slug in (("cavalry","cavalry"),("archer","archery")):
+        url=f"https://kingshotoptimizer.com/images/charms-cards/{slug}_lvl22.webp"
+        label=f"{typ} Lv.22"
+        rows[("charm",label,url)]={"kind":"charm","label":label,"url":url,"source":"https://kingshotoptimizer.com/charms/references/"}
     return list(rows.values())
 
 def fingerprint(payload):
@@ -111,12 +113,20 @@ def match(payload,kind,rows=None):
 
 def refresh():
     refs=discover()
-    with ThreadPoolExecutor(max_workers=4) as pool: rows=list(pool.map(index_one,refs))
+    old={(r["kind"],r["label"],r["url"]):r for r in load() if "fingerprint" in r}
+    # Reuse previously fetched references, fetch only missing assets.
+    missing=[r for r in refs if (r["kind"],r["label"],r["url"]) not in old]
+    with ThreadPoolExecutor(max_workers=4) as pool: new=list(pool.map(index_one,missing))
+    for r in new:
+        if "fingerprint" in r:old[(r["kind"],r["label"],r["url"])]=r
+    rows=list(old.values())
+    if coverage(rows)!={"hero":40,"gear":348,"charm":66}:
+        raise ValueError("Reference coverage incomplete; preserve installed index: "+str(coverage(rows)))
     DEST.parent.mkdir(parents=True,exist_ok=True)
     tmp=DEST.with_suffix(".tmp")
     tmp.write_text(json.dumps({"updated":int(time.time()),"rows":rows},ensure_ascii=False),encoding="utf-8")
     tmp.replace(DEST)
-    print(json.dumps({"discovered":len(refs),"indexed":coverage(rows),"failures":sum("error" in r for r in rows)}))
+    print(json.dumps({"discovered":len(refs),"indexed":coverage(rows),"failures":sum("error" in r for r in new)}))
 
 if __name__=="__main__":
     import sys
