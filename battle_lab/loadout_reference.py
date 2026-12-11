@@ -153,6 +153,14 @@ def equipment_stats(hero_type,slot,color,displayed,mastery,obj=None):
         primary=hero_primary_bonus("red",level-100,mastery)
         stage=(level-100)//20*20
         return {"absolute_level":level,"stats":{stat:float(primary),**{k:float(v) for k,v in imbuement_bonus(slot,stage).items()}},"power":None,"status":"estimated red stats; red power unavailable"}
+    if not row and color in ("purple","gold"):
+        # Offline high-rarity primary bonus fallback, independently sourced.
+        from .equipment_reference import HERO_GEAR
+        ref=HERO_GEAR.get((color,level))
+        if ref:
+            primary=hero_primary_bonus(color,level,mastery)
+            if primary is not None:
+                return {"absolute_level":level,"stats":{stat:float(primary)},"power":None,"status":"offline community formula; power unknown"}
     if not row:return None
     if color=="gold":
         if type(mastery) is not int or not 0<=mastery<=20:return None
@@ -164,6 +172,9 @@ def equipment_stats(hero_type,slot,color,displayed,mastery,obj=None):
 def hero_profile(name,stars,widget,gear,obj=None):
     obj=load() if obj is None else obj
     h=obj["heroes"].get(name)
+    if not h and obj is load():
+        from .equipment_reference import HEROES
+        h=HEROES.get(name)
     if not h or type(stars) is not int or str(stars) not in h["stars"]:return None
     stats={k:float(h["stars"][str(stars)].get(k,0)) for k in ("attack","defense","health","lethality")}
     missing=[]; pieces={}; w=None

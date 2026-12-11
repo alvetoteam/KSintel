@@ -17,3 +17,6 @@ Strength ledger records each exact group, eligible skill level and expected fact
 
 ## Equipment reconciliation
 Governor gear, charm, hero base/gear and widget passive stats are compared independently, never added to report stat totals. Charm substeps are explicit 0–4, 1 point per step at levels 5–10 and 0.8 at 11–21, source https://kingshot.net/database/governor-charm. Unknown steps are bounded and unknown gear/hero data remain missing. Governor infusion appeared Dec 7 2026 in oldest kingdoms (https://kingshot.net/database/governor-gear-infusion); do not assume it in the Dec 5 RAC/KOR report. Actual exact equipment screenshot values for this stored case are not present in the reference fixture. No new coefficients applied to damage.
+
+## Offline equipment progression reference
+Versioned numeric catalog: 58 governor full grades + 128 substeps, 91 charm stages incl zero, 101 infusion levels incl zero, 282 epic/mythic/red enhancement rows, 21 mastery levels, red imbuement checkpoints, and six verified report leaders with star/widget tables. Sources recorded in the JSON. AI retrieval uses targeted reference data; governor intermediate values and high-rarity hero gear are now available offline. Exact intermediate power and unsupported hero tables remain unknown; no effect added on top of observed stat bonuses. No combat engine change.

@@ -81,10 +81,13 @@ def piece_values(row):
     # Never interpret API strength_level as a partial step without a mapping.
     status="full-grade reference; intermediate progress not known" if progress is None else "full grade"
     if progress not in (None,0):
-        if key==("gold t3",0) and progress==1:
-            attack=defense=Decimal("87.89")
-            power=2109360
-            status="one-step preview from game recording"
+        from .equipment_reference import governor
+        stage=governor(*key,progress)
+        if stage:
+            attack=Decimal(str(stage["attack"]))
+            defense=Decimal(str(stage["defense"]))
+            power=stage["power"]
+            status=stage["provenance"]
         else:
             attack=defense=power=None
             status="intermediate value unverified"
@@ -105,7 +108,7 @@ def format_equipment(entries):
         label=r["slot"].title()
         tier=(r["tier"] or "?")+" / "+(str(r["stars"])+" stars" if r["stars"] is not None else "? stars")
         charms="/".join(str(n) if n is not None else "?" for n in r["charms"]) if r["charms"] else "?"
-        g=f"ATK +{v['attack']}%, DEF +{v['defense']}%, gear power {v['gear_power']:,}" if v["attack"] is not None else "gear bonus unknown"
+        g=(f"ATK +{v['attack']}%, DEF +{v['defense']}%, gear power "+(f"{v['gear_power']:,}" if v["gear_power"] is not None else "unknown")) if v["attack"] is not None else "gear bonus unknown"
         c=f"HP/Lethality +{v['health']}%, charm power {v['charm_power']:,}" if v["health"] is not None else "charm bonus unknown"
         factor=v["infusion_multiplier"]
         inf=f"Infusion Lv.{r['infusion']} x{factor:.3f}" if factor is not None else "Infusion unknown"

@@ -80,6 +80,8 @@ def knowledge(guild,query,limit=3500,path=None):
     rules=json.loads((ROOT/"combat_rules_reference.json").read_text())
     docs=[("Combat rules (repository reference)",json.dumps(rules["official"],ensure_ascii=False)),
           ("Model limitations",json.dumps(rules["warnings"],ensure_ascii=False))]
+    from .equipment_reference import search_reference as equipment_reference
+    docs.extend(equipment_reference(query))
     from .troop_progression import search_reference as troop_progression
     docs.extend(troop_progression(query))
     from .loadout_reference import load

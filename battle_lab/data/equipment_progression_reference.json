@@ -1,0 +1,5332 @@
+{
+  "schema": 1,
+  "as_of": "2026-12-11",
+  "status": "community_reference_not_game_engine",
+  "sources": {
+    "governor": "https://kingshotoptimizer.com/governor-gear/references/",
+    "governor_snapshot": "battle_lab/data/snapshot/gear.json (KingshotPro CC-BY-4.0)",
+    "charm": "https://kingshot.net/database/governor-charm",
+    "infusion": "https://kingshot.net/database/governor-gear-infusion",
+    "hero_gear": "https://kingshotoptimizer.com/hero-gear/references/stat-bonuses/",
+    "imbuement": "https://kingshotoptimizer.com/hero-gear/references/imbuement-costs/"
+  },
+  "notes": [
+    "Governor grades in existing 58-row licensed snapshot; another site's level count differs. Partial steps derived from equal stat increments, with published Gold T3 2-star rounding exception; stage power unknown unless independently observed.",
+    "Charm totals, not increments; intermediate power unknown.",
+    "Infusion per-piece only; future stages gated by kingdom unlock; not applicable to Dec 5 report.",
+    "Hero Gear primary percentage before mastery. Health for chest/gloves, lethality for helmet/boots. Red expedition milestones separate. No Conquest stats in battle damage.",
+    "Hero stars/widget numeric fallback covers six relevant leaders only; never assume full catalog or hidden report gear."
+  ],
+  "governor": [
+    {
+      "tier": "green",
+      "stars": 0,
+      "step": 0,
+      "attack": 9.35,
+      "defense": 9.35,
+      "power": 224400,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "green",
+      "stars": 1,
+      "step": 0,
+      "attack": 12.75,
+      "defense": 12.75,
+      "power": 306000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "blue",
+      "stars": 0,
+      "step": 0,
+      "attack": 17,
+      "defense": 17,
+      "power": 408000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "blue",
+      "stars": 1,
+      "step": 0,
+      "attack": 21.25,
+      "defense": 21.25,
+      "power": 510000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "blue",
+      "stars": 2,
+      "step": 0,
+      "attack": 25.5,
+      "defense": 25.5,
+      "power": 612000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "blue",
+      "stars": 3,
+      "step": 0,
+      "attack": 29.75,
+      "defense": 29.75,
+      "power": 714000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple",
+      "stars": 0,
+      "step": 0,
+      "attack": 34,
+      "defense": 34,
+      "power": 816000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple",
+      "stars": 1,
+      "step": 0,
+      "attack": 36.89,
+      "defense": 36.89,
+      "power": 885360,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple",
+      "stars": 2,
+      "step": 0,
+      "attack": 39.78,
+      "defense": 39.78,
+      "power": 954720,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple",
+      "stars": 3,
+      "step": 0,
+      "attack": 42.67,
+      "defense": 42.67,
+      "power": 1024080,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple t1",
+      "stars": 0,
+      "step": 0,
+      "attack": 45.56,
+      "defense": 45.56,
+      "power": 1093440,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple t1",
+      "stars": 1,
+      "step": 0,
+      "attack": 48.45,
+      "defense": 48.45,
+      "power": 1162800,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple t1",
+      "stars": 2,
+      "step": 0,
+      "attack": 51.34,
+      "defense": 51.34,
+      "power": 1232160,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "purple t1",
+      "stars": 3,
+      "step": 0,
+      "attack": 54.23,
+      "defense": 54.23,
+      "power": 1301520,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold",
+      "stars": 0,
+      "step": 0,
+      "attack": 56.78,
+      "defense": 56.78,
+      "power": 1362720,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold",
+      "stars": 1,
+      "step": 0,
+      "attack": 59.33,
+      "defense": 59.33,
+      "power": 1423920,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold",
+      "stars": 2,
+      "step": 0,
+      "attack": 61.88,
+      "defense": 61.88,
+      "power": 1485120,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold",
+      "stars": 3,
+      "step": 0,
+      "attack": 64.43,
+      "defense": 64.43,
+      "power": 1546320,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t1",
+      "stars": 0,
+      "step": 0,
+      "attack": 66.98,
+      "defense": 66.98,
+      "power": 1607520,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t1",
+      "stars": 1,
+      "step": 0,
+      "attack": 69.53,
+      "defense": 69.53,
+      "power": 1668720,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t1",
+      "stars": 2,
+      "step": 0,
+      "attack": 72.08,
+      "defense": 72.08,
+      "power": 1729920,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t1",
+      "stars": 3,
+      "step": 0,
+      "attack": 74.63,
+      "defense": 74.63,
+      "power": 1791120,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 0,
+      "step": 0,
+      "attack": 77.18,
+      "defense": 77.18,
+      "power": 1852320,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 1,
+      "step": 0,
+      "attack": 79.73,
+      "defense": 79.73,
+      "power": 1913520,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 2,
+      "step": 0,
+      "attack": 82.28,
+      "defense": 82.28,
+      "power": 1974720,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 3,
+      "step": 0,
+      "attack": 84.83,
+      "defense": 84.83,
+      "power": 2040000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 3,
+      "step": 1,
+      "attack": 85.34,
+      "defense": 85.34,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 3,
+      "step": 2,
+      "attack": 85.85,
+      "defense": 85.85,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 3,
+      "step": 3,
+      "attack": 86.36,
+      "defense": 86.36,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t2",
+      "stars": 3,
+      "step": 4,
+      "attack": 86.87,
+      "defense": 86.87,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 0,
+      "step": 0,
+      "attack": 87.38,
+      "defense": 87.38,
+      "power": 2097120,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 0,
+      "step": 1,
+      "attack": 87.89,
+      "defense": 87.89,
+      "power": 2109360,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 0,
+      "step": 2,
+      "attack": 88.4,
+      "defense": 88.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 0,
+      "step": 3,
+      "attack": 88.91,
+      "defense": 88.91,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 0,
+      "step": 4,
+      "attack": 89.42,
+      "defense": 89.42,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 1,
+      "step": 0,
+      "attack": 89.93,
+      "defense": 89.93,
+      "power": 2158320,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 1,
+      "step": 1,
+      "attack": 90.44,
+      "defense": 90.44,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 1,
+      "step": 2,
+      "attack": 90.95,
+      "defense": 90.95,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 1,
+      "step": 3,
+      "attack": 91.46,
+      "defense": 91.46,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 1,
+      "step": 4,
+      "attack": 91.97,
+      "defense": 91.97,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 2,
+      "step": 0,
+      "attack": 92.48,
+      "defense": 92.48,
+      "power": 2219520,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 2,
+      "step": 1,
+      "attack": 92.98,
+      "defense": 92.98,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 2,
+      "step": 2,
+      "attack": 93.48,
+      "defense": 93.48,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 2,
+      "step": 3,
+      "attack": 93.98,
+      "defense": 93.98,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 2,
+      "step": 4,
+      "attack": 94.49,
+      "defense": 94.49,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 3,
+      "step": 0,
+      "attack": 95,
+      "defense": 95,
+      "power": 2280000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 3,
+      "step": 1,
+      "attack": 95.5,
+      "defense": 95.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 3,
+      "step": 2,
+      "attack": 96,
+      "defense": 96,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 3,
+      "step": 3,
+      "attack": 96.5,
+      "defense": 96.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "gold t3",
+      "stars": 3,
+      "step": 4,
+      "attack": 97,
+      "defense": 97,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 0,
+      "step": 0,
+      "attack": 97.5,
+      "defense": 97.5,
+      "power": 2340000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red",
+      "stars": 0,
+      "step": 1,
+      "attack": 98,
+      "defense": 98,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 0,
+      "step": 2,
+      "attack": 98.5,
+      "defense": 98.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 0,
+      "step": 3,
+      "attack": 99,
+      "defense": 99,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 0,
+      "step": 4,
+      "attack": 99.5,
+      "defense": 99.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 1,
+      "step": 0,
+      "attack": 100,
+      "defense": 100,
+      "power": 2400000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red",
+      "stars": 1,
+      "step": 1,
+      "attack": 100.5,
+      "defense": 100.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 1,
+      "step": 2,
+      "attack": 101,
+      "defense": 101,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 1,
+      "step": 3,
+      "attack": 101.5,
+      "defense": 101.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 1,
+      "step": 4,
+      "attack": 102,
+      "defense": 102,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 2,
+      "step": 0,
+      "attack": 102.5,
+      "defense": 102.5,
+      "power": 2460000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red",
+      "stars": 2,
+      "step": 1,
+      "attack": 103,
+      "defense": 103,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 2,
+      "step": 2,
+      "attack": 103.5,
+      "defense": 103.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 2,
+      "step": 3,
+      "attack": 104,
+      "defense": 104,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 2,
+      "step": 4,
+      "attack": 104.5,
+      "defense": 104.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 3,
+      "step": 0,
+      "attack": 105,
+      "defense": 105,
+      "power": 2520000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red",
+      "stars": 3,
+      "step": 1,
+      "attack": 105.5,
+      "defense": 105.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 3,
+      "step": 2,
+      "attack": 106,
+      "defense": 106,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 3,
+      "step": 3,
+      "attack": 106.5,
+      "defense": 106.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red",
+      "stars": 3,
+      "step": 4,
+      "attack": 107,
+      "defense": 107,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 0,
+      "step": 0,
+      "attack": 107.5,
+      "defense": 107.5,
+      "power": 2580000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t1",
+      "stars": 0,
+      "step": 1,
+      "attack": 108,
+      "defense": 108,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 0,
+      "step": 2,
+      "attack": 108.5,
+      "defense": 108.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 0,
+      "step": 3,
+      "attack": 109,
+      "defense": 109,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 0,
+      "step": 4,
+      "attack": 109.5,
+      "defense": 109.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 1,
+      "step": 0,
+      "attack": 110,
+      "defense": 110,
+      "power": 2640000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t1",
+      "stars": 1,
+      "step": 1,
+      "attack": 110.5,
+      "defense": 110.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 1,
+      "step": 2,
+      "attack": 111,
+      "defense": 111,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 1,
+      "step": 3,
+      "attack": 111.5,
+      "defense": 111.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 1,
+      "step": 4,
+      "attack": 112,
+      "defense": 112,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 2,
+      "step": 0,
+      "attack": 112.5,
+      "defense": 112.5,
+      "power": 2700000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t1",
+      "stars": 2,
+      "step": 1,
+      "attack": 113,
+      "defense": 113,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 2,
+      "step": 2,
+      "attack": 113.5,
+      "defense": 113.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 2,
+      "step": 3,
+      "attack": 114,
+      "defense": 114,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 2,
+      "step": 4,
+      "attack": 114.5,
+      "defense": 114.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 3,
+      "step": 0,
+      "attack": 115,
+      "defense": 115,
+      "power": 2760000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t1",
+      "stars": 3,
+      "step": 1,
+      "attack": 115.5,
+      "defense": 115.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 3,
+      "step": 2,
+      "attack": 116,
+      "defense": 116,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 3,
+      "step": 3,
+      "attack": 116.5,
+      "defense": 116.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t1",
+      "stars": 3,
+      "step": 4,
+      "attack": 117,
+      "defense": 117,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 0,
+      "step": 0,
+      "attack": 117.5,
+      "defense": 117.5,
+      "power": 2820000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t2",
+      "stars": 0,
+      "step": 1,
+      "attack": 118,
+      "defense": 118,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 0,
+      "step": 2,
+      "attack": 118.5,
+      "defense": 118.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 0,
+      "step": 3,
+      "attack": 119,
+      "defense": 119,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 0,
+      "step": 4,
+      "attack": 119.5,
+      "defense": 119.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 1,
+      "step": 0,
+      "attack": 120,
+      "defense": 120,
+      "power": 2880000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t2",
+      "stars": 1,
+      "step": 1,
+      "attack": 120.5,
+      "defense": 120.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 1,
+      "step": 2,
+      "attack": 121,
+      "defense": 121,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 1,
+      "step": 3,
+      "attack": 121.5,
+      "defense": 121.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 1,
+      "step": 4,
+      "attack": 122,
+      "defense": 122,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 2,
+      "step": 0,
+      "attack": 122.5,
+      "defense": 122.5,
+      "power": 2940000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t2",
+      "stars": 2,
+      "step": 1,
+      "attack": 123,
+      "defense": 123,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 2,
+      "step": 2,
+      "attack": 123.5,
+      "defense": 123.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 2,
+      "step": 3,
+      "attack": 124,
+      "defense": 124,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 2,
+      "step": 4,
+      "attack": 124.5,
+      "defense": 124.5,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 3,
+      "step": 0,
+      "attack": 125,
+      "defense": 125,
+      "power": 3000000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t2",
+      "stars": 3,
+      "step": 1,
+      "attack": 125.55,
+      "defense": 125.55,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 3,
+      "step": 2,
+      "attack": 126.1,
+      "defense": 126.1,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 3,
+      "step": 3,
+      "attack": 126.65,
+      "defense": 126.65,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t2",
+      "stars": 3,
+      "step": 4,
+      "attack": 127.2,
+      "defense": 127.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 0,
+      "step": 0,
+      "attack": 127.75,
+      "defense": 127.75,
+      "power": 3066000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t3",
+      "stars": 0,
+      "step": 1,
+      "attack": 128.3,
+      "defense": 128.3,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 0,
+      "step": 2,
+      "attack": 128.85,
+      "defense": 128.85,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 0,
+      "step": 3,
+      "attack": 129.4,
+      "defense": 129.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 0,
+      "step": 4,
+      "attack": 129.95,
+      "defense": 129.95,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 1,
+      "step": 0,
+      "attack": 130.5,
+      "defense": 130.5,
+      "power": 3132000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t3",
+      "stars": 1,
+      "step": 1,
+      "attack": 131.05,
+      "defense": 131.05,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 1,
+      "step": 2,
+      "attack": 131.6,
+      "defense": 131.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 1,
+      "step": 3,
+      "attack": 132.15,
+      "defense": 132.15,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 1,
+      "step": 4,
+      "attack": 132.7,
+      "defense": 132.7,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 2,
+      "step": 0,
+      "attack": 133.25,
+      "defense": 133.25,
+      "power": 3198000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t3",
+      "stars": 2,
+      "step": 1,
+      "attack": 133.8,
+      "defense": 133.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 2,
+      "step": 2,
+      "attack": 134.35,
+      "defense": 134.35,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 2,
+      "step": 3,
+      "attack": 134.9,
+      "defense": 134.9,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 2,
+      "step": 4,
+      "attack": 135.45,
+      "defense": 135.45,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 3,
+      "step": 0,
+      "attack": 136,
+      "defense": 136,
+      "power": 3264000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t3",
+      "stars": 3,
+      "step": 1,
+      "attack": 136.55,
+      "defense": 136.55,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 3,
+      "step": 2,
+      "attack": 137.1,
+      "defense": 137.1,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 3,
+      "step": 3,
+      "attack": 137.65,
+      "defense": 137.65,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t3",
+      "stars": 3,
+      "step": 4,
+      "attack": 138.2,
+      "defense": 138.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 0,
+      "step": 0,
+      "attack": 138.75,
+      "defense": 138.75,
+      "power": 3330000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t4",
+      "stars": 0,
+      "step": 1,
+      "attack": 139.3,
+      "defense": 139.3,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 0,
+      "step": 2,
+      "attack": 139.85,
+      "defense": 139.85,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 0,
+      "step": 3,
+      "attack": 140.4,
+      "defense": 140.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 0,
+      "step": 4,
+      "attack": 140.95,
+      "defense": 140.95,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 1,
+      "step": 0,
+      "attack": 141.5,
+      "defense": 141.5,
+      "power": 3396000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t4",
+      "stars": 1,
+      "step": 1,
+      "attack": 142.05,
+      "defense": 142.05,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 1,
+      "step": 2,
+      "attack": 142.6,
+      "defense": 142.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 1,
+      "step": 3,
+      "attack": 143.15,
+      "defense": 143.15,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 1,
+      "step": 4,
+      "attack": 143.7,
+      "defense": 143.7,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 2,
+      "step": 0,
+      "attack": 144.25,
+      "defense": 144.25,
+      "power": 3462000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t4",
+      "stars": 2,
+      "step": 1,
+      "attack": 144.8,
+      "defense": 144.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 2,
+      "step": 2,
+      "attack": 145.35,
+      "defense": 145.35,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 2,
+      "step": 3,
+      "attack": 145.9,
+      "defense": 145.9,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 2,
+      "step": 4,
+      "attack": 146.45,
+      "defense": 146.45,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 3,
+      "step": 0,
+      "attack": 147,
+      "defense": 147,
+      "power": 3528000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t4",
+      "stars": 3,
+      "step": 1,
+      "attack": 147.6,
+      "defense": 147.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 3,
+      "step": 2,
+      "attack": 148.2,
+      "defense": 148.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 3,
+      "step": 3,
+      "attack": 148.8,
+      "defense": 148.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t4",
+      "stars": 3,
+      "step": 4,
+      "attack": 149.4,
+      "defense": 149.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 0,
+      "step": 0,
+      "attack": 150,
+      "defense": 150,
+      "power": 3600000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t5",
+      "stars": 0,
+      "step": 1,
+      "attack": 150.6,
+      "defense": 150.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 0,
+      "step": 2,
+      "attack": 151.2,
+      "defense": 151.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 0,
+      "step": 3,
+      "attack": 151.8,
+      "defense": 151.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 0,
+      "step": 4,
+      "attack": 152.4,
+      "defense": 152.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 1,
+      "step": 0,
+      "attack": 153,
+      "defense": 153,
+      "power": 3672000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t5",
+      "stars": 1,
+      "step": 1,
+      "attack": 153.6,
+      "defense": 153.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 1,
+      "step": 2,
+      "attack": 154.2,
+      "defense": 154.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 1,
+      "step": 3,
+      "attack": 154.8,
+      "defense": 154.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 1,
+      "step": 4,
+      "attack": 155.4,
+      "defense": 155.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 2,
+      "step": 0,
+      "attack": 156,
+      "defense": 156,
+      "power": 3744000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t5",
+      "stars": 2,
+      "step": 1,
+      "attack": 156.6,
+      "defense": 156.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 2,
+      "step": 2,
+      "attack": 157.2,
+      "defense": 157.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 2,
+      "step": 3,
+      "attack": 157.8,
+      "defense": 157.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 2,
+      "step": 4,
+      "attack": 158.4,
+      "defense": 158.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 3,
+      "step": 0,
+      "attack": 159,
+      "defense": 159,
+      "power": 3816000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t5",
+      "stars": 3,
+      "step": 1,
+      "attack": 159.6,
+      "defense": 159.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 3,
+      "step": 2,
+      "attack": 160.2,
+      "defense": 160.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 3,
+      "step": 3,
+      "attack": 160.8,
+      "defense": 160.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t5",
+      "stars": 3,
+      "step": 4,
+      "attack": 161.4,
+      "defense": 161.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 0,
+      "step": 0,
+      "attack": 162,
+      "defense": 162,
+      "power": 3888000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t6",
+      "stars": 0,
+      "step": 1,
+      "attack": 162.6,
+      "defense": 162.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 0,
+      "step": 2,
+      "attack": 163.2,
+      "defense": 163.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 0,
+      "step": 3,
+      "attack": 163.8,
+      "defense": 163.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 0,
+      "step": 4,
+      "attack": 164.4,
+      "defense": 164.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 1,
+      "step": 0,
+      "attack": 165,
+      "defense": 165,
+      "power": 3960000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t6",
+      "stars": 1,
+      "step": 1,
+      "attack": 165.6,
+      "defense": 165.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 1,
+      "step": 2,
+      "attack": 166.2,
+      "defense": 166.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 1,
+      "step": 3,
+      "attack": 166.8,
+      "defense": 166.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 1,
+      "step": 4,
+      "attack": 167.4,
+      "defense": 167.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 2,
+      "step": 0,
+      "attack": 168,
+      "defense": 168,
+      "power": 4032000,
+      "provenance": "licensed snapshot"
+    },
+    {
+      "tier": "red t6",
+      "stars": 2,
+      "step": 1,
+      "attack": 168.6,
+      "defense": 168.6,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 2,
+      "step": 2,
+      "attack": 169.2,
+      "defense": 169.2,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 2,
+      "step": 3,
+      "attack": 169.8,
+      "defense": 169.8,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 2,
+      "step": 4,
+      "attack": 170.4,
+      "defense": 170.4,
+      "power": null,
+      "provenance": "community stage table/equal stat steps; power unknown except observed preview"
+    },
+    {
+      "tier": "red t6",
+      "stars": 3,
+      "step": 0,
+      "attack": 171,
+      "defense": 171,
+      "power": 4104000,
+      "provenance": "licensed snapshot"
+    }
+  ],
+  "charms": [
+    {
+      "level": 0,
+      "step": 0,
+      "health": 0,
+      "lethality": 0,
+      "power": 0
+    },
+    {
+      "level": 1,
+      "step": 0,
+      "health": 9,
+      "lethality": 9,
+      "power": 205700
+    },
+    {
+      "level": 2,
+      "step": 0,
+      "health": 12,
+      "lethality": 12,
+      "power": 288000
+    },
+    {
+      "level": 3,
+      "step": 0,
+      "health": 16,
+      "lethality": 16,
+      "power": 370000
+    },
+    {
+      "level": 4,
+      "step": 0,
+      "health": 19,
+      "lethality": 19,
+      "power": 452000
+    },
+    {
+      "level": 5,
+      "step": 0,
+      "health": 25,
+      "lethality": 25,
+      "power": 576000
+    },
+    {
+      "level": 5,
+      "step": 1,
+      "health": 26,
+      "lethality": 26,
+      "power": null
+    },
+    {
+      "level": 5,
+      "step": 2,
+      "health": 27,
+      "lethality": 27,
+      "power": null
+    },
+    {
+      "level": 5,
+      "step": 3,
+      "health": 28,
+      "lethality": 28,
+      "power": null
+    },
+    {
+      "level": 5,
+      "step": 4,
+      "health": 29,
+      "lethality": 29,
+      "power": null
+    },
+    {
+      "level": 6,
+      "step": 0,
+      "health": 30,
+      "lethality": 30,
+      "power": 700000
+    },
+    {
+      "level": 6,
+      "step": 1,
+      "health": 31,
+      "lethality": 31,
+      "power": null
+    },
+    {
+      "level": 6,
+      "step": 2,
+      "health": 32,
+      "lethality": 32,
+      "power": null
+    },
+    {
+      "level": 6,
+      "step": 3,
+      "health": 33,
+      "lethality": 33,
+      "power": null
+    },
+    {
+      "level": 6,
+      "step": 4,
+      "health": 34,
+      "lethality": 34,
+      "power": null
+    },
+    {
+      "level": 7,
+      "step": 0,
+      "health": 35,
+      "lethality": 35,
+      "power": 824000
+    },
+    {
+      "level": 7,
+      "step": 1,
+      "health": 36,
+      "lethality": 36,
+      "power": null
+    },
+    {
+      "level": 7,
+      "step": 2,
+      "health": 37,
+      "lethality": 37,
+      "power": null
+    },
+    {
+      "level": 7,
+      "step": 3,
+      "health": 38,
+      "lethality": 38,
+      "power": null
+    },
+    {
+      "level": 7,
+      "step": 4,
+      "health": 39,
+      "lethality": 39,
+      "power": null
+    },
+    {
+      "level": 8,
+      "step": 0,
+      "health": 40,
+      "lethality": 40,
+      "power": 948000
+    },
+    {
+      "level": 8,
+      "step": 1,
+      "health": 41,
+      "lethality": 41,
+      "power": null
+    },
+    {
+      "level": 8,
+      "step": 2,
+      "health": 42,
+      "lethality": 42,
+      "power": null
+    },
+    {
+      "level": 8,
+      "step": 3,
+      "health": 43,
+      "lethality": 43,
+      "power": null
+    },
+    {
+      "level": 8,
+      "step": 4,
+      "health": 44,
+      "lethality": 44,
+      "power": null
+    },
+    {
+      "level": 9,
+      "step": 0,
+      "health": 45,
+      "lethality": 45,
+      "power": 1072000
+    },
+    {
+      "level": 9,
+      "step": 1,
+      "health": 46,
+      "lethality": 46,
+      "power": null
+    },
+    {
+      "level": 9,
+      "step": 2,
+      "health": 47,
+      "lethality": 47,
+      "power": null
+    },
+    {
+      "level": 9,
+      "step": 3,
+      "health": 48,
+      "lethality": 48,
+      "power": null
+    },
+    {
+      "level": 9,
+      "step": 4,
+      "health": 49,
+      "lethality": 49,
+      "power": null
+    },
+    {
+      "level": 10,
+      "step": 0,
+      "health": 50,
+      "lethality": 50,
+      "power": 1196000
+    },
+    {
+      "level": 10,
+      "step": 1,
+      "health": 51,
+      "lethality": 51,
+      "power": null
+    },
+    {
+      "level": 10,
+      "step": 2,
+      "health": 52,
+      "lethality": 52,
+      "power": null
+    },
+    {
+      "level": 10,
+      "step": 3,
+      "health": 53,
+      "lethality": 53,
+      "power": null
+    },
+    {
+      "level": 10,
+      "step": 4,
+      "health": 54,
+      "lethality": 54,
+      "power": null
+    },
+    {
+      "level": 11,
+      "step": 0,
+      "health": 55,
+      "lethality": 55,
+      "power": 1320000
+    },
+    {
+      "level": 11,
+      "step": 1,
+      "health": 55.8,
+      "lethality": 55.8,
+      "power": null
+    },
+    {
+      "level": 11,
+      "step": 2,
+      "health": 56.6,
+      "lethality": 56.6,
+      "power": null
+    },
+    {
+      "level": 11,
+      "step": 3,
+      "health": 57.4,
+      "lethality": 57.4,
+      "power": null
+    },
+    {
+      "level": 11,
+      "step": 4,
+      "health": 58.2,
+      "lethality": 58.2,
+      "power": null
+    },
+    {
+      "level": 12,
+      "step": 0,
+      "health": 59,
+      "lethality": 59,
+      "power": 1416000
+    },
+    {
+      "level": 12,
+      "step": 1,
+      "health": 59.8,
+      "lethality": 59.8,
+      "power": null
+    },
+    {
+      "level": 12,
+      "step": 2,
+      "health": 60.6,
+      "lethality": 60.6,
+      "power": null
+    },
+    {
+      "level": 12,
+      "step": 3,
+      "health": 61.4,
+      "lethality": 61.4,
+      "power": null
+    },
+    {
+      "level": 12,
+      "step": 4,
+      "health": 62.2,
+      "lethality": 62.2,
+      "power": null
+    },
+    {
+      "level": 13,
+      "step": 0,
+      "health": 63,
+      "lethality": 63,
+      "power": 1512000
+    },
+    {
+      "level": 13,
+      "step": 1,
+      "health": 63.8,
+      "lethality": 63.8,
+      "power": null
+    },
+    {
+      "level": 13,
+      "step": 2,
+      "health": 64.6,
+      "lethality": 64.6,
+      "power": null
+    },
+    {
+      "level": 13,
+      "step": 3,
+      "health": 65.4,
+      "lethality": 65.4,
+      "power": null
+    },
+    {
+      "level": 13,
+      "step": 4,
+      "health": 66.2,
+      "lethality": 66.2,
+      "power": null
+    },
+    {
+      "level": 14,
+      "step": 0,
+      "health": 67,
+      "lethality": 67,
+      "power": 1608000
+    },
+    {
+      "level": 14,
+      "step": 1,
+      "health": 67.8,
+      "lethality": 67.8,
+      "power": null
+    },
+    {
+      "level": 14,
+      "step": 2,
+      "health": 68.6,
+      "lethality": 68.6,
+      "power": null
+    },
+    {
+      "level": 14,
+      "step": 3,
+      "health": 69.4,
+      "lethality": 69.4,
+      "power": null
+    },
+    {
+      "level": 14,
+      "step": 4,
+      "health": 70.2,
+      "lethality": 70.2,
+      "power": null
+    },
+    {
+      "level": 15,
+      "step": 0,
+      "health": 71,
+      "lethality": 71,
+      "power": 1704000
+    },
+    {
+      "level": 15,
+      "step": 1,
+      "health": 71.8,
+      "lethality": 71.8,
+      "power": null
+    },
+    {
+      "level": 15,
+      "step": 2,
+      "health": 72.6,
+      "lethality": 72.6,
+      "power": null
+    },
+    {
+      "level": 15,
+      "step": 3,
+      "health": 73.4,
+      "lethality": 73.4,
+      "power": null
+    },
+    {
+      "level": 15,
+      "step": 4,
+      "health": 74.2,
+      "lethality": 74.2,
+      "power": null
+    },
+    {
+      "level": 16,
+      "step": 0,
+      "health": 75,
+      "lethality": 75,
+      "power": 1800000
+    },
+    {
+      "level": 16,
+      "step": 1,
+      "health": 75.8,
+      "lethality": 75.8,
+      "power": null
+    },
+    {
+      "level": 16,
+      "step": 2,
+      "health": 76.6,
+      "lethality": 76.6,
+      "power": null
+    },
+    {
+      "level": 16,
+      "step": 3,
+      "health": 77.4,
+      "lethality": 77.4,
+      "power": null
+    },
+    {
+      "level": 16,
+      "step": 4,
+      "health": 78.2,
+      "lethality": 78.2,
+      "power": null
+    },
+    {
+      "level": 17,
+      "step": 0,
+      "health": 79,
+      "lethality": 79,
+      "power": 1896000
+    },
+    {
+      "level": 17,
+      "step": 1,
+      "health": 79.8,
+      "lethality": 79.8,
+      "power": null
+    },
+    {
+      "level": 17,
+      "step": 2,
+      "health": 80.6,
+      "lethality": 80.6,
+      "power": null
+    },
+    {
+      "level": 17,
+      "step": 3,
+      "health": 81.4,
+      "lethality": 81.4,
+      "power": null
+    },
+    {
+      "level": 17,
+      "step": 4,
+      "health": 82.2,
+      "lethality": 82.2,
+      "power": null
+    },
+    {
+      "level": 18,
+      "step": 0,
+      "health": 83,
+      "lethality": 83,
+      "power": 1992000
+    },
+    {
+      "level": 18,
+      "step": 1,
+      "health": 83.8,
+      "lethality": 83.8,
+      "power": null
+    },
+    {
+      "level": 18,
+      "step": 2,
+      "health": 84.6,
+      "lethality": 84.6,
+      "power": null
+    },
+    {
+      "level": 18,
+      "step": 3,
+      "health": 85.4,
+      "lethality": 85.4,
+      "power": null
+    },
+    {
+      "level": 18,
+      "step": 4,
+      "health": 86.2,
+      "lethality": 86.2,
+      "power": null
+    },
+    {
+      "level": 19,
+      "step": 0,
+      "health": 87,
+      "lethality": 87,
+      "power": 2088000
+    },
+    {
+      "level": 19,
+      "step": 1,
+      "health": 87.8,
+      "lethality": 87.8,
+      "power": null
+    },
+    {
+      "level": 19,
+      "step": 2,
+      "health": 88.6,
+      "lethality": 88.6,
+      "power": null
+    },
+    {
+      "level": 19,
+      "step": 3,
+      "health": 89.4,
+      "lethality": 89.4,
+      "power": null
+    },
+    {
+      "level": 19,
+      "step": 4,
+      "health": 90.2,
+      "lethality": 90.2,
+      "power": null
+    },
+    {
+      "level": 20,
+      "step": 0,
+      "health": 91,
+      "lethality": 91,
+      "power": 2184000
+    },
+    {
+      "level": 20,
+      "step": 1,
+      "health": 91.8,
+      "lethality": 91.8,
+      "power": null
+    },
+    {
+      "level": 20,
+      "step": 2,
+      "health": 92.6,
+      "lethality": 92.6,
+      "power": null
+    },
+    {
+      "level": 20,
+      "step": 3,
+      "health": 93.4,
+      "lethality": 93.4,
+      "power": null
+    },
+    {
+      "level": 20,
+      "step": 4,
+      "health": 94.2,
+      "lethality": 94.2,
+      "power": null
+    },
+    {
+      "level": 21,
+      "step": 0,
+      "health": 95,
+      "lethality": 95,
+      "power": 2280000
+    },
+    {
+      "level": 21,
+      "step": 1,
+      "health": 95.8,
+      "lethality": 95.8,
+      "power": null
+    },
+    {
+      "level": 21,
+      "step": 2,
+      "health": 96.6,
+      "lethality": 96.6,
+      "power": null
+    },
+    {
+      "level": 21,
+      "step": 3,
+      "health": 97.4,
+      "lethality": 97.4,
+      "power": null
+    },
+    {
+      "level": 21,
+      "step": 4,
+      "health": 98.2,
+      "lethality": 98.2,
+      "power": null
+    },
+    {
+      "level": 22,
+      "step": 0,
+      "health": 99,
+      "lethality": 99,
+      "power": 2376000
+    }
+  ],
+  "infusion": [
+    {
+      "level": 0,
+      "stat_increase_pct": 0,
+      "multiplier": 1,
+      "earliest_day": null
+    },
+    {
+      "level": 1,
+      "stat_increase_pct": 1.5,
+      "multiplier": 1.015,
+      "earliest_day": 0
+    },
+    {
+      "level": 2,
+      "stat_increase_pct": 3,
+      "multiplier": 1.03,
+      "earliest_day": 0
+    },
+    {
+      "level": 3,
+      "stat_increase_pct": 4.5,
+      "multiplier": 1.045,
+      "earliest_day": 0
+    },
+    {
+      "level": 4,
+      "stat_increase_pct": 6,
+      "multiplier": 1.06,
+      "earliest_day": 0
+    },
+    {
+      "level": 5,
+      "stat_increase_pct": 7.5,
+      "multiplier": 1.075,
+      "earliest_day": 0
+    },
+    {
+      "level": 6,
+      "stat_increase_pct": 9,
+      "multiplier": 1.09,
+      "earliest_day": 0
+    },
+    {
+      "level": 7,
+      "stat_increase_pct": 10.5,
+      "multiplier": 1.105,
+      "earliest_day": 0
+    },
+    {
+      "level": 8,
+      "stat_increase_pct": 12,
+      "multiplier": 1.12,
+      "earliest_day": 0
+    },
+    {
+      "level": 9,
+      "stat_increase_pct": 13.5,
+      "multiplier": 1.135,
+      "earliest_day": 0
+    },
+    {
+      "level": 10,
+      "stat_increase_pct": 15,
+      "multiplier": 1.15,
+      "earliest_day": 0
+    },
+    {
+      "level": 11,
+      "stat_increase_pct": 16.5,
+      "multiplier": 1.165,
+      "earliest_day": 0
+    },
+    {
+      "level": 12,
+      "stat_increase_pct": 18,
+      "multiplier": 1.18,
+      "earliest_day": 0
+    },
+    {
+      "level": 13,
+      "stat_increase_pct": 19.5,
+      "multiplier": 1.195,
+      "earliest_day": 0
+    },
+    {
+      "level": 14,
+      "stat_increase_pct": 21,
+      "multiplier": 1.21,
+      "earliest_day": 0
+    },
+    {
+      "level": 15,
+      "stat_increase_pct": 22.5,
+      "multiplier": 1.225,
+      "earliest_day": 0
+    },
+    {
+      "level": 16,
+      "stat_increase_pct": 24,
+      "multiplier": 1.24,
+      "earliest_day": 0
+    },
+    {
+      "level": 17,
+      "stat_increase_pct": 25.5,
+      "multiplier": 1.255,
+      "earliest_day": 0
+    },
+    {
+      "level": 18,
+      "stat_increase_pct": 27,
+      "multiplier": 1.27,
+      "earliest_day": 0
+    },
+    {
+      "level": 19,
+      "stat_increase_pct": 28.5,
+      "multiplier": 1.285,
+      "earliest_day": 0
+    },
+    {
+      "level": 20,
+      "stat_increase_pct": 30,
+      "multiplier": 1.3,
+      "earliest_day": 0
+    },
+    {
+      "level": 21,
+      "stat_increase_pct": 31.5,
+      "multiplier": 1.315,
+      "earliest_day": 0
+    },
+    {
+      "level": 22,
+      "stat_increase_pct": 33,
+      "multiplier": 1.33,
+      "earliest_day": 0
+    },
+    {
+      "level": 23,
+      "stat_increase_pct": 34.5,
+      "multiplier": 1.345,
+      "earliest_day": 0
+    },
+    {
+      "level": 24,
+      "stat_increase_pct": 36,
+      "multiplier": 1.36,
+      "earliest_day": 0
+    },
+    {
+      "level": 25,
+      "stat_increase_pct": 37.5,
+      "multiplier": 1.375,
+      "earliest_day": 0
+    },
+    {
+      "level": 26,
+      "stat_increase_pct": 39,
+      "multiplier": 1.39,
+      "earliest_day": 0
+    },
+    {
+      "level": 27,
+      "stat_increase_pct": 40.5,
+      "multiplier": 1.405,
+      "earliest_day": 0
+    },
+    {
+      "level": 28,
+      "stat_increase_pct": 42,
+      "multiplier": 1.42,
+      "earliest_day": 0
+    },
+    {
+      "level": 29,
+      "stat_increase_pct": 43.5,
+      "multiplier": 1.435,
+      "earliest_day": 0
+    },
+    {
+      "level": 30,
+      "stat_increase_pct": 45,
+      "multiplier": 1.45,
+      "earliest_day": 0
+    },
+    {
+      "level": 31,
+      "stat_increase_pct": 46.5,
+      "multiplier": 1.465,
+      "earliest_day": 0
+    },
+    {
+      "level": 32,
+      "stat_increase_pct": 48,
+      "multiplier": 1.48,
+      "earliest_day": 0
+    },
+    {
+      "level": 33,
+      "stat_increase_pct": 49.5,
+      "multiplier": 1.495,
+      "earliest_day": 0
+    },
+    {
+      "level": 34,
+      "stat_increase_pct": 51,
+      "multiplier": 1.51,
+      "earliest_day": 0
+    },
+    {
+      "level": 35,
+      "stat_increase_pct": 52.5,
+      "multiplier": 1.525,
+      "earliest_day": 0
+    },
+    {
+      "level": 36,
+      "stat_increase_pct": 54,
+      "multiplier": 1.54,
+      "earliest_day": 0
+    },
+    {
+      "level": 37,
+      "stat_increase_pct": 55.5,
+      "multiplier": 1.555,
+      "earliest_day": 0
+    },
+    {
+      "level": 38,
+      "stat_increase_pct": 57,
+      "multiplier": 1.57,
+      "earliest_day": 0
+    },
+    {
+      "level": 39,
+      "stat_increase_pct": 58.5,
+      "multiplier": 1.585,
+      "earliest_day": 0
+    },
+    {
+      "level": 40,
+      "stat_increase_pct": 60,
+      "multiplier": 1.6,
+      "earliest_day": 0
+    },
+    {
+      "level": 41,
+      "stat_increase_pct": 61.5,
+      "multiplier": 1.615,
+      "earliest_day": 0
+    },
+    {
+      "level": 42,
+      "stat_increase_pct": 63,
+      "multiplier": 1.63,
+      "earliest_day": 0
+    },
+    {
+      "level": 43,
+      "stat_increase_pct": 64.5,
+      "multiplier": 1.645,
+      "earliest_day": 0
+    },
+    {
+      "level": 44,
+      "stat_increase_pct": 66,
+      "multiplier": 1.66,
+      "earliest_day": 0
+    },
+    {
+      "level": 45,
+      "stat_increase_pct": 67.5,
+      "multiplier": 1.675,
+      "earliest_day": 0
+    },
+    {
+      "level": 46,
+      "stat_increase_pct": 69,
+      "multiplier": 1.69,
+      "earliest_day": 0
+    },
+    {
+      "level": 47,
+      "stat_increase_pct": 70.5,
+      "multiplier": 1.705,
+      "earliest_day": 0
+    },
+    {
+      "level": 48,
+      "stat_increase_pct": 72,
+      "multiplier": 1.72,
+      "earliest_day": 0
+    },
+    {
+      "level": 49,
+      "stat_increase_pct": 73.5,
+      "multiplier": 1.735,
+      "earliest_day": 0
+    },
+    {
+      "level": 50,
+      "stat_increase_pct": 75,
+      "multiplier": 1.75,
+      "earliest_day": 0
+    },
+    {
+      "level": 51,
+      "stat_increase_pct": 76.5,
+      "multiplier": 1.765,
+      "earliest_day": 84
+    },
+    {
+      "level": 52,
+      "stat_increase_pct": 78,
+      "multiplier": 1.78,
+      "earliest_day": 84
+    },
+    {
+      "level": 53,
+      "stat_increase_pct": 79.5,
+      "multiplier": 1.795,
+      "earliest_day": 84
+    },
+    {
+      "level": 54,
+      "stat_increase_pct": 81,
+      "multiplier": 1.81,
+      "earliest_day": 84
+    },
+    {
+      "level": 55,
+      "stat_increase_pct": 82.5,
+      "multiplier": 1.825,
+      "earliest_day": 84
+    },
+    {
+      "level": 56,
+      "stat_increase_pct": 84,
+      "multiplier": 1.84,
+      "earliest_day": 84
+    },
+    {
+      "level": 57,
+      "stat_increase_pct": 85.5,
+      "multiplier": 1.855,
+      "earliest_day": 84
+    },
+    {
+      "level": 58,
+      "stat_increase_pct": 87,
+      "multiplier": 1.87,
+      "earliest_day": 84
+    },
+    {
+      "level": 59,
+      "stat_increase_pct": 88.5,
+      "multiplier": 1.885,
+      "earliest_day": 84
+    },
+    {
+      "level": 60,
+      "stat_increase_pct": 90,
+      "multiplier": 1.9,
+      "earliest_day": 84
+    },
+    {
+      "level": 61,
+      "stat_increase_pct": 91.5,
+      "multiplier": 1.915,
+      "earliest_day": 168
+    },
+    {
+      "level": 62,
+      "stat_increase_pct": 93,
+      "multiplier": 1.93,
+      "earliest_day": 168
+    },
+    {
+      "level": 63,
+      "stat_increase_pct": 94.5,
+      "multiplier": 1.945,
+      "earliest_day": 168
+    },
+    {
+      "level": 64,
+      "stat_increase_pct": 96,
+      "multiplier": 1.96,
+      "earliest_day": 168
+    },
+    {
+      "level": 65,
+      "stat_increase_pct": 97.5,
+      "multiplier": 1.975,
+      "earliest_day": 168
+    },
+    {
+      "level": 66,
+      "stat_increase_pct": 99,
+      "multiplier": 1.99,
+      "earliest_day": 168
+    },
+    {
+      "level": 67,
+      "stat_increase_pct": 100.5,
+      "multiplier": 2.005,
+      "earliest_day": 168
+    },
+    {
+      "level": 68,
+      "stat_increase_pct": 102,
+      "multiplier": 2.02,
+      "earliest_day": 168
+    },
+    {
+      "level": 69,
+      "stat_increase_pct": 103.5,
+      "multiplier": 2.035,
+      "earliest_day": 168
+    },
+    {
+      "level": 70,
+      "stat_increase_pct": 105,
+      "multiplier": 2.05,
+      "earliest_day": 168
+    },
+    {
+      "level": 71,
+      "stat_increase_pct": 106.5,
+      "multiplier": 2.065,
+      "earliest_day": 252
+    },
+    {
+      "level": 72,
+      "stat_increase_pct": 108,
+      "multiplier": 2.08,
+      "earliest_day": 252
+    },
+    {
+      "level": 73,
+      "stat_increase_pct": 109.5,
+      "multiplier": 2.095,
+      "earliest_day": 252
+    },
+    {
+      "level": 74,
+      "stat_increase_pct": 111,
+      "multiplier": 2.11,
+      "earliest_day": 252
+    },
+    {
+      "level": 75,
+      "stat_increase_pct": 112.5,
+      "multiplier": 2.125,
+      "earliest_day": 252
+    },
+    {
+      "level": 76,
+      "stat_increase_pct": 114,
+      "multiplier": 2.14,
+      "earliest_day": 252
+    },
+    {
+      "level": 77,
+      "stat_increase_pct": 115.5,
+      "multiplier": 2.155,
+      "earliest_day": 252
+    },
+    {
+      "level": 78,
+      "stat_increase_pct": 117,
+      "multiplier": 2.17,
+      "earliest_day": 252
+    },
+    {
+      "level": 79,
+      "stat_increase_pct": 118.5,
+      "multiplier": 2.185,
+      "earliest_day": 252
+    },
+    {
+      "level": 80,
+      "stat_increase_pct": 120,
+      "multiplier": 2.2,
+      "earliest_day": 252
+    },
+    {
+      "level": 81,
+      "stat_increase_pct": 121.5,
+      "multiplier": 2.215,
+      "earliest_day": 336
+    },
+    {
+      "level": 82,
+      "stat_increase_pct": 123,
+      "multiplier": 2.23,
+      "earliest_day": 336
+    },
+    {
+      "level": 83,
+      "stat_increase_pct": 124.5,
+      "multiplier": 2.245,
+      "earliest_day": 336
+    },
+    {
+      "level": 84,
+      "stat_increase_pct": 126,
+      "multiplier": 2.26,
+      "earliest_day": 336
+    },
+    {
+      "level": 85,
+      "stat_increase_pct": 127.5,
+      "multiplier": 2.275,
+      "earliest_day": 336
+    },
+    {
+      "level": 86,
+      "stat_increase_pct": 129,
+      "multiplier": 2.29,
+      "earliest_day": 336
+    },
+    {
+      "level": 87,
+      "stat_increase_pct": 130.5,
+      "multiplier": 2.305,
+      "earliest_day": 336
+    },
+    {
+      "level": 88,
+      "stat_increase_pct": 132,
+      "multiplier": 2.32,
+      "earliest_day": 336
+    },
+    {
+      "level": 89,
+      "stat_increase_pct": 133.5,
+      "multiplier": 2.335,
+      "earliest_day": 336
+    },
+    {
+      "level": 90,
+      "stat_increase_pct": 135,
+      "multiplier": 2.35,
+      "earliest_day": 336
+    },
+    {
+      "level": 91,
+      "stat_increase_pct": 136.5,
+      "multiplier": 2.365,
+      "earliest_day": 420
+    },
+    {
+      "level": 92,
+      "stat_increase_pct": 138,
+      "multiplier": 2.38,
+      "earliest_day": 420
+    },
+    {
+      "level": 93,
+      "stat_increase_pct": 139.5,
+      "multiplier": 2.395,
+      "earliest_day": 420
+    },
+    {
+      "level": 94,
+      "stat_increase_pct": 141,
+      "multiplier": 2.41,
+      "earliest_day": 420
+    },
+    {
+      "level": 95,
+      "stat_increase_pct": 142.5,
+      "multiplier": 2.425,
+      "earliest_day": 420
+    },
+    {
+      "level": 96,
+      "stat_increase_pct": 144,
+      "multiplier": 2.44,
+      "earliest_day": 420
+    },
+    {
+      "level": 97,
+      "stat_increase_pct": 145.5,
+      "multiplier": 2.455,
+      "earliest_day": 420
+    },
+    {
+      "level": 98,
+      "stat_increase_pct": 147,
+      "multiplier": 2.47,
+      "earliest_day": 420
+    },
+    {
+      "level": 99,
+      "stat_increase_pct": 148.5,
+      "multiplier": 2.485,
+      "earliest_day": 420
+    },
+    {
+      "level": 100,
+      "stat_increase_pct": 150,
+      "multiplier": 2.5,
+      "earliest_day": 420
+    }
+  ],
+  "hero_gear": [
+    {
+      "rarity": "purple",
+      "displayed_level": 0,
+      "absolute_level": 0,
+      "primary_pct": 9
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 1,
+      "absolute_level": 1,
+      "primary_pct": 9.21
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 2,
+      "absolute_level": 2,
+      "primary_pct": 9.42
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 3,
+      "absolute_level": 3,
+      "primary_pct": 9.63
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 4,
+      "absolute_level": 4,
+      "primary_pct": 9.84
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 5,
+      "absolute_level": 5,
+      "primary_pct": 10.05
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 6,
+      "absolute_level": 6,
+      "primary_pct": 10.26
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 7,
+      "absolute_level": 7,
+      "primary_pct": 10.47
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 8,
+      "absolute_level": 8,
+      "primary_pct": 10.68
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 9,
+      "absolute_level": 9,
+      "primary_pct": 10.89
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 10,
+      "absolute_level": 10,
+      "primary_pct": 11.1
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 11,
+      "absolute_level": 11,
+      "primary_pct": 11.31
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 12,
+      "absolute_level": 12,
+      "primary_pct": 11.52
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 13,
+      "absolute_level": 13,
+      "primary_pct": 11.73
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 14,
+      "absolute_level": 14,
+      "primary_pct": 11.94
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 15,
+      "absolute_level": 15,
+      "primary_pct": 12.15
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 16,
+      "absolute_level": 16,
+      "primary_pct": 12.36
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 17,
+      "absolute_level": 17,
+      "primary_pct": 12.57
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 18,
+      "absolute_level": 18,
+      "primary_pct": 12.78
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 19,
+      "absolute_level": 19,
+      "primary_pct": 12.99
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 20,
+      "absolute_level": 20,
+      "primary_pct": 13.2
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 21,
+      "absolute_level": 21,
+      "primary_pct": 13.41
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 22,
+      "absolute_level": 22,
+      "primary_pct": 13.62
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 23,
+      "absolute_level": 23,
+      "primary_pct": 13.83
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 24,
+      "absolute_level": 24,
+      "primary_pct": 14.04
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 25,
+      "absolute_level": 25,
+      "primary_pct": 14.25
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 26,
+      "absolute_level": 26,
+      "primary_pct": 14.46
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 27,
+      "absolute_level": 27,
+      "primary_pct": 14.67
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 28,
+      "absolute_level": 28,
+      "primary_pct": 14.88
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 29,
+      "absolute_level": 29,
+      "primary_pct": 15.09
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 30,
+      "absolute_level": 30,
+      "primary_pct": 15.3
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 31,
+      "absolute_level": 31,
+      "primary_pct": 15.51
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 32,
+      "absolute_level": 32,
+      "primary_pct": 15.72
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 33,
+      "absolute_level": 33,
+      "primary_pct": 15.93
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 34,
+      "absolute_level": 34,
+      "primary_pct": 16.14
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 35,
+      "absolute_level": 35,
+      "primary_pct": 16.35
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 36,
+      "absolute_level": 36,
+      "primary_pct": 16.56
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 37,
+      "absolute_level": 37,
+      "primary_pct": 16.77
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 38,
+      "absolute_level": 38,
+      "primary_pct": 16.98
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 39,
+      "absolute_level": 39,
+      "primary_pct": 17.19
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 40,
+      "absolute_level": 40,
+      "primary_pct": 17.4
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 41,
+      "absolute_level": 41,
+      "primary_pct": 17.61
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 42,
+      "absolute_level": 42,
+      "primary_pct": 17.82
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 43,
+      "absolute_level": 43,
+      "primary_pct": 18.03
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 44,
+      "absolute_level": 44,
+      "primary_pct": 18.24
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 45,
+      "absolute_level": 45,
+      "primary_pct": 18.45
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 46,
+      "absolute_level": 46,
+      "primary_pct": 18.66
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 47,
+      "absolute_level": 47,
+      "primary_pct": 18.87
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 48,
+      "absolute_level": 48,
+      "primary_pct": 19.08
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 49,
+      "absolute_level": 49,
+      "primary_pct": 19.29
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 50,
+      "absolute_level": 50,
+      "primary_pct": 19.5
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 51,
+      "absolute_level": 51,
+      "primary_pct": 19.71
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 52,
+      "absolute_level": 52,
+      "primary_pct": 19.92
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 53,
+      "absolute_level": 53,
+      "primary_pct": 20.13
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 54,
+      "absolute_level": 54,
+      "primary_pct": 20.34
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 55,
+      "absolute_level": 55,
+      "primary_pct": 20.55
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 56,
+      "absolute_level": 56,
+      "primary_pct": 20.76
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 57,
+      "absolute_level": 57,
+      "primary_pct": 20.97
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 58,
+      "absolute_level": 58,
+      "primary_pct": 21.18
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 59,
+      "absolute_level": 59,
+      "primary_pct": 21.39
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 60,
+      "absolute_level": 60,
+      "primary_pct": 21.6
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 61,
+      "absolute_level": 61,
+      "primary_pct": 21.81
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 62,
+      "absolute_level": 62,
+      "primary_pct": 22.02
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 63,
+      "absolute_level": 63,
+      "primary_pct": 22.23
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 64,
+      "absolute_level": 64,
+      "primary_pct": 22.44
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 65,
+      "absolute_level": 65,
+      "primary_pct": 22.65
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 66,
+      "absolute_level": 66,
+      "primary_pct": 22.86
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 67,
+      "absolute_level": 67,
+      "primary_pct": 23.07
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 68,
+      "absolute_level": 68,
+      "primary_pct": 23.28
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 69,
+      "absolute_level": 69,
+      "primary_pct": 23.49
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 70,
+      "absolute_level": 70,
+      "primary_pct": 23.7
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 71,
+      "absolute_level": 71,
+      "primary_pct": 23.91
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 72,
+      "absolute_level": 72,
+      "primary_pct": 24.12
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 73,
+      "absolute_level": 73,
+      "primary_pct": 24.33
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 74,
+      "absolute_level": 74,
+      "primary_pct": 24.54
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 75,
+      "absolute_level": 75,
+      "primary_pct": 24.75
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 76,
+      "absolute_level": 76,
+      "primary_pct": 24.96
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 77,
+      "absolute_level": 77,
+      "primary_pct": 25.17
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 78,
+      "absolute_level": 78,
+      "primary_pct": 25.38
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 79,
+      "absolute_level": 79,
+      "primary_pct": 25.59
+    },
+    {
+      "rarity": "purple",
+      "displayed_level": 80,
+      "absolute_level": 80,
+      "primary_pct": 25.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 0,
+      "absolute_level": 0,
+      "primary_pct": 15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 1,
+      "absolute_level": 1,
+      "primary_pct": 15.35
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 2,
+      "absolute_level": 2,
+      "primary_pct": 15.7
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 3,
+      "absolute_level": 3,
+      "primary_pct": 16.05
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 4,
+      "absolute_level": 4,
+      "primary_pct": 16.4
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 5,
+      "absolute_level": 5,
+      "primary_pct": 16.75
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 6,
+      "absolute_level": 6,
+      "primary_pct": 17.1
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 7,
+      "absolute_level": 7,
+      "primary_pct": 17.45
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 8,
+      "absolute_level": 8,
+      "primary_pct": 17.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 9,
+      "absolute_level": 9,
+      "primary_pct": 18.15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 10,
+      "absolute_level": 10,
+      "primary_pct": 18.5
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 11,
+      "absolute_level": 11,
+      "primary_pct": 18.85
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 12,
+      "absolute_level": 12,
+      "primary_pct": 19.2
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 13,
+      "absolute_level": 13,
+      "primary_pct": 19.55
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 14,
+      "absolute_level": 14,
+      "primary_pct": 19.9
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 15,
+      "absolute_level": 15,
+      "primary_pct": 20.25
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 16,
+      "absolute_level": 16,
+      "primary_pct": 20.6
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 17,
+      "absolute_level": 17,
+      "primary_pct": 20.95
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 18,
+      "absolute_level": 18,
+      "primary_pct": 21.3
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 19,
+      "absolute_level": 19,
+      "primary_pct": 21.65
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 20,
+      "absolute_level": 20,
+      "primary_pct": 22
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 21,
+      "absolute_level": 21,
+      "primary_pct": 22.35
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 22,
+      "absolute_level": 22,
+      "primary_pct": 22.7
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 23,
+      "absolute_level": 23,
+      "primary_pct": 23.05
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 24,
+      "absolute_level": 24,
+      "primary_pct": 23.4
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 25,
+      "absolute_level": 25,
+      "primary_pct": 23.75
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 26,
+      "absolute_level": 26,
+      "primary_pct": 24.1
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 27,
+      "absolute_level": 27,
+      "primary_pct": 24.45
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 28,
+      "absolute_level": 28,
+      "primary_pct": 24.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 29,
+      "absolute_level": 29,
+      "primary_pct": 25.15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 30,
+      "absolute_level": 30,
+      "primary_pct": 25.5
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 31,
+      "absolute_level": 31,
+      "primary_pct": 25.85
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 32,
+      "absolute_level": 32,
+      "primary_pct": 26.2
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 33,
+      "absolute_level": 33,
+      "primary_pct": 26.55
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 34,
+      "absolute_level": 34,
+      "primary_pct": 26.9
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 35,
+      "absolute_level": 35,
+      "primary_pct": 27.25
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 36,
+      "absolute_level": 36,
+      "primary_pct": 27.6
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 37,
+      "absolute_level": 37,
+      "primary_pct": 27.95
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 38,
+      "absolute_level": 38,
+      "primary_pct": 28.3
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 39,
+      "absolute_level": 39,
+      "primary_pct": 28.65
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 40,
+      "absolute_level": 40,
+      "primary_pct": 29
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 41,
+      "absolute_level": 41,
+      "primary_pct": 29.35
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 42,
+      "absolute_level": 42,
+      "primary_pct": 29.7
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 43,
+      "absolute_level": 43,
+      "primary_pct": 30.05
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 44,
+      "absolute_level": 44,
+      "primary_pct": 30.4
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 45,
+      "absolute_level": 45,
+      "primary_pct": 30.75
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 46,
+      "absolute_level": 46,
+      "primary_pct": 31.1
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 47,
+      "absolute_level": 47,
+      "primary_pct": 31.45
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 48,
+      "absolute_level": 48,
+      "primary_pct": 31.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 49,
+      "absolute_level": 49,
+      "primary_pct": 32.15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 50,
+      "absolute_level": 50,
+      "primary_pct": 32.5
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 51,
+      "absolute_level": 51,
+      "primary_pct": 32.85
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 52,
+      "absolute_level": 52,
+      "primary_pct": 33.2
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 53,
+      "absolute_level": 53,
+      "primary_pct": 33.55
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 54,
+      "absolute_level": 54,
+      "primary_pct": 33.9
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 55,
+      "absolute_level": 55,
+      "primary_pct": 34.25
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 56,
+      "absolute_level": 56,
+      "primary_pct": 34.6
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 57,
+      "absolute_level": 57,
+      "primary_pct": 34.95
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 58,
+      "absolute_level": 58,
+      "primary_pct": 35.3
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 59,
+      "absolute_level": 59,
+      "primary_pct": 35.65
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 60,
+      "absolute_level": 60,
+      "primary_pct": 36
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 61,
+      "absolute_level": 61,
+      "primary_pct": 36.35
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 62,
+      "absolute_level": 62,
+      "primary_pct": 36.7
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 63,
+      "absolute_level": 63,
+      "primary_pct": 37.05
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 64,
+      "absolute_level": 64,
+      "primary_pct": 37.4
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 65,
+      "absolute_level": 65,
+      "primary_pct": 37.75
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 66,
+      "absolute_level": 66,
+      "primary_pct": 38.1
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 67,
+      "absolute_level": 67,
+      "primary_pct": 38.45
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 68,
+      "absolute_level": 68,
+      "primary_pct": 38.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 69,
+      "absolute_level": 69,
+      "primary_pct": 39.15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 70,
+      "absolute_level": 70,
+      "primary_pct": 39.5
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 71,
+      "absolute_level": 71,
+      "primary_pct": 39.85
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 72,
+      "absolute_level": 72,
+      "primary_pct": 40.2
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 73,
+      "absolute_level": 73,
+      "primary_pct": 40.55
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 74,
+      "absolute_level": 74,
+      "primary_pct": 40.9
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 75,
+      "absolute_level": 75,
+      "primary_pct": 41.25
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 76,
+      "absolute_level": 76,
+      "primary_pct": 41.6
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 77,
+      "absolute_level": 77,
+      "primary_pct": 41.95
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 78,
+      "absolute_level": 78,
+      "primary_pct": 42.3
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 79,
+      "absolute_level": 79,
+      "primary_pct": 42.65
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 80,
+      "absolute_level": 80,
+      "primary_pct": 43
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 81,
+      "absolute_level": 81,
+      "primary_pct": 43.35
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 82,
+      "absolute_level": 82,
+      "primary_pct": 43.7
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 83,
+      "absolute_level": 83,
+      "primary_pct": 44.05
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 84,
+      "absolute_level": 84,
+      "primary_pct": 44.4
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 85,
+      "absolute_level": 85,
+      "primary_pct": 44.75
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 86,
+      "absolute_level": 86,
+      "primary_pct": 45.1
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 87,
+      "absolute_level": 87,
+      "primary_pct": 45.45
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 88,
+      "absolute_level": 88,
+      "primary_pct": 45.8
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 89,
+      "absolute_level": 89,
+      "primary_pct": 46.15
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 90,
+      "absolute_level": 90,
+      "primary_pct": 46.5
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 91,
+      "absolute_level": 91,
+      "primary_pct": 46.85
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 92,
+      "absolute_level": 92,
+      "primary_pct": 47.2
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 93,
+      "absolute_level": 93,
+      "primary_pct": 47.55
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 94,
+      "absolute_level": 94,
+      "primary_pct": 47.9
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 95,
+      "absolute_level": 95,
+      "primary_pct": 48.25
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 96,
+      "absolute_level": 96,
+      "primary_pct": 48.6
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 97,
+      "absolute_level": 97,
+      "primary_pct": 48.95
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 98,
+      "absolute_level": 98,
+      "primary_pct": 49.3
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 99,
+      "absolute_level": 99,
+      "primary_pct": 49.65
+    },
+    {
+      "rarity": "gold",
+      "displayed_level": 100,
+      "absolute_level": 100,
+      "primary_pct": 50
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 1,
+      "absolute_level": 101,
+      "primary_pct": 50.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 2,
+      "absolute_level": 102,
+      "primary_pct": 51
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 3,
+      "absolute_level": 103,
+      "primary_pct": 51.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 4,
+      "absolute_level": 104,
+      "primary_pct": 52
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 5,
+      "absolute_level": 105,
+      "primary_pct": 52.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 6,
+      "absolute_level": 106,
+      "primary_pct": 53
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 7,
+      "absolute_level": 107,
+      "primary_pct": 53.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 8,
+      "absolute_level": 108,
+      "primary_pct": 54
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 9,
+      "absolute_level": 109,
+      "primary_pct": 54.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 10,
+      "absolute_level": 110,
+      "primary_pct": 55
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 11,
+      "absolute_level": 111,
+      "primary_pct": 55.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 12,
+      "absolute_level": 112,
+      "primary_pct": 56
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 13,
+      "absolute_level": 113,
+      "primary_pct": 56.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 14,
+      "absolute_level": 114,
+      "primary_pct": 57
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 15,
+      "absolute_level": 115,
+      "primary_pct": 57.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 16,
+      "absolute_level": 116,
+      "primary_pct": 58
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 17,
+      "absolute_level": 117,
+      "primary_pct": 58.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 18,
+      "absolute_level": 118,
+      "primary_pct": 59
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 19,
+      "absolute_level": 119,
+      "primary_pct": 59.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 20,
+      "absolute_level": 120,
+      "primary_pct": 60
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 21,
+      "absolute_level": 121,
+      "primary_pct": 60.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 22,
+      "absolute_level": 122,
+      "primary_pct": 61
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 23,
+      "absolute_level": 123,
+      "primary_pct": 61.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 24,
+      "absolute_level": 124,
+      "primary_pct": 62
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 25,
+      "absolute_level": 125,
+      "primary_pct": 62.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 26,
+      "absolute_level": 126,
+      "primary_pct": 63
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 27,
+      "absolute_level": 127,
+      "primary_pct": 63.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 28,
+      "absolute_level": 128,
+      "primary_pct": 64
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 29,
+      "absolute_level": 129,
+      "primary_pct": 64.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 30,
+      "absolute_level": 130,
+      "primary_pct": 65
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 31,
+      "absolute_level": 131,
+      "primary_pct": 65.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 32,
+      "absolute_level": 132,
+      "primary_pct": 66
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 33,
+      "absolute_level": 133,
+      "primary_pct": 66.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 34,
+      "absolute_level": 134,
+      "primary_pct": 67
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 35,
+      "absolute_level": 135,
+      "primary_pct": 67.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 36,
+      "absolute_level": 136,
+      "primary_pct": 68
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 37,
+      "absolute_level": 137,
+      "primary_pct": 68.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 38,
+      "absolute_level": 138,
+      "primary_pct": 69
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 39,
+      "absolute_level": 139,
+      "primary_pct": 69.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 40,
+      "absolute_level": 140,
+      "primary_pct": 70
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 41,
+      "absolute_level": 141,
+      "primary_pct": 70.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 42,
+      "absolute_level": 142,
+      "primary_pct": 71
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 43,
+      "absolute_level": 143,
+      "primary_pct": 71.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 44,
+      "absolute_level": 144,
+      "primary_pct": 72
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 45,
+      "absolute_level": 145,
+      "primary_pct": 72.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 46,
+      "absolute_level": 146,
+      "primary_pct": 73
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 47,
+      "absolute_level": 147,
+      "primary_pct": 73.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 48,
+      "absolute_level": 148,
+      "primary_pct": 74
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 49,
+      "absolute_level": 149,
+      "primary_pct": 74.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 50,
+      "absolute_level": 150,
+      "primary_pct": 75
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 51,
+      "absolute_level": 151,
+      "primary_pct": 75.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 52,
+      "absolute_level": 152,
+      "primary_pct": 76
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 53,
+      "absolute_level": 153,
+      "primary_pct": 76.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 54,
+      "absolute_level": 154,
+      "primary_pct": 77
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 55,
+      "absolute_level": 155,
+      "primary_pct": 77.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 56,
+      "absolute_level": 156,
+      "primary_pct": 78
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 57,
+      "absolute_level": 157,
+      "primary_pct": 78.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 58,
+      "absolute_level": 158,
+      "primary_pct": 79
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 59,
+      "absolute_level": 159,
+      "primary_pct": 79.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 60,
+      "absolute_level": 160,
+      "primary_pct": 80
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 61,
+      "absolute_level": 161,
+      "primary_pct": 80.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 62,
+      "absolute_level": 162,
+      "primary_pct": 81
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 63,
+      "absolute_level": 163,
+      "primary_pct": 81.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 64,
+      "absolute_level": 164,
+      "primary_pct": 82
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 65,
+      "absolute_level": 165,
+      "primary_pct": 82.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 66,
+      "absolute_level": 166,
+      "primary_pct": 83
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 67,
+      "absolute_level": 167,
+      "primary_pct": 83.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 68,
+      "absolute_level": 168,
+      "primary_pct": 84
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 69,
+      "absolute_level": 169,
+      "primary_pct": 84.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 70,
+      "absolute_level": 170,
+      "primary_pct": 85
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 71,
+      "absolute_level": 171,
+      "primary_pct": 85.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 72,
+      "absolute_level": 172,
+      "primary_pct": 86
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 73,
+      "absolute_level": 173,
+      "primary_pct": 86.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 74,
+      "absolute_level": 174,
+      "primary_pct": 87
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 75,
+      "absolute_level": 175,
+      "primary_pct": 87.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 76,
+      "absolute_level": 176,
+      "primary_pct": 88
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 77,
+      "absolute_level": 177,
+      "primary_pct": 88.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 78,
+      "absolute_level": 178,
+      "primary_pct": 89
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 79,
+      "absolute_level": 179,
+      "primary_pct": 89.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 80,
+      "absolute_level": 180,
+      "primary_pct": 90
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 81,
+      "absolute_level": 181,
+      "primary_pct": 90.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 82,
+      "absolute_level": 182,
+      "primary_pct": 91
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 83,
+      "absolute_level": 183,
+      "primary_pct": 91.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 84,
+      "absolute_level": 184,
+      "primary_pct": 92
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 85,
+      "absolute_level": 185,
+      "primary_pct": 92.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 86,
+      "absolute_level": 186,
+      "primary_pct": 93
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 87,
+      "absolute_level": 187,
+      "primary_pct": 93.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 88,
+      "absolute_level": 188,
+      "primary_pct": 94
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 89,
+      "absolute_level": 189,
+      "primary_pct": 94.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 90,
+      "absolute_level": 190,
+      "primary_pct": 95
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 91,
+      "absolute_level": 191,
+      "primary_pct": 95.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 92,
+      "absolute_level": 192,
+      "primary_pct": 96
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 93,
+      "absolute_level": 193,
+      "primary_pct": 96.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 94,
+      "absolute_level": 194,
+      "primary_pct": 97
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 95,
+      "absolute_level": 195,
+      "primary_pct": 97.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 96,
+      "absolute_level": 196,
+      "primary_pct": 98
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 97,
+      "absolute_level": 197,
+      "primary_pct": 98.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 98,
+      "absolute_level": 198,
+      "primary_pct": 99
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 99,
+      "absolute_level": 199,
+      "primary_pct": 99.5
+    },
+    {
+      "rarity": "red",
+      "displayed_level": 100,
+      "absolute_level": 200,
+      "primary_pct": 100
+    }
+  ],
+  "mastery": [
+    {
+      "level": 0,
+      "multiplier": 1
+    },
+    {
+      "level": 1,
+      "multiplier": 1.1
+    },
+    {
+      "level": 2,
+      "multiplier": 1.2
+    },
+    {
+      "level": 3,
+      "multiplier": 1.3
+    },
+    {
+      "level": 4,
+      "multiplier": 1.4
+    },
+    {
+      "level": 5,
+      "multiplier": 1.5
+    },
+    {
+      "level": 6,
+      "multiplier": 1.6
+    },
+    {
+      "level": 7,
+      "multiplier": 1.7
+    },
+    {
+      "level": 8,
+      "multiplier": 1.8
+    },
+    {
+      "level": 9,
+      "multiplier": 1.9
+    },
+    {
+      "level": 10,
+      "multiplier": 2
+    },
+    {
+      "level": 11,
+      "multiplier": 2.1
+    },
+    {
+      "level": 12,
+      "multiplier": 2.2
+    },
+    {
+      "level": 13,
+      "multiplier": 2.3
+    },
+    {
+      "level": 14,
+      "multiplier": 2.4
+    },
+    {
+      "level": 15,
+      "multiplier": 2.5
+    },
+    {
+      "level": 16,
+      "multiplier": 2.6
+    },
+    {
+      "level": 17,
+      "multiplier": 2.7
+    },
+    {
+      "level": 18,
+      "multiplier": 2.8
+    },
+    {
+      "level": 19,
+      "multiplier": 2.9
+    },
+    {
+      "level": 20,
+      "multiplier": 3
+    }
+  ],
+  "red_milestones": [
+    {
+      "step": 20,
+      "head_chest": {
+        "attack": 20
+      },
+      "hands_feet": {
+        "defense": 20
+      }
+    },
+    {
+      "step": 40,
+      "expedition": null
+    },
+    {
+      "step": 60,
+      "head_chest": {
+        "defense": 30
+      },
+      "hands_feet": {
+        "attack": 30
+      }
+    },
+    {
+      "step": 80,
+      "expedition": null
+    },
+    {
+      "step": 100,
+      "head_chest": {
+        "attack": 50
+      },
+      "hands_feet": {
+        "defense": 50
+      }
+    }
+  ],
+  "heroes": {
+    "Triton": {
+      "type": "infantry",
+      "generation": 6,
+      "source": "https://ks-toolkit.com/data/heroes/triton/",
+      "stars": {
+        "0": {
+          "attack": 68.17,
+          "defense": 68.17
+        },
+        "1": {
+          "attack": 111.32,
+          "defense": 111.32
+        },
+        "2": {
+          "attack": 171.72,
+          "defense": 171.72
+        },
+        "3": {
+          "attack": 256.28,
+          "defense": 256.28
+        },
+        "4": {
+          "attack": 374.67,
+          "defense": 374.67
+        },
+        "5": {
+          "attack": 540.43,
+          "defense": 540.43
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 13.35,
+            "lethality": 13.35,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 26.7,
+            "lethality": 26.7,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 40.05,
+            "lethality": 40.05,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 53.4,
+            "lethality": 53.4,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 66.75,
+            "lethality": 66.75,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 80.1,
+            "lethality": 80.1,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 93.45,
+            "lethality": 93.45,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 106.8,
+            "lethality": 106.8,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 120.15,
+            "lethality": 120.15,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 133.5,
+            "lethality": 133.5,
+            "skill_level": 5,
+            "power": 600750
+          }
+        }
+      }
+    },
+    "Yang": {
+      "type": "archer",
+      "generation": 6,
+      "source": "https://ks-toolkit.com/data/heroes/yang/",
+      "stars": {
+        "0": {
+          "attack": 68.17,
+          "defense": 68.17
+        },
+        "1": {
+          "attack": 111.32,
+          "defense": 111.32
+        },
+        "2": {
+          "attack": 171.72,
+          "defense": 171.72
+        },
+        "3": {
+          "attack": 256.28,
+          "defense": 256.28
+        },
+        "4": {
+          "attack": 374.67,
+          "defense": 374.67
+        },
+        "5": {
+          "attack": 540.43,
+          "defense": 540.43
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 13.35,
+            "lethality": 13.35,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 26.7,
+            "lethality": 26.7,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 40.05,
+            "lethality": 40.05,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 53.4,
+            "lethality": 53.4,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 66.75,
+            "lethality": 66.75,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 80.1,
+            "lethality": 80.1,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 93.45,
+            "lethality": 93.45,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 106.8,
+            "lethality": 106.8,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 120.15,
+            "lethality": 120.15,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 133.5,
+            "lethality": 133.5,
+            "skill_level": 5,
+            "power": 600750
+          }
+        }
+      }
+    },
+    "Sophia": {
+      "type": "cavalry",
+      "generation": 6,
+      "source": "https://ks-toolkit.com/data/heroes/sophia/",
+      "stars": {
+        "0": {
+          "attack": 68.17,
+          "defense": 68.17
+        },
+        "1": {
+          "attack": 111.32,
+          "defense": 111.32
+        },
+        "2": {
+          "attack": 171.72,
+          "defense": 171.72
+        },
+        "3": {
+          "attack": 256.28,
+          "defense": 256.28
+        },
+        "4": {
+          "attack": 374.67,
+          "defense": 374.67
+        },
+        "5": {
+          "attack": 540.43,
+          "defense": 540.43
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 13.35,
+            "lethality": 13.35,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 26.7,
+            "lethality": 26.7,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 40.05,
+            "lethality": 40.05,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 53.4,
+            "lethality": 53.4,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 66.75,
+            "lethality": 66.75,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 80.1,
+            "lethality": 80.1,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 93.45,
+            "lethality": 93.45,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 106.8,
+            "lethality": 106.8,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 120.15,
+            "lethality": 120.15,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 133.5,
+            "lethality": 133.5,
+            "skill_level": 5,
+            "power": 600750
+          }
+        }
+      }
+    },
+    "Ava": {
+      "type": "cavalry",
+      "generation": 7,
+      "source": "https://ks-toolkit.com/data/heroes/ava/",
+      "stars": {
+        "0": {
+          "attack": 82.06,
+          "defense": 82.06
+        },
+        "1": {
+          "attack": 133.99,
+          "defense": 133.99
+        },
+        "2": {
+          "attack": 206.7,
+          "defense": 206.7
+        },
+        "3": {
+          "attack": 308.49,
+          "defense": 308.49
+        },
+        "4": {
+          "attack": 451,
+          "defense": 451
+        },
+        "5": {
+          "attack": 650.52,
+          "defense": 650.52
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 16.05,
+            "lethality": 16.05,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 32.1,
+            "lethality": 32.1,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 48.15,
+            "lethality": 48.15,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 64.2,
+            "lethality": 64.2,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 80.25,
+            "lethality": 80.25,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 96.3,
+            "lethality": 96.3,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 112.35,
+            "lethality": 112.35,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 128.4,
+            "lethality": 128.4,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 144.45,
+            "lethality": 144.45,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 160.5,
+            "lethality": 160.5,
+            "skill_level": 5,
+            "power": 722250
+          }
+        }
+      }
+    },
+    "Charles": {
+      "type": "infantry",
+      "generation": 7,
+      "source": "https://ks-toolkit.com/data/heroes/charles/",
+      "stars": {
+        "0": {
+          "attack": 82.06,
+          "defense": 82.06
+        },
+        "1": {
+          "attack": 133.99,
+          "defense": 133.99
+        },
+        "2": {
+          "attack": 206.7,
+          "defense": 206.7
+        },
+        "3": {
+          "attack": 308.49,
+          "defense": 308.49
+        },
+        "4": {
+          "attack": 451,
+          "defense": 451
+        },
+        "5": {
+          "attack": 650.52,
+          "defense": 650.52
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 16.05,
+            "lethality": 16.05,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 32.1,
+            "lethality": 32.1,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 48.15,
+            "lethality": 48.15,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 64.2,
+            "lethality": 64.2,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 80.25,
+            "lethality": 80.25,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 96.3,
+            "lethality": 96.3,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 112.35,
+            "lethality": 112.35,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 128.4,
+            "lethality": 128.4,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 144.45,
+            "lethality": 144.45,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 160.5,
+            "lethality": 160.5,
+            "skill_level": 5,
+            "power": 722250
+          }
+        }
+      }
+    },
+    "Wee & Woo": {
+      "type": "archer",
+      "generation": 7,
+      "source": "https://ks-toolkit.com/data/heroes/wee-and-woo/",
+      "stars": {
+        "0": {
+          "attack": 82.06,
+          "defense": 82.06
+        },
+        "1": {
+          "attack": 133.99,
+          "defense": 133.99
+        },
+        "2": {
+          "attack": 206.7,
+          "defense": 206.7
+        },
+        "3": {
+          "attack": 308.49,
+          "defense": 308.49
+        },
+        "4": {
+          "attack": 451,
+          "defense": 451
+        },
+        "5": {
+          "attack": 650.52,
+          "defense": 650.52
+        }
+      },
+      "widget": {
+        "levels": {
+          "1": {
+            "health": 16.05,
+            "lethality": 16.05,
+            "skill_level": 0,
+            "power": null
+          },
+          "2": {
+            "health": 32.1,
+            "lethality": 32.1,
+            "skill_level": 1,
+            "power": null
+          },
+          "3": {
+            "health": 48.15,
+            "lethality": 48.15,
+            "skill_level": 1,
+            "power": null
+          },
+          "4": {
+            "health": 64.2,
+            "lethality": 64.2,
+            "skill_level": 2,
+            "power": null
+          },
+          "5": {
+            "health": 80.25,
+            "lethality": 80.25,
+            "skill_level": 2,
+            "power": null
+          },
+          "6": {
+            "health": 96.3,
+            "lethality": 96.3,
+            "skill_level": 3,
+            "power": null
+          },
+          "7": {
+            "health": 112.35,
+            "lethality": 112.35,
+            "skill_level": 3,
+            "power": null
+          },
+          "8": {
+            "health": 128.4,
+            "lethality": 128.4,
+            "skill_level": 4,
+            "power": null
+          },
+          "9": {
+            "health": 144.45,
+            "lethality": 144.45,
+            "skill_level": 4,
+            "power": null
+          },
+          "10": {
+            "health": 160.5,
+            "lethality": 160.5,
+            "skill_level": 5,
+            "power": 722250
+          }
+        }
+      }
+    }
+  }
+}
