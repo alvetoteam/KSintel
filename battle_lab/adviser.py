@@ -20,6 +20,9 @@ BASE={(r["type"],r["tier"]):r for r in json.loads(
 # Fixed, level-five first Expedition skills. No probabilistic or troop-specific
 # effects are guessed. Community op-code mapping, not official engine data.
 JOINER_DATA=json.loads((Path(__file__).parent/"data"/"joiner_skills_reference.json").read_text(encoding="utf-8"))["rows"]
+ALL_JOINER_DATA=JOINER_DATA
+JOINER_DATA=[r for r in ALL_JOINER_DATA if r.get("status")!="unmodeled"]
+JOINER_CHANCE={r["name"] for r in JOINER_DATA if r.get("chance_based")}
 JOINERS={row["name"]:{int(op):values[-1] for op,values in row["effects"].items()} for row in JOINER_DATA}
 JOINER_LEVELS={row["name"]:[{int(op):values[i] for op,values in row["effects"].items()} for i in range(5)] for row in JOINER_DATA}
 
@@ -34,6 +37,15 @@ def joiner_key(value):
 def joiner_effect(value):
     name,level=joiner_key(value)
     return JOINER_LEVELS[name][level-1]
+
+def active_joiner_effects(names):
+    # Community hypothesis: duplicate chance skills of the same hero roll once.
+    seen=set();out=[]
+    for value in names:
+        name,_=joiner_key(value)
+        if name in JOINER_CHANCE and name in seen:continue
+        seen.add(name);out.append(joiner_effect(value))
+    return out
 
 def valid_joiner(value):
     try: joiner_key(value); return True
@@ -121,7 +133,7 @@ def simulate(a,b,limit=1800):
     n=[list(a["counts"]),list(b["counts"])]
     p=[a,b]
     amin=min(map(sum,n))
-    mods=[effects([x["leader"]]+[joiner_effect(h) for h in x["joiners"]]) for x in p]
+    mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
     sm=[[[skillmod(effects([mods[s]]+match_effects(p[s]["compiled"],t,u)),
                          effects([mods[1-s]]+match_effects(p[1-s]["compiled"],u,t)))
            for u in TYPES] for t in TYPES] for s in (0,1)]
@@ -163,7 +175,7 @@ def candidates(p,pool):
     combos={tuple(sorted(c)) for c in itertools.combinations(pool,min(4,len(pool)))}
     combos.add(tuple(p["joiners"]))
     def rank(c):
-        e=effects([p["leader"]]+[joiner_effect(h) for h in c])
+        e=effects([p["leader"]]+active_joiner_effects(c))
         return skillmod(e,{})*product(e,(111,112,113,201,202,203))
     current=tuple(p["joiners"])
     return [current]+[c for c in sorted(combos,key=lambda c:(-rank(c),c)) if c!=current][:3]

@@ -1,4 +1,4 @@
-"""Leader Expedition skills and widgets, using a partial sourced catalog.
+"""Leader Expedition skills and widgets, using the full sourced roster; complex effects remain explicitly omitted.
 Only verified input levels are used. Probabilistic/periodic simple skills use
 mean contribution, not Monte Carlo. Complex triggers are listed as omitted.
 Visible stat bonuses are NOT changed automatically by this module.
@@ -19,9 +19,10 @@ def compile_leaders(entries,mode):
             raise ValueError("Unknown leader or duplicate troop class")
         used.add(h["type"])
         levels=entry["levels"]; widget=entry.get("widget",0)
-        if not isinstance(levels,list) or len(levels)!=3 or any(type(n) is not int or not 0<=n<=5 for n in levels) or type(widget) is not int or not 0<=widget<=5:
+        if not isinstance(levels,list) or len(levels) not in (len(h["skills"]),3) or any(type(n) is not int or not 0<=n<=5 for n in levels) or any(levels[len(h["skills"]):]) or type(widget) is not int or not 0<=widget<=5:
             raise ValueError("Leader skill and widget skill levels must be 0–5")
-        for s,l in list(zip(h["skills"],levels))+[(h["widget"],widget)]:
+        if widget and not h.get("widget"):raise ValueError("Hero has no exclusive widget")
+        for s,l in list(zip(h["skills"],levels))+([(h["widget"],widget)] if h.get("widget") else []):
             if not l or s.get("mode",mode)!=mode:
                 continue
             if s.get("unmodeled"):

@@ -1,12 +1,1257 @@
 {
-  "status": "partial_hero_catalog; community op mapping; fixed and simple expected effects only",
+  "status": "full_roster_reference; incomplete exact engine; expected values only",
   "op_source": "https://kingshotsim.com/skillmod",
   "heroes": [
     {
+      "name": "Helga",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/helga/#expedition-skills",
+      "skills": [
+        {
+          "name": "Oath of Guardian",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Echoes of Valhalla",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Nature's Balance",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Zeal",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Amadeus",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/amadeus/#expedition-skills",
+      "skills": [
+        {
+          "name": "Battle Ready",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Way of the Blade",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Unrighteous Strike",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Discernment",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Jabel",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/jabel/#expedition-skills",
+      "skills": [
+        {
+          "name": "Rally Flag",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Hero's Domain",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        },
+        {
+          "name": "Youthful Rage",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Divine Strength",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Saul",
+      "generation": 1,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/saul/#expedition-skills",
+      "skills": [
+        {
+          "name": "Taskforce Training",
+          "effects": [
+            {
+              "op": 112,
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10
+              ]
+            },
+            {
+              "op": 113,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Resourceful",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": {
+            "construction_speed_up": [
+              3,
+              6,
+              9,
+              12,
+              15
+            ],
+            "construction_cost_down": [
+              3,
+              6,
+              9,
+              12,
+              15
+            ]
+          }
+        },
+        {
+          "name": "Positional Battler",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Defend to Attack",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Zoe",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/zoe/#expedition-skills",
+      "skills": [
+        {
+          "name": "Sundering Wound",
+          "effects": [],
+          "unmodeled": "20% chance; damage over 3 turns; duration and refresh need round model",
+          "reference_values": [
+            8,
+            16,
+            24,
+            32,
+            40
+          ]
+        },
+        {
+          "name": "Charisma",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Infinite Arsenal",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Dark Lady",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hilde",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/hilde/#expedition-skills",
+      "skills": [
+        {
+          "name": "Noble Path",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 112,
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Elixir of Strength",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "chance": 25,
+              "reference_multiplier": [
+                120,
+                140,
+                160,
+                180,
+                200
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trial by Fire",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Fortitude",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Marlin",
+      "generation": 2,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/marlin/#expedition-skills",
+      "skills": [
+        {
+          "name": "Wild Card",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rumhead",
+          "effects": [],
+          "unmodeled": "20% chance; enemy lethality reduction for 2 turns; refresh unknown",
+          "reference_values": [
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        },
+        {
+          "name": "Dynamo",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Admiral of the Line",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      },
+      "secondary_source": "https://ks-toolkit.com/data/heroes/marlin/"
+    },
+    {
+      "name": "Eric",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/eric/#expedition-skills",
+      "skills": [
+        {
+          "name": "Holy Warrior",
+          "effects": [
+            {
+              "op": 202,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Conviction",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exhortation",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Vanguard",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 112,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Petra",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/petra/#expedition-skills",
+      "skills": [
+        {
+          "name": "Evil Eye",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        },
+        {
+          "name": "The Favor",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        },
+        {
+          "name": "The Shield",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 40
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Cosmic Eye",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Jaeger",
+      "generation": 3,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/jaeger/#expedition-skills",
+      "skills": [
+        {
+          "name": "The Tempest",
+          "effects": [],
+          "unmodeled": "20% chance; damage increase for 3 turns; refresh unknown",
+          "reference_values": [
+            8,
+            16,
+            24,
+            32,
+            40
+          ]
+        },
+        {
+          "name": "The Resistance",
+          "effects": [],
+          "unmodeled": "20% chance; enemy lethality decrease for 2 turns; refresh unknown",
+          "reference_values": [
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        },
+        {
+          "name": "The Celebration",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Hymn to Survival",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Alcar",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/alcar/#expedition-skills",
+      "skills": [
+        {
+          "name": "Rescuing Hands",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                14,
+                28,
+                42,
+                56,
+                70
+              ],
+              "scope": "own",
+              "types": [
+                "infantry",
+                "archer"
+              ],
+              "duration": 2,
+              "period": 5
+            }
+          ]
+        },
+        {
+          "name": "Praetorian Will",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "scope": "own",
+              "types": [
+                "infantry"
+              ]
+            },
+            {
+              "op": 102,
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10
+              ],
+              "scope": "own",
+              "types": [
+                "cavalry",
+                "archer"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Carpe Diem",
+          "effects": [],
+          "unmodeled": "Infantry attack triggers extra damage and one-turn target debuff; execution order unverified",
+          "reference_values": {
+            "extra_damage": [
+              12,
+              24,
+              36,
+              48,
+              60
+            ],
+            "enemy_damage_taken": [
+              5,
+              10,
+              15,
+              20,
+              25
+            ]
+          }
+        }
+      ],
+      "widget": {
+        "name": "Vow of Honor",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Margot",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/margot/#expedition-skills",
+      "skills": [
+        {
+          "name": "Warbringer",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Subterfuge",
+          "effects": [],
+          "unmodeled": "Dodge normal attacks; separate normal vs skill damage required",
+          "reference_values": [
+            4,
+            8,
+            12,
+            16,
+            20
+          ]
+        },
+        {
+          "name": "Sleight Hand",
+          "effects": [],
+          "unmodeled": "25% chance of separate cavalry extra attack; target resolution unverified",
+          "reference_values": [
+            120,
+            140,
+            160,
+            180,
+            200
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Pugilist",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rosa",
+      "generation": 4,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/rosa/#expedition-skills",
+      "skills": [
+        {
+          "name": "Chaos Gambit",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 40
+            }
+          ]
+        },
+        {
+          "name": "Rose of War",
+          "effects": [
+            {
+              "op": 201,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Golden Rhythm",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Perihelion",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Long Fei",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/long-fei/#expedition-skills",
+      "skills": [
+        {
+          "name": "Mighty Paragon",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 40
+            }
+          ]
+        },
+        {
+          "name": "Celestial Sustenance",
+          "effects": [
+            {
+              "op": 112,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Art of War",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "chance": 25,
+              "reference_multiplier": [
+                120,
+                140,
+                160,
+                180,
+                200
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Strategic Strike",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Thrud",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/thrud/#expedition-skills",
+      "skills": [
+        {
+          "name": "Battle Hunger",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 102,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Reckless Charge",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                20,
+                40,
+                60,
+                80,
+                100
+              ],
+              "chance": 20,
+              "scope": "own",
+              "types": [
+                "cavalry"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ancestral Guidance",
+          "effects": [],
+          "unmodeled": "Every fourth cavalry attack; all squads gain both effects for 2 turns",
+          "reference_values": {
+            "damage_up": [
+              5,
+              10,
+              15,
+              20,
+              25
+            ],
+            "damage_taken_down": [
+              5,
+              10,
+              15,
+              20,
+              25
+            ]
+          }
+        }
+      ],
+      "widget": {
+        "name": "Wolf-Kissed",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Vivian",
+      "generation": 5,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/vivian/#expedition-skills",
+      "skills": [
+        {
+          "name": "Crouching Tiger",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Focus Fire",
+          "effects": [],
+          "unmodeled": "Every four attacks, extra damage and a debuff for next hit",
+          "reference_values": {
+            "extra_damage": [
+              20,
+              40,
+              60,
+              80,
+              100
+            ],
+            "enemy_damage_taken": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        },
+        {
+          "name": "Trap of Greed",
+          "effects": [],
+          "unmodeled": "Archer extra damage on next attack after four attacks",
+          "reference_values": [
+            12,
+            24,
+            36,
+            48,
+            60
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Money Driven",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 112,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "Triton",
       "generation": 6,
+      "rarity": "mythic",
       "type": "infantry",
-      "source": "https://kingshot.cloud/heroes/triton",
+      "source": "https://kingshotdata.com/heroes/triton/#expedition-skills",
       "base_atk_def_at_5_stars": 540.43,
       "widget_lth_hp_at_10": 133.5,
       "skills": [
@@ -95,8 +1340,9 @@
     {
       "name": "Sophia",
       "generation": 6,
+      "rarity": "mythic",
       "type": "cavalry",
-      "source": "https://kingshot.cloud/heroes/sophia",
+      "source": "https://kingshotdata.com/heroes/sophia/#expedition-skills",
       "base_atk_def_at_5_stars": 540.43,
       "widget_lth_hp_at_10": 133.5,
       "skills": [
@@ -181,8 +1427,9 @@
     {
       "name": "Yang",
       "generation": 6,
+      "rarity": "mythic",
       "type": "archer",
-      "source": "https://kingshot.cloud/heroes/yang",
+      "source": "https://kingshotdata.com/heroes/yang/#expedition-skills",
       "base_atk_def_at_5_stars": 540.43,
       "widget_lth_hp_at_10": 133.5,
       "skills": [
@@ -266,8 +1513,9 @@
     {
       "name": "Charles",
       "generation": 7,
+      "rarity": "mythic",
       "type": "infantry",
-      "source": "https://kingshot.cloud/heroes/charles",
+      "source": "https://kingshotdata.com/heroes/charles/#expedition-skills",
       "base_atk_def_at_5_stars": 650.52,
       "widget_lth_hp_at_10": 160.5,
       "skills": [
@@ -337,8 +1585,9 @@
     {
       "name": "Ava",
       "generation": 7,
+      "rarity": "mythic",
       "type": "cavalry",
-      "source": "https://kingshot.cloud/heroes/ava",
+      "source": "https://kingshotdata.com/heroes/ava/#expedition-skills",
       "base_atk_def_at_5_stars": 650.52,
       "widget_lth_hp_at_10": 160.5,
       "skills": [
@@ -408,244 +1657,11 @@
       }
     },
     {
-      "name": "Lotte",
-      "generation": 9,
-      "type": "infantry",
-      "source": "https://kingshot.cloud/heroes/lotte",
-      "base_atk_def_at_5_stars": 940.75,
-      "widget_lth_hp_at_10": 232,
-      "skills": [
-        {
-          "name": "Indefatigable",
-          "effects": [
-            {
-              "op": 111,
-              "values": [
-                5,
-                10,
-                15,
-                20,
-                25
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Way of the Blades",
-          "effects": [
-            {
-              "op": 102,
-              "values": [
-                3,
-                6,
-                9,
-                12,
-                15
-              ]
-            },
-            {
-              "op": 211,
-              "values": [
-                3,
-                6,
-                9,
-                12,
-                15
-              ]
-            }
-          ],
-          "unmodeled": "Attack-triggered duration and timing not validated"
-        },
-        {
-          "name": "Martial Inspiration",
-          "effects": [
-            {
-              "op": 101,
-              "values": [
-                5,
-                10,
-                15,
-                20,
-                25
-              ]
-            }
-          ]
-        }
-      ],
-      "widget": {
-        "name": "Living Resolve",
-        "effects": [
-          {
-            "op": 113,
-            "values": [
-              5,
-              7.5,
-              10,
-              12.5,
-              15
-            ]
-          }
-        ],
-        "mode": "defender"
-      }
-    },
-    {
-      "name": "Bayar",
-      "generation": 9,
-      "type": "cavalry",
-      "source": "https://kingshot.cloud/heroes/bayar",
-      "base_atk_def_at_5_stars": 940.75,
-      "widget_lth_hp_at_10": 232,
-      "skills": [
-        {
-          "name": "Verdict of Sin",
-          "effects": [
-            {
-              "op": 203,
-              "values": [
-                5,
-                10,
-                15,
-                20,
-                25
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Rallying Cry",
-          "effects": [
-            {
-              "op": 102,
-              "values": [
-                12,
-                24,
-                36,
-                48,
-                60
-              ],
-              "duration": 1,
-              "period": 2
-            }
-          ]
-        },
-        {
-          "name": "Breaker Flail",
-          "effects": [
-            {
-              "op": 211,
-              "values": [
-                6,
-                12,
-                18,
-                24,
-                30
-              ],
-              "scope": "enemy",
-              "types": [
-                "infantry"
-              ]
-            }
-          ]
-        }
-      ],
-      "widget": {
-        "name": "Call to the Pious",
-        "effects": [
-          {
-            "op": 102,
-            "values": [
-              5,
-              7.5,
-              10,
-              12.5,
-              15
-            ]
-          }
-        ],
-        "mode": "attacker"
-      }
-    },
-    {
-      "name": "Theia",
-      "generation": 9,
-      "type": "archer",
-      "source": "https://kingshot.cloud/heroes/theia",
-      "base_atk_def_at_5_stars": 940.75,
-      "widget_lth_hp_at_10": 232,
-      "skills": [
-        {
-          "name": "Forest Snare",
-          "effects": [
-            {
-              "op": 201,
-              "values": [
-                8,
-                16,
-                24,
-                32,
-                40
-              ],
-              "chance": 20,
-              "duration": 3
-            }
-          ],
-          "unmodeled": "Multi-round proc refresh and stacking not verified"
-        },
-        {
-          "name": "Warding Wood",
-          "effects": [
-            {
-              "op": 102,
-              "values": [
-                5,
-                10,
-                15,
-                20,
-                25
-              ]
-            }
-          ]
-        },
-        {
-          "name": "Green Rage",
-          "effects": [
-            {
-              "op": 202,
-              "values": [
-                12,
-                24,
-                36,
-                48,
-                60
-              ],
-              "chance": 50
-            }
-          ]
-        }
-      ],
-      "widget": {
-        "name": "Gift of the Guardian",
-        "effects": [
-          {
-            "op": 102,
-            "values": [
-              5,
-              7.5,
-              10,
-              12.5,
-              15
-            ]
-          }
-        ],
-        "mode": "defender"
-      }
-    },
-    {
       "name": "Wee & Woo",
       "generation": 7,
+      "rarity": "mythic",
       "type": "archer",
-      "source": "https://kingshotdata.com/heroes/wee-woo/",
+      "source": "https://kingshotdata.com/heroes/wee-woo/#expedition-skills",
       "base_atk_def_at_5_stars": 650.52,
       "widget_lth_hp_at_10": 160.5,
       "skills": [
@@ -746,6 +1762,924 @@
           }
         ]
       }
+    },
+    {
+      "name": "Diego",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/diego/#expedition-skills",
+      "skills": [
+        {
+          "name": "Defensive Guidance",
+          "effects": [
+            {
+              "op": 112,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 113,
+              "values": [
+                2,
+                4,
+                6,
+                8,
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Piercing Aura",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        },
+        {
+          "name": "Cold Frost",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Extraordinary",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 112,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Liz",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/liz/#expedition-skills",
+      "skills": [
+        {
+          "name": "Alloyed Agent",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                50,
+                50,
+                50,
+                50,
+                50
+              ],
+              "chance": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Vitalis Potion",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Horsemaster",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                30,
+                60,
+                90,
+                120,
+                150
+              ],
+              "chance": 50,
+              "scope": "own",
+              "types": [
+                "cavalry"
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Power Mix",
+        "mode": "defender",
+        "effects": [
+          {
+            "op": 101,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Luna",
+      "generation": 8,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/luna/#expedition-skills",
+      "skills": [
+        {
+          "name": "Driving Light",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Woodland Vengeance",
+          "effects": [
+            {
+              "op": 202,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "duration": 1,
+              "period": 2
+            }
+          ]
+        },
+        {
+          "name": "Arrowflash",
+          "effects": [
+            {
+              "op": 103,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "scope": "own",
+              "types": [
+                "archer"
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Moonlit Splendor",
+        "mode": "attacker",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Lotte",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/lotte/#expedition-skills",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Indefatigable",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Way of the Blades",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            },
+            {
+              "op": 211,
+              "values": [
+                3,
+                6,
+                9,
+                12,
+                15
+              ]
+            }
+          ],
+          "unmodeled": "Attack-triggered duration and timing not validated"
+        },
+        {
+          "name": "Martial Inspiration",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Living Resolve",
+        "effects": [
+          {
+            "op": 113,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Bayar",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/bayar/#expedition-skills",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Verdict of Sin",
+          "effects": [
+            {
+              "op": 203,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rallying Cry",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                12,
+                24,
+                36,
+                48,
+                60
+              ],
+              "duration": 1,
+              "period": 2
+            }
+          ]
+        },
+        {
+          "name": "Breaker Flail",
+          "effects": [
+            {
+              "op": 211,
+              "values": [
+                6,
+                12,
+                18,
+                24,
+                30
+              ],
+              "scope": "enemy",
+              "types": [
+                "infantry"
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Call to the Pious",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "attacker"
+      }
+    },
+    {
+      "name": "Theia",
+      "generation": 9,
+      "rarity": "mythic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/theia/#expedition-skills",
+      "base_atk_def_at_5_stars": 940.75,
+      "widget_lth_hp_at_10": 232,
+      "skills": [
+        {
+          "name": "Forest Snare",
+          "effects": [
+            {
+              "op": 201,
+              "values": [
+                8,
+                16,
+                24,
+                32,
+                40
+              ],
+              "chance": 20,
+              "duration": 3
+            }
+          ],
+          "unmodeled": "Multi-round proc refresh and stacking not verified"
+        },
+        {
+          "name": "Warding Wood",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Green Rage",
+          "effects": [
+            {
+              "op": 202,
+              "values": [
+                12,
+                24,
+                36,
+                48,
+                60
+              ],
+              "chance": 50
+            }
+          ]
+        }
+      ],
+      "widget": {
+        "name": "Gift of the Guardian",
+        "effects": [
+          {
+            "op": 102,
+            "values": [
+              5,
+              7.5,
+              10,
+              12.5,
+              15
+            ]
+          }
+        ],
+        "mode": "defender"
+      }
+    },
+    {
+      "name": "Howard",
+      "generation": null,
+      "rarity": "epic",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/howard/#expedition-skills",
+      "skills": [
+        {
+          "name": "Defenders' Edge",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Weaken",
+          "effects": [
+            {
+              "op": 202,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Gordon",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/gordon/#expedition-skills",
+      "skills": [
+        {
+          "name": "Super Nutrients",
+          "effects": [
+            {
+              "op": 113,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Trash Talk",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Quinn",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/quinn/#expedition-skills",
+      "skills": [
+        {
+          "name": "Sixth Sense",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Precision Shot",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                10,
+                20,
+                30,
+                40,
+                50
+              ],
+              "chance": 50
+            }
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Chenko",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/chenko/#expedition-skills",
+      "skills": [
+        {
+          "name": "Stand of Arms",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Shield Wall",
+          "effects": [
+            {
+              "op": 111,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Diana",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/diana/#expedition-skills",
+      "skills": [
+        {
+          "name": "Iron Constitution",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            10,
+            12,
+            15,
+            18,
+            20
+          ]
+        },
+        {
+          "name": "Quick Paced",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            20,
+            40,
+            60,
+            80,
+            100
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Amane",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/amane/#expedition-skills",
+      "skills": [
+        {
+          "name": "Tri-Phalanx",
+          "effects": [
+            {
+              "op": 102,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Exorcism",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Yeonwoo",
+      "generation": null,
+      "rarity": "epic",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/yeonwoo/#expedition-skills",
+      "skills": [
+        {
+          "name": "On Guard",
+          "effects": [
+            {
+              "op": 101,
+              "values": [
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Well-Traveled",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            3,
+            6,
+            9,
+            12,
+            15
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Fahd",
+      "generation": null,
+      "rarity": "epic",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/fahd/#expedition-skills",
+      "skills": [
+        {
+          "name": "Desert Eclipse",
+          "effects": [
+            {
+              "op": 201,
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                20
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pathfinder",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            20,
+            40,
+            60,
+            80,
+            100
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Forrest",
+      "generation": null,
+      "rarity": "rare",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/forrest/#expedition-skills",
+      "skills": [
+        {
+          "name": "Woodland Inheritor",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        },
+        {
+          "name": "Master Woodcutter",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Seth",
+      "generation": null,
+      "rarity": "rare",
+      "type": "infantry",
+      "source": "https://kingshotdata.com/heroes/seth/#expedition-skills",
+      "skills": [
+        {
+          "name": "Burnished Iron",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        },
+        {
+          "name": "Craftsmanship",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Edwin",
+      "generation": null,
+      "rarity": "rare",
+      "type": "cavalry",
+      "source": "https://kingshotdata.com/heroes/edwin/#expedition-skills",
+      "skills": [
+        {
+          "name": "Demolitions Expert",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        },
+        {
+          "name": "Stone Mining",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        }
+      ],
+      "widget": null
+    },
+    {
+      "name": "Olive",
+      "generation": null,
+      "rarity": "rare",
+      "type": "archer",
+      "source": "https://kingshotdata.com/heroes/olive/#expedition-skills",
+      "skills": [
+        {
+          "name": "Green Thumb",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        },
+        {
+          "name": "Forager's Luck",
+          "effects": [],
+          "noncombat": true,
+          "reference_values": [
+            5,
+            10,
+            15,
+            20,
+            25
+          ]
+        }
+      ],
+      "widget": null
     }
   ]
 }

@@ -19,7 +19,7 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(len(heroes),40)
         self.assertEqual(len({h["name"] for h in heroes}),40)
     def test_joiners(self):
-        self.assertEqual(len(JOINERS),15)
+        self.assertEqual(len(JOINERS),36)
         self.assertEqual(JOINERS["Howard"],{111:20})
         self.assertAlmostEqual(skillmod(effects([JOINERS["Chenko"]]*2+[JOINERS["Amane"]]*2),{}),2.25)
     def test_community_reference_arithmetic(self):

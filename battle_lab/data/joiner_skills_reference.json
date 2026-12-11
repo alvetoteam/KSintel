@@ -1,10 +1,10 @@
 {
-  "status": "first_expedition_skill_values_cross_checked; op mapping community model",
+  "status": "all first skills registered; unsupported entries excluded from executable model",
   "op_source": "https://kingshotsim.com/skillmod",
   "rows": [
     {
-      "name": "Chenko",
-      "skill": "Stand of Arms",
+      "name": "Helga",
+      "skill": "Oath of Guardian",
       "levels": [
         1,
         2,
@@ -13,36 +13,17 @@
         5
       ],
       "effects": {
-        "101": [
-          5,
-          10,
-          15,
-          20,
-          25
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
         ]
       },
-      "source": "https://kingshot.cloud/heroes/chenko"
-    },
-    {
-      "name": "Yeonwoo",
-      "skill": "On Guard",
-      "levels": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "effects": {
-        "101": [
-          5,
-          10,
-          15,
-          20,
-          25
-        ]
-      },
-      "source": "https://kingshot.cloud/heroes/yeonwoo"
+      "source": "https://kingshotdata.com/heroes/helga/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
     },
     {
       "name": "Amadeus",
@@ -63,11 +44,13 @@
           25
         ]
       },
-      "source": "https://kingshot.cloud/heroes/amadeus"
+      "source": "https://kingshotdata.com/heroes/amadeus/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
-      "name": "Amane",
-      "skill": "Tri-Phalanx",
+      "name": "Jabel",
+      "skill": "Rally Flag",
       "levels": [
         1,
         2,
@@ -76,78 +59,17 @@
         5
       ],
       "effects": {
-        "102": [
-          5,
-          10,
-          15,
-          20,
-          25
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
         ]
       },
-      "source": "https://kingshot.cloud/heroes/amane"
-    },
-    {
-      "name": "Margot",
-      "skill": "Warbringer",
-      "levels": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "effects": {
-        "102": [
-          5,
-          10,
-          15,
-          20,
-          25
-        ]
-      },
-      "source": "https://kingshot.cloud/heroes/margot"
-    },
-    {
-      "name": "Vivian",
-      "skill": "Crouching Tiger",
-      "levels": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "effects": {
-        "211": [
-          5,
-          10,
-          15,
-          20,
-          25
-        ]
-      },
-      "source": "https://kingshot.cloud/heroes/vivian"
-    },
-    {
-      "name": "Gordon",
-      "skill": "Super Nutrients",
-      "levels": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "effects": {
-        "113": [
-          5,
-          10,
-          15,
-          20,
-          25
-        ]
-      },
-      "source": "https://kingshot.cloud/heroes/gordon"
+      "source": "https://kingshotdata.com/heroes/jabel/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
     },
     {
       "name": "Saul",
@@ -175,7 +97,25 @@
           15
         ]
       },
-      "source": "https://kingshot.cloud/heroes/saul"
+      "source": "https://kingshotdata.com/heroes/saul/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Zoe",
+      "skill": "Sundering Wound",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/zoe/#expedition-skills",
+      "status": "unmodeled",
+      "chance_based": false,
+      "reason": "20% chance; damage over 3 turns; duration and refresh need round model"
     },
     {
       "name": "Hilde",
@@ -203,11 +143,160 @@
           10
         ]
       },
-      "source": "https://kingshot.cloud/heroes/hilde"
+      "source": "https://kingshotdata.com/heroes/hilde/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
-      "name": "Howard",
-      "skill": "Defenders' Edge",
+      "name": "Marlin",
+      "skill": "Wild Card",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/marlin/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Eric",
+      "skill": "Holy Warrior",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "202": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/eric/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Petra",
+      "skill": "Evil Eye",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "211": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/petra/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Jaeger",
+      "skill": "The Tempest",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/jaeger/#expedition-skills",
+      "status": "unmodeled",
+      "chance_based": false,
+      "reason": "20% chance; damage increase for 3 turns; refresh unknown"
+    },
+    {
+      "name": "Alcar",
+      "skill": "Rescuing Hands",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/alcar/#expedition-skills",
+      "status": "unmodeled",
+      "chance_based": false,
+      "reason": "Troop-specific first skill requires scoped joiner engine"
+    },
+    {
+      "name": "Margot",
+      "skill": "Warbringer",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/margot/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Rosa",
+      "skill": "Chaos Gambit",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/rosa/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Long Fei",
+      "skill": "Mighty Paragon",
       "levels": [
         1,
         2,
@@ -224,7 +313,62 @@
           20
         ]
       },
-      "source": "https://kingshot.cloud/heroes/howard"
+      "source": "https://kingshotdata.com/heroes/long-fei/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Thrud",
+      "skill": "Battle Hunger",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ],
+        "111": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/thrud/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Vivian",
+      "skill": "Crouching Tiger",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "211": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/vivian/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
       "name": "Triton",
@@ -245,7 +389,55 @@
           25
         ]
       },
-      "source": "https://kingshot.cloud/heroes/triton"
+      "source": "https://kingshotdata.com/heroes/triton/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Sophia",
+      "skill": "Arcane Pact",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/sophia/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Yang",
+      "skill": "Avalanche",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "103": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/yang/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
       "name": "Charles",
@@ -266,7 +458,9 @@
           20
         ]
       },
-      "source": "https://kingshot.cloud/heroes/charles"
+      "source": "https://kingshotdata.com/heroes/charles/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
       "name": "Ava",
@@ -287,7 +481,115 @@
           25
         ]
       },
-      "source": "https://kingshot.cloud/heroes/ava"
+      "source": "https://kingshotdata.com/heroes/ava/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Wee & Woo",
+      "skill": "Artillerymen",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "102": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/wee-woo/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Diego",
+      "skill": "Defensive Guidance",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "112": [
+          3,
+          6,
+          9,
+          12,
+          15
+        ],
+        "113": [
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/diego/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Liz",
+      "skill": "Alloyed Agent",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/liz/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": true
+    },
+    {
+      "name": "Luna",
+      "skill": "Driving Light",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/luna/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
       "name": "Lotte",
@@ -308,7 +610,9 @@
           25
         ]
       },
-      "source": "https://kingshot.cloud/heroes/lotte"
+      "source": "https://kingshotdata.com/heroes/lotte/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
     },
     {
       "name": "Bayar",
@@ -329,7 +633,261 @@
           25
         ]
       },
-      "source": "https://kingshot.cloud/heroes/bayar"
+      "source": "https://kingshotdata.com/heroes/bayar/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Theia",
+      "skill": "Forest Snare",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/theia/#expedition-skills",
+      "status": "unmodeled",
+      "chance_based": true,
+      "reason": "Multi-round proc refresh and stacking not verified"
+    },
+    {
+      "name": "Howard",
+      "skill": "Defenders' Edge",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/howard/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Gordon",
+      "skill": "Super Nutrients",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "113": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/gordon/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Quinn",
+      "skill": "Sixth Sense",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "111": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/quinn/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Chenko",
+      "skill": "Stand of Arms",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/chenko/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Diana",
+      "skill": "Iron Constitution",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/diana/#expedition-skills",
+      "status": "noncombat",
+      "chance_based": false
+    },
+    {
+      "name": "Amane",
+      "skill": "Tri-Phalanx",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "102": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/amane/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Yeonwoo",
+      "skill": "On Guard",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "101": [
+          5,
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/yeonwoo/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Fahd",
+      "skill": "Desert Eclipse",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {
+        "201": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      },
+      "source": "https://kingshotdata.com/heroes/fahd/#expedition-skills",
+      "status": "expected_value_or_flat",
+      "chance_based": false
+    },
+    {
+      "name": "Forrest",
+      "skill": "Woodland Inheritor",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/forrest/#expedition-skills",
+      "status": "noncombat",
+      "chance_based": false
+    },
+    {
+      "name": "Seth",
+      "skill": "Burnished Iron",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/seth/#expedition-skills",
+      "status": "noncombat",
+      "chance_based": false
+    },
+    {
+      "name": "Edwin",
+      "skill": "Demolitions Expert",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/edwin/#expedition-skills",
+      "status": "noncombat",
+      "chance_based": false
+    },
+    {
+      "name": "Olive",
+      "skill": "Green Thumb",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "effects": {},
+      "source": "https://kingshotdata.com/heroes/olive/#expedition-skills",
+      "status": "noncombat",
+      "chance_based": false
     }
   ]
 }
