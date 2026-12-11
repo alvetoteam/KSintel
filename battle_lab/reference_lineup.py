@@ -20,7 +20,7 @@ def widget_audit():
             rows.append((MODES[side],name,w["name"],w["mode"]==MODES[side]))
     return rows
 
-def scenario(leaders=True,joiners=True,*,legacy=False,seed=0):
+def reference_profiles(leaders=True,joiners=True):
     p=profiles(levels=5,joiners=(joiners,joiners))
     for i,names in enumerate(LEADERS):
         if leaders:
@@ -29,6 +29,11 @@ def scenario(leaders=True,joiners=True,*,legacy=False,seed=0):
             entries=[{"name":n,"levels":[5,5,5],"widget":0} for n in names]
             p[i]["compiled"],p[i]["omitted"]=compile_leaders(entries,MODES[i])
             p[i]["leader_names"]=names
+            if "Sophia" in names:p[i]["terror_levels"]=(5,5)
+    return p
+
+def scenario(leaders=True,joiners=True,*,legacy=False,seed=0):
+    p=reference_profiles(leaders,joiners)
     result=simulate(*p,legacy=legacy,seed=seed)
     remaining=result["remaining"]
     return {"winner":result["winner"],"residents":remaining,"rounds":result["rounds"],"model":result["model"],"seed":result["seed"],

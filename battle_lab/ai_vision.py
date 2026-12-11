@@ -291,7 +291,13 @@ def automatic_profile(results,pages,selected_joiners=None):
         defaults=[next((g for g in groups if g["type"]==t),None) for t in TYPES]
         if any(n and g is None for n,g in zip(counts,defaults)): raise ValueError("Active troop tier missing")
         tiers=[g["tier"] if g else next(v for k,v in BASE if k==t) for t,g in zip(TYPES,defaults)]
-        data[s["role"]]={"counts":counts,"groups":groups,"tiers":tiers,"truegold":[x["truegold"] if x else 0 for x in defaults],"joiners":names,"leaders":leaders,"leader_effects":{},"restrict_existing_classes":True}
+        # The report stat totals already contain role widget bonuses when the inclusion panel is verified.
+        from .special_bonuses import merge_panels
+        panel=merge_panels(pages)
+        if any(x["widget"] for x in leaders) and not (panel and panel.get("included_in_stat_bonuses") and not panel.get("conflicts") and not panel.get("unread")):
+            raise ValueError("Widget bonus inclusion unverified")
+        observed_leaders=[{**x,"widget":0} for x in leaders]
+        data[s["role"]]={"counts":counts,"groups":groups,"tiers":tiers,"truegold":[x["truegold"] if x else 0 for x in defaults],"joiners":names,"leaders":observed_leaders,"leader_effects":{},"restrict_existing_classes":True}
     if sides["left"]["role"]=="defender": rows=[(k,b,a) for k,a,b in rows]
     stats=observed_stats(rows)
     profile(data["attacker"],stats[0],"attacker")

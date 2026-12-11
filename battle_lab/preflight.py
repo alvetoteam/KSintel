@@ -77,5 +77,5 @@ def format_check(gate):
     lines.extend("✓ "+r["name"] for r in gate["checks"] if r["ok"])
     if gate["missing"]:lines+=["**Missing / unverified inputs:**"]+["• "+x for x in gate["missing"]]
     if gate["engine_blockers"]:lines+=["**Engine limitations (not your upload):**"]+["• "+x for x in gate["engine_blockers"]]
-    if not gate["ready"]:lines.append("No simulated result, error percentage or optimized lineup issued. Observations only.")
+    if not gate["ready"]:lines.append("No validated prediction or optimized lineup issued. Separate diagnostic hypotheses may be shown when replay inputs reconcile.")
     return "\n".join(lines)

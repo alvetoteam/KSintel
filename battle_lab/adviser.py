@@ -105,12 +105,14 @@ def profile(data,stats,mode=None):
     leader=data["leader_effects"]
     if not isinstance(leader,dict): raise ValueError("leader_effects must be an object")
     effects([leader])
-    compiled=(); omitted=(); leader_names=()
+    compiled=(); omitted=(); leader_names=(); terror_levels=None
     if data.get("leaders") is not None:
         if leader or mode not in ("attacker","defender"):
             raise ValueError("Named leaders cannot be combined with manual leader effects; specify battle side")
         compiled,omitted=compile_leaders(data["leaders"],mode)
         leader_names=tuple(r["name"] for r in data["leaders"])
+        sophia=next((r for r in data["leaders"] if r["name"]=="Sophia"),None)
+        if sophia: terror_levels=tuple(sophia["levels"][1:3])
     upgrades=data.get("gear_upgrades",[])
     if not isinstance(upgrades,list) or len(upgrades)>3:
         raise ValueError("Use at most three confirmed gear-only upgrades")
@@ -127,14 +129,21 @@ def profile(data,stats,mode=None):
                 if not -99<stats[t][k]<=20000:raise ValueError("Invalid adjusted stat")
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
             "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),
-            "compiled":compiled,"omitted":omitted,"leader_names":leader_names,
+            "compiled":compiled,"omitted":omitted,"leader_names":leader_names,"terror_levels":terror_levels,
             "restrict_existing_classes":data.get("restrict_existing_classes") is True}
 
-def simulate(a,b,limit=1800,*,seed=0,legacy=False):
+def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None):
     # Seed is reproducible, not the actual game's unknown RNG state.
     rng=[random.Random(seed),random.Random(seed+1)]
     n=[list(a["counts"]),list(b["counts"])]
     p=[a,b]
+    # Only used by offline hypothesis audit. No real activation odds are known.
+    terror_rng=random.Random(seed+91827)
+    terror_target=None
+    if terror_hypothesis is not None:
+        side,prob=terror_hypothesis
+        if legacy or side not in (0,1) or prob not in (.1,.25,.5) or not p[side].get("terror_levels") or not p[side]["terror_levels"][0]:
+            raise ValueError("Unverified Terror hypothesis requires eligible Sophia leader")
     amin=min(map(sum,n))
     mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
     def modifiers(resolved):
@@ -152,6 +161,18 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False):
             resolved=[round_effects(x["compiled"],rnd+1,rng[s]) for s,x in enumerate(p)]
             sm=modifiers([x[0] for x in resolved])
             incoming_factor=tuple(x[1] for x in resolved)
+        active_terror=None
+        if terror_hypothesis is not None:
+            owner,prob=terror_hypothesis
+            # Hypothesis: every second turn marks the current front class;
+            # following turn only, mark survives only if that class survives.
+            if (rnd+1)%2==0:
+                terror_target=next(i for i,v in enumerate(n[1-owner]) if v) if terror_rng.random()<prob else None
+            elif terror_target is not None and n[1-owner][terror_target]:
+                active_terror=(owner,terror_target)
+                terror_target=None
+            else:
+                terror_target=None
         for side in (0,1):
             other=1-side
             front=next(i for i,v in enumerate(n[other]) if v)
@@ -165,7 +186,12 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False):
                 for j,weight in targets:
                     bonus=1.1 if COUNTER[TYPES[i]]==TYPES[j] else 1.
                     _,defense,cavdef,_=coeff[other][j]
-                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]/100
+                    terror_factor=1.
+                    if active_terror==(side,j):
+                        deathblow,annihilation=p[side]["terror_levels"]
+                        # Stacking is a declared hypothesis, not an official formula.
+                        terror_factor=(1+.15*annihilation)*(1+.4*deathblow if i==1 else 1.)
+                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor/100
         n=[[max(0,v-math.ceil(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
         rounds+=1
     left,right=map(sum,n)

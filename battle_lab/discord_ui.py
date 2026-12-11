@@ -251,6 +251,12 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
         gate=None
         if manual_joiners:
             gate=check_report(vision,pages,selected_joiners,stop_reason)
+            if selected_joiners and available() and not stop_reason and deadline-loop.time()>35:
+                from .hypothesis import from_report
+                try:
+                    gate["hypotheses"]=await asyncio.to_thread(from_report,vision,pages,selected_joiners)
+                except (ValueError,KeyError,TypeError,OverflowError) as exc:
+                    gate["hypotheses"]={"blocked":str(exc)[:180]}
             try:
                 case=await asyncio.to_thread(save_case,i.guild_id,i.user.id,image_digests,pages,vision,selected_joiners,gate)
                 desc="**Training case:** "+case[:12]+" | observations saved; no validated prediction.\n\n"+desc
@@ -260,7 +266,11 @@ async def analyze_upload(i,attachments,available,simulation=None,use_ai=False,jo
         if use_ai:
             try:
                 detail=await asyncio.to_thread(ai_vision.format_vision,vision,pages,usage,calls,ai_status,bool(simulation or stop_reason or (joiner_roles and not selected_joiners) or (gate and not gate["ready"])),selected_joiners)
-                if gate:detail=format_check(gate)+"\n\n"+detail
+                if gate:
+                    if gate.get("hypotheses"):
+                        from .hypothesis import format_hypotheses
+                        detail=format_hypotheses(gate["hypotheses"])+"\n\n"+detail
+                    detail=format_check(gate)+"\n\n"+detail
             except Exception as exc:
                 log.warning("Battle Lab AI formatting failed: %s",type(exc).__name__)
                 detail=f"AI pages: {len(vision)}/{calls}. Model tokens: {sum(usage)}. Report formatting failed."

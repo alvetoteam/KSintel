@@ -123,6 +123,9 @@ def format_audit():
     lines.append("Missing replay evidence: "+", ".join(r["missing"])+".")
     lines.append("Passive ledger must be built from confirmed sources (unknown is not zero).")
     lines.append("Exact replay cannot be guaranteed: hidden RNG and publisher engine unavailable. Test on independent reports before recommending changes.")
+    from .hypothesis import audit,format_hypotheses
+    from .reference_lineup import reference_profiles
+    lines.append(format_hypotheses(audit(reference_profiles(),ACTUAL_REMAINING)))
     return "\n".join(lines)
 
 if __name__=="__main__":print(format_audit())

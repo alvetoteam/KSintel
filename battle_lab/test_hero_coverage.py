@@ -14,8 +14,8 @@ class HeroCoverageTests(unittest.TestCase):
         self.assertEqual(joiner_effect("Luna@2"),{102:10})
         c,omitted=compile_leaders([{"name":"Diego","levels":[5,5,5],"widget":0},{"name":"Liz","levels":[5,5,5],"widget":0},{"name":"Luna","levels":[5,5,5],"widget":5}],"attacker")
         self.assertFalse(omitted)
-        self.assertIn((202,25.,None,()),c)
-        self.assertIn((103,50., "own",("archer",)),c)
+        self.assertIn((202,50,None,(),100,1,2,'Luna:Woodland Vengeance'),c)
+        self.assertIn((103,50,'own',('archer',),100,1,1,'Luna:Arrowflash'),c)
     def test_noncombat_and_chance(self):
         self.assertEqual(joiner_effect("Diana"),{})
         self.assertEqual(len(active_joiner_effects(["Marlin","Marlin"])),1)
