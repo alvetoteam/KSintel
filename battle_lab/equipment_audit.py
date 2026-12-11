@@ -75,6 +75,9 @@ def format_audit(r):
     lines=["**Equipment reconciliation (not added to battle stats)**"]
     for t,stats in r["known_reference_subtotals"].items():
         lines.append(t.title()+": "+", ".join(f"{s} +{v:.2f}%" for s,v in stats.items())+f"; unread charm steps may add up to {r['unread_charm_substep_max_extra'][t]:.2f} points each HP/LTH.")
+    if r.get("observed_minus_subtotal") is not None:
+        lines.append("Report minus equipment subtotal (NOT a damage bonus):")
+        for t,stats in r["observed_minus_subtotal"].items():lines.append(t.title()+": "+", ".join(f"{s} {v:+.2f} points" for s,v in stats.items()))
     if r["missing"]:lines.append("Missing/unverified: "+", ".join(r["missing"]))
     lines.append(r["note"])
     return "\n".join(lines)

@@ -83,7 +83,16 @@ def from_report(vision,pages,chosen):
     stats=observed_stats(rows)
     p=[profile(data[s],stats[i],s) for i,s in enumerate(SIDES)]
     actual=observed_actual(pages,vision,chosen,[sum(x["counts"]) for x in p])
-    return audit(p,actual)
+    result=audit(p,actual)
+    from .ai_vision import merge
+    from .equipment_audit import audit as equipment_audit
+    result["equipment_reconciliation"]={}
+    for side in ("left","right"):
+        s=merge(vision,side,chosen)
+        role=s.get("role")
+        try:result["equipment_reconciliation"][role]=equipment_audit(s.get("equipment",[]),s.get("hero_comparison",[]),stats[SIDES.index(role)])
+        except (ValueError,TypeError,KeyError) as exc:result["equipment_reconciliation"][role]={"blocked":str(exc)}
+    return result
 
 def format_hypotheses(r):
     if "blocked" in r:return "**Hypothesis audit blocked:** "+r["blocked"]
@@ -94,6 +103,10 @@ def format_hypotheses(r):
            "Baseline mean residents: "+"/".join(f"{v:,}" for v in b["mean_residents"])]
     from .troop_strength import format_strength
     if r.get("troop_strength"):lines.insert(1,format_strength(r["troop_strength"]))
+    if r.get("equipment_reconciliation"):
+        from .equipment_audit import format_audit as format_equipment
+        for role,eq in r["equipment_reconciliation"].items():
+            lines.append(role.title()+" equipment: "+(eq["blocked"] if "blocked" in eq else format_equipment(eq)))
     for x in r["candidates"][:5]:
         lines.append(f"{x['label']}: error {x['error']:.2f}% | improvement {x['improvement_pp']:+.2f} pp | mean residents "+"/".join(f"{v:,}" for v in x["mean_residents"]))
     if not r["candidates"]:lines.append("No extra hypothesis tested: threshold not exceeded or no eligible modeled skill.")

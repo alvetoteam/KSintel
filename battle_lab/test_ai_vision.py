@@ -107,5 +107,6 @@ class VisionTests(unittest.TestCase):
         v=piece_values(r)
         self.assertEqual(v["attack"],Decimal("87.89"))
         self.assertEqual(v["gear_power"],2109360)
-        self.assertIsNone(piece_values(dict(r,partial_step=2))["attack"])
+        self.assertEqual(piece_values(dict(r,partial_step=2))["attack"],Decimal("88.4"))
+        self.assertIsNone(piece_values(dict(r,partial_step=2))["gear_power"])
         self.assertIsNone(collect([r,dict(r,partial_step=2)])[0]["partial_step"])

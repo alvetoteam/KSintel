@@ -114,22 +114,22 @@ def profile(data,stats,mode=None):
         leader_names=tuple(r["name"] for r in data["leaders"])
         sophia=next((r for r in data["leaders"] if r["name"]=="Sophia"),None)
         if sophia: terror_levels=tuple(sophia["levels"][1:3])
+    from .stat_layers import prepare,apply_delta
+    stats,stat_audit=prepare(stats,data.get("stat_source","report"),data.get("passive_sources"),data.get("visible_layers"))
     upgrades=data.get("gear_upgrades",[])
     if not isinstance(upgrades,list) or len(upgrades)>3:
         raise ValueError("Use at most three confirmed gear-only upgrades")
     if upgrades:
         from .loadout_reference import gear_upgrade_delta
-        stats={t:dict(stats[t]) for t in TYPES}
         used=set()
         for change in upgrades:
             t,delta=gear_upgrade_delta(change["original"],change["replacement"])
             if t in used:raise ValueError("Duplicate troop class gear change")
             used.add(t)
-            for k,v in delta.items():
-                stats[t][k]+=v
-                if not -99<stats[t][k]<=20000:raise ValueError("Invalid adjusted stat")
+            stats=apply_delta(stats,t,delta,data.get("visible_layers"))
+        stat_audit["status"]="explicit_gear_delta_applied_through_confirmed_layers"
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
-            "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),
+            "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),"stat_audit":stat_audit,
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,"terror_levels":terror_levels,
             "restrict_existing_classes":data.get("restrict_existing_classes") is True}
 
@@ -141,7 +141,8 @@ def keyed_roll(seed,side,round_number,key):
 def damage_deaths(damage):
     return math.ceil(damage)
 
-def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=None):
+def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechanics=None,trace_rounds=0):
+    if type(trace_rounds) is not int or not 0<=trace_rounds<=10:raise ValueError("Trace 0–10 rounds")
     # Default: resolve troop strength before all combat arithmetic.
     # Explicit mechanics are retained solely for historical/sensitivity comparisons.
     mechanics=frozenset(("keyed_rolls","tg_base") if mechanics is None and not legacy else mechanics or ())
@@ -173,10 +174,14 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
     sm=modifiers([x["compiled"] for x in p]) if legacy else None
     coeff=[[class_stats(t,g,x["stats"][t],tg_base="tg_base" in mechanics and bool(x["counts"][i])) for i,(t,g) in enumerate(zip(TYPES,x["groups"]))] for x in p]
     rounds=0
+    trace=[]
     misses=[0,0]
     for rnd in range(limit):
         if not sum(n[0]) or not sum(n[1]): break
         incoming=[[0.0]*3 for _ in range(2)]
+        tracing=rnd<trace_rounds
+        hits=[]
+        before=tuple(tuple(x) for x in n) if tracing else None
         incoming_factor=(1.,1.)
         if not legacy:
             resolved=[]
@@ -232,12 +237,15 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
                         deathblow,annihilation=p[side]["terror_levels"]
                         # Stacking is a declared hypothesis, not an official formula.
                         terror_factor=(1+.15*annihilation)*(1+.4*deathblow if i==1 else 1.)
-                    incoming[other][j]+=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor*(1-rnd*.0001 if "fatigue" in mechanics else 1)/100
+                    damage=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor*(1-rnd*.0001 if "fatigue" in mechanics else 1)/100
+                    incoming[other][j]+=damage
+                    if tracing:hits.append({"side":side,"from":TYPES[i],"to":TYPES[j],"attacking_count":num,"attack_per_troop":attack,"defense_per_troop":cavdef if i==1 else defense,"type_bonus":bonus,"skillmod":sm[side][i][j],"target_weight":weight,"incoming_factor":incoming_factor[other],"terror_factor":terror_factor,"expected_removed":damage})
         n=[[max(0,v-damage_deaths(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
+        if tracing:trace.append({"round":rnd+1,"before":before,"hits":hits,"after":tuple(tuple(x) for x in n)})
         rounds+=1
     left,right=map(sum,n)
     winner="attacker" if left and not right else "defender" if right and not left else "draw" if not left and not right else "unresolved"
-    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds,"troop_strength":strength,"strength_first":strength is not None, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
+    return {"winner":winner,"remaining":(left,right),"class_remaining":tuple(tuple(x) for x in n),"rounds":rounds,"troop_strength":strength,"strength_first":strength is not None,"stat_audit":[x.get("stat_audit",{"source":"legacy"}) for x in p],"round_trace":trace, "model":"legacy_mean" if legacy else "seeded_round_hypothesis","seed":None if legacy else seed}
 
 def split(total,ratio):
     a=total*ratio[0]//100; b=total*ratio[1]//100
