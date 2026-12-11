@@ -116,6 +116,9 @@ def format_audit():
         lines.append(f"{side}: actual residents {x['actual_residents']:,}; simulated {x['predicted_residents']:,}; difference {x['difference']:+,}; removed error {e:.2f}%" if e is not None else f"{side}: no observed removals; percentage N/A")
     v=r["visible_participant_checks"]
     lines.append(f"Visible participant totals {v['reconciled']}/{v['participants']}; injury split checks {v['row_matches']}/{v['rows']}. Not full army coverage.")
+    from .troop_evidence import format_evidence
+    lines.append(format_evidence())
+    lines.append("The error above is a legacy hypothetical sensitivity result, NOT a new replay from exact troop groups.")
     lines.append("Missing replay evidence: "+", ".join(r["missing"])+".")
     lines.append("Passive ledger must be built from confirmed sources (unknown is not zero).")
     lines.append("Exact replay cannot be guaranteed: hidden RNG and publisher engine unavailable. Test on independent reports before recommending changes.")

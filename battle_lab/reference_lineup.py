@@ -40,7 +40,7 @@ def report():
     return {"leaders":LEADERS,"joiners":JOINERS,"expedition_level":5,
             "widget_raw_level":10,"widget_roles":widget_audit(),
             "joiners_only":scenario(False,True),"leaders_only":scenario(True,False),
-            "both":scenario(True,True),"validated":False,
+            "both":scenario(True,True),"validated":False,"status":"legacy_hypothetical_sensitivity_only",
             "limitations":"Mixed tier assumptions; expected-value skill mappings; Sophia Terror omitted; exact per-round triggers and Masters effects unverified. Widgets not added again."}
 
 if __name__=="__main__":

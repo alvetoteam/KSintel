@@ -65,7 +65,12 @@ def troop_cards(items,width):
                     nearby.append((abs(q[0]-x)*2+abs(q[1]-y),n,q))
         if nearby:
             _,n,q=min(nearby,key=lambda v:v[0])
-            cards.append({"side":"left" if q[0]<mid else "right","x":round(q[0]/scale,3),"level":m.group(1),"count":n})
+            # A TG badge must be independently read above/right of its own Lv label.
+            # If no unique nearby standalone digit is available, leave it unknown.
+            badges={int(s) for s,b in items if b and re.fullmatch(r"(?:[1-9]|10)",s)
+                    and x<b[0]<x+scale*.095 and y-scale*.15<b[1]<y-h}
+            cards.append({"side":"left" if q[0]<mid else "right","x":round(q[0]/scale,3),"level":m.group(1),"count":n,
+                          "display_truegold":next(iter(badges)) if len(badges)==1 else None})
     cards.sort(key=lambda r:(r["side"],r["x"]))
     return cards
 
@@ -137,5 +142,5 @@ def summarize(pages):
             if n:
                 lines.append("Card shares: "+" / ".join(f"{100*c/n:.1f}%" for c,_ in group))
     if choices:
-        lines.append("Card order is visual; hero icons, troop classes and exact engine tiers still require confirmation.")
+        lines.append("Displayed decimal troop levels and Truegold badges are aggregate evidence, not confirmed individual tiers. Read expanded Battle Details for actual X/XI and TG per group. No automatic tier mixture.")
     return lines
