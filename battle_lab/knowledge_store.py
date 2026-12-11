@@ -80,6 +80,11 @@ def knowledge(guild,query,limit=3500,path=None):
     rules=json.loads((ROOT/"combat_rules_reference.json").read_text())
     docs=[("Combat rules (repository reference)",json.dumps(rules["official"],ensure_ascii=False)),
           ("Model limitations",json.dumps(rules["warnings"],ensure_ascii=False))]
+    from .loadout_reference import load
+    for hero in load()["heroes"].values():
+        if q & terms(hero["name"]):
+            facts={"name":hero["name"],"stars":hero["stars"],"expedition":hero["expedition"],"widget":hero["widget"]}
+            docs.append(("Community numeric reference: "+hero["source"],json.dumps(facts,ensure_ascii=False)))
     for name in ("hero_roster_reference.json","leader_skills_reference.json","joiner_skills_reference.json","troop_skills_reference.json"):
         obj=json.loads((ROOT/name).read_text())
         for row in obj.get("heroes",obj.get("rows",[])):

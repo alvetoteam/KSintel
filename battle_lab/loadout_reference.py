@@ -184,6 +184,17 @@ def hero_profile(name,stars,widget,gear,obj=None):
             "complete":not missing,"power_complete":False,
             "note":"Troop-stat contribution, not full Hero Power or battle damage. Never add to observed Stat Bonuses again."}
 
+def gear_upgrade_delta(original,replacement,obj=None):
+    """Only a confirmed gear-only change; never alter skills or widgets here."""
+    if any(original.get(k)!=replacement.get(k) for k in ("name","stars","widget")):
+        raise ValueError("Gear-only change requires identical hero, stars and widget")
+    def build(d):
+        return hero_profile(d["name"],d["stars"],d["widget"],d["gear"],obj)
+    before,after=build(original),build(replacement)
+    if not before or not after or not before["complete"] or not after["complete"]:
+        raise ValueError("Both gear loadouts must be complete")
+    return before["type"],{k:after["troop_stats"][k]-before["troop_stats"][k] for k in before["troop_stats"]}
+
 if __name__=="__main__":
     import sys
     print(json.dumps(refresh() if sys.argv[1:]==["--refresh"] else coverage()))

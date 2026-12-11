@@ -51,6 +51,16 @@ def discover():
                 if m and 1<=int(m[2])<=22: label=f"{m[1]} Lv.{m[2]}"
             if label:
                 u=urljoin(page,src); rows[(kind,label,u)]={"kind":kind,"label":label,"url":u,"source":page}
+    # The public source exposes these three additional slot filenames;
+    # verify each asset by actually fetching/decoding it before indexing.
+    for key,r in list(rows.items()):
+        if r["kind"]=="gear" and r["label"].startswith("infantry_gear_1 "):
+            for slot in ("infantry_gear_2","cavalry_gear_1","cavalry_gear_2"):
+                label=r["label"].replace("infantry_gear_1",slot)
+                url=r["url"].replace("infantry_gear_1",slot)
+                rows[("gear",label,url)]={**r,"label":label,"url":url}
+    url="https://kingshotoptimizer.com/images/charms-cards/cavalry_lvl22.webp"
+    rows[("charm","cavalry Lv.22",url)]={"kind":"charm","label":"cavalry Lv.22","url":url,"source":"https://kingshotoptimizer.com/charms/references/"}
     return list(rows.values())
 
 def fingerprint(payload):

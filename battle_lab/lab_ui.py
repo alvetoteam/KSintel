@@ -81,8 +81,10 @@ class LabView(discord.ui.View):
         await i.response.send_message("Admin only or service paused.",ephemeral=True)
         return False
     def embed(self):
+        from .loadout_reference import coverage
+        ref=coverage()
         n,p,b,c,a,o=store.stats(self.gid)
-        return discord.Embed(title="KSintel | AI Laboratory",description=f"AI: {'Configured' if ready() else 'Unavailable'}\nKnowledge corrections: {n} | Portraits: {p} | Saved battles: {b}\nToday (local): {c} requests / {a+o:,} model tokens\nPaid requests only via Ask Knowledge, AI Testing, Tool Test or Battle Analyzer AI ON. Admin AI report summaries are saved locally; no raw battle screenshots stored. Portrait matching is experimental and requires cropped images.",color=0xD4AF37)
+        return discord.Embed(title="KSintel | AI Laboratory",description=f"AI: {'Configured' if ready() else 'Unavailable'}\nKnowledge corrections: {n} | Portraits: {p} | Saved battles: {b}\nNumeric references: {ref['heroes']} heroes / {ref['expedition_skills']} Expedition skills / {ref['widget_levels']} widget levels / {ref['gear_level_rows']} gear rows\nToday (local): {c} requests / {a+o:,} model tokens\nPaid requests only via Ask Knowledge, AI Testing, Tool Test or Battle Analyzer AI ON. Admin AI report summaries are saved locally; no raw battle screenshots stored. Portrait matching is experimental and requires cropped images.",color=0xD4AF37)
     async def ask(self,i): await i.response.send_modal(LabModal(self,"Ask Knowledge"))
     async def correct(self,i): await i.response.send_modal(LabModal(self,"Save Correction"))
     async def heroes(self,i):

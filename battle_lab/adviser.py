@@ -98,6 +98,20 @@ def profile(data,stats,mode=None):
             raise ValueError("Named leaders cannot be combined with manual leader effects; specify battle side")
         compiled,omitted=compile_leaders(data["leaders"],mode)
         leader_names=tuple(r["name"] for r in data["leaders"])
+    upgrades=data.get("gear_upgrades",[])
+    if not isinstance(upgrades,list) or len(upgrades)>3:
+        raise ValueError("Use at most three confirmed gear-only upgrades")
+    if upgrades:
+        from .loadout_reference import gear_upgrade_delta
+        stats={t:dict(stats[t]) for t in TYPES}
+        used=set()
+        for change in upgrades:
+            t,delta=gear_upgrade_delta(change["original"],change["replacement"])
+            if t in used:raise ValueError("Duplicate troop class gear change")
+            used.add(t)
+            for k,v in delta.items():
+                stats[t][k]+=v
+                if not -99<stats[t][k]<=20000:raise ValueError("Invalid adjusted stat")
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
             "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,
