@@ -14,6 +14,7 @@ import hashlib
 from pathlib import Path
 from .troop_model import parse_groups, class_stats, round_class_stats
 from .hero_model import compile_leaders, match_effects, round_effects
+from .formula_rules import multiplier,skill_families,damage as round_damage
 
 TYPES=("infantry","cavalry","archer")
 STATS=("attack","defense","lethality","health")
@@ -70,7 +71,7 @@ def product(e,codes):
     return math.prod(1+e.get(c,0)/100 for c in codes)
 
 def skillmod(a,b):
-    return product(a,(101,102,103,211,212))/product(b,(111,112,113,201,202,203))
+    return multiplier(a,b)
 
 def observed_stats(rows):
     out=[{t:{} for t in TYPES} for _ in range(2)]
@@ -131,7 +132,7 @@ def profile(data,stats,mode=None):
     return {"counts":tuple(counts),"tiers":tuple(tiers),"stats":stats,
             "joiners":tuple(names),"leader":leader,"groups":parse_groups(data,counts,tiers),"stat_audit":stat_audit,
             "compiled":compiled,"omitted":omitted,"leader_names":leader_names,"terror_levels":terror_levels,
-            "restrict_existing_classes":data.get("restrict_existing_classes") is True}
+            "restrict_existing_classes":data.get("restrict_existing_classes") is True,"widget_audit":data.get("widget_audit")}
 
 def keyed_roll(seed,side,round_number,key):
     """Stable common random numbers: removing one skill cannot reroll another."""
@@ -167,11 +168,14 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
         strength=[strength_ledger(x) for x in p]
     amin=min(map(sum,n))
     mods=[effects([x["leader"]]+active_joiner_effects(x["joiners"])) for x in p]
+    def directional_effects(resolved,s,t,u):
+        return (effects([mods[s]]+match_effects(resolved[s],t,u)),
+                effects([mods[1-s]]+match_effects(resolved[1-s],u,t)))
     def modifiers(resolved):
-        return [[[skillmod(effects([mods[s]]+match_effects(resolved[s],t,u)),
-                           effects([mods[1-s]]+match_effects(resolved[1-s],u,t)))
+        return [[[skillmod(*directional_effects(resolved,s,t,u))
                  for u in TYPES] for t in TYPES] for s in (0,1)]
-    sm=modifiers([x["compiled"] for x in p]) if legacy else None
+    resolved_rows=[x["compiled"] for x in p]
+    sm=modifiers(resolved_rows) if legacy else None
     coeff=[[class_stats(t,g,x["stats"][t],tg_base="tg_base" in mechanics and bool(x["counts"][i])) for i,(t,g) in enumerate(zip(TYPES,x["groups"]))] for x in p]
     rounds=0
     trace=[]
@@ -200,7 +204,8 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
                         if roll is None:raise ValueError("Pity diagnostic requires keyed rolls")
                         misses[s]=0 if roll("Yang:Ambush")*100<ambush[4] else misses[s]+1
                 resolved.append((active,factor))
-            sm=modifiers([x[0] for x in resolved])
+            resolved_rows=[x[0] for x in resolved]
+            sm=modifiers(resolved_rows)
             incoming_factor=tuple(x[1] for x in resolved)
         if "round_troop_procs" in mechanics:
             coeff=[[round_class_stats(t,g,x["stats"][t],lambda key,s=s,t=t:keyed_roll(seed,s,rnd+1,t+":"+key),tg_base="tg_base" in mechanics and bool(x["counts"][i]))
@@ -237,9 +242,11 @@ def simulate(a,b,limit=1800,*,seed=0,legacy=False,terror_hypothesis=None,mechani
                         deathblow,annihilation=p[side]["terror_levels"]
                         # Stacking is a declared hypothesis, not an official formula.
                         terror_factor=(1+.15*annihilation)*(1+.4*deathblow if i==1 else 1.)
-                    damage=math.sqrt(num*amin)*attack/(cavdef if i==1 else defense)*bonus*sm[side][i][j]*weight*incoming_factor[other]*terror_factor*(1-rnd*.0001 if "fatigue" in mechanics else 1)/100
+                    damage=round_damage(num,amin,attack,cavdef if i==1 else defense,bonus,sm[side][i][j],weight=weight,incoming=incoming_factor[other],terror=terror_factor,fatigue=1-rnd*.0001 if "fatigue" in mechanics else 1)
                     incoming[other][j]+=damage
-                    if tracing:hits.append({"side":side,"from":TYPES[i],"to":TYPES[j],"attacking_count":num,"attack_per_troop":attack,"defense_per_troop":cavdef if i==1 else defense,"type_bonus":bonus,"skillmod":sm[side][i][j],"target_weight":weight,"incoming_factor":incoming_factor[other],"terror_factor":terror_factor,"expected_removed":damage})
+                    if tracing:
+                        own_effects,enemy_effects=directional_effects(resolved_rows,side,TYPES[i],TYPES[j])
+                        hits.append({"skill_families":skill_families(own_effects,enemy_effects),"attacking_ops":own_effects,"target_ops":enemy_effects,"side":side,"from":TYPES[i],"to":TYPES[j],"attacking_count":num,"attack_per_troop":attack,"defense_per_troop":cavdef if i==1 else defense,"type_bonus":bonus,"skillmod":sm[side][i][j],"target_weight":weight,"incoming_factor":incoming_factor[other],"terror_factor":terror_factor,"expected_removed":damage})
         n=[[max(0,v-damage_deaths(incoming[s][i])) for i,v in enumerate(n[s])] for s in (0,1)]
         if tracing:trace.append({"round":rnd+1,"before":before,"hits":hits,"after":tuple(tuple(x) for x in n)})
         rounds+=1
